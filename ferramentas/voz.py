@@ -1,18 +1,19 @@
-"""python ferramentas/voz.py <projeto> [--provedor edge] [--voz nome] [--ritmo +6%] [--pausa 0.48] : grava a narração, frase a frase.
+"""python ferramentas/voz.py <projeto> [--canal id] [--provedor edge] [--voz nome] [--ritmo +6%] [--pausa 0.48] : grava a narração, frase a frase.
   --sem-voz              não grava nada: calcula os tempos pelo tamanho das palavras, para as cenas e a legenda
-  --listar [provedor]    mostra as vozes disponíveis no idioma do canal
-  --amostra ["frase"]    grava uma frase em amostras/, para ouvir antes de escolher
-A voz vem de canal.json. Cada provedor é uma função fala_*(texto, mp3) que devolve [[palavra, início, fim], ...].
+  --listar [--json]      mostra as vozes disponíveis no idioma do canal
+  --amostra ["frase"]    grava uma frase em amostras/, para ouvir antes de escolher (--reusa: não grava de novo se já existir)
+A voz vem de canais/<id>/canal.json; quem chama (reelumen.mjs e o site) diz qual é o canal. Cada provedor é uma função fala_*(texto, mp3) que devolve [[palavra, início, fim], ...].
 Frase já gravada com a mesma voz é reaproveitada de trabalho/voz/: refazer uma frase não cobra as outras de novo."""
 import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 import numpy as np
 R = Path(__file__).resolve().parents[1]; CAT = {v['id']: v for v in json.loads((R / 'guias/catalogo.json').read_text('utf8'))['vozes']}
-a = argparse.ArgumentParser(); a.add_argument('filme', nargs='?'); a.add_argument('--provedor', choices=list(CAT)); a.add_argument('--voz'); a.add_argument('--modelo'); a.add_argument('--ritmo'); a.add_argument('--pausa', type=float); a.add_argument('--inicio', type=float, default=.12)
+a = argparse.ArgumentParser(); a.add_argument('filme', nargs='?'); a.add_argument('--canal'); a.add_argument('--json', action='store_true'); a.add_argument('--reusa', action='store_true'); a.add_argument('--provedor', choices=list(CAT)); a.add_argument('--voz'); a.add_argument('--modelo'); a.add_argument('--ritmo'); a.add_argument('--pausa', type=float); a.add_argument('--inicio', type=float, default=.12)
 a.add_argument('--sem-voz', action='store_true'); a.add_argument('--listar', action='store_true'); a.add_argument('--amostra', nargs='?', const='Esta é a voz do seu canal. Gostou do jeito que ela fala?'); o = a.parse_args()
-try: canal = json.loads((R / 'canal.json').read_text('utf-8-sig'))
-except FileNotFoundError: canal = {}
+if o.canal and not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,40}', o.canal): sys.exit('canal inválido')
+try: canal = json.loads((R / 'canais' / o.canal / 'canal.json').read_text('utf-8-sig')) if o.canal else {}
+except FileNotFoundError: sys.exit(f'Não existe o canal {o.canal}')
 except ValueError as e: sys.exit(f'canal.json tem erro de escrita: {e}')
 C = canal.get('voz') or {}; IDIOMA = canal.get('idioma') or 'pt-BR'; prov = o.provedor or C.get('provedor') or 'edge'
 if prov not in CAT: sys.exit(f'Voz desconhecida em canal.json: {prov}. Use: {", ".join(CAT)}')
@@ -106,28 +107,36 @@ def grava_frase(tx, mp3, i=0):
     return {'edge': fala_edge, 'elevenlabs': fala_elevenlabs, 'azure': fala_azure, 'piper': fala_piper}[prov](tx, mp3)
 
 # ---------- listar e ouvir ----------
-def listar():
-    l = IDIOMA.split('-')[0].lower(); print(f'{CAT[prov]["nome"]} | {CAT[prov]["preco"]}\n{CAT[prov]["nota"]}\n')
+def vozes():
+    """[[nome, explicação], ...] das vozes do provedor no idioma do canal"""
+    l = IDIOMA.split('-')[0].lower()
     if prov == 'edge':
-        import edge_tts
-        for v in asyncio.run(edge_tts.list_voices()):
-            if v['Locale'].lower().startswith(l): print(f"  {v['ShortName']:42} {'voz de homem' if v['Gender'] == 'Male' else 'voz de mulher'}")
-    elif prov == 'elevenlabs':
-        t = ''
+        try: import edge_tts; todas = asyncio.run(edge_tts.list_voices())
+        except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r requirements.txt')
+        except Exception as e: sys.exit(f'O Edge não respondeu ({type(e).__name__}). Confira a internet.')
+        return [[v['ShortName'], 'voz de homem' if v['Gender'] == 'Male' else 'voz de mulher'] for v in todas if v['Locale'].lower().startswith(l)]
+    if prov == 'elevenlabs':
+        t, r = '', []
         while t is not None:
             j = json.loads(pede('https://api.elevenlabs.io/v2/voices?page_size=100' + (f'&next_page_token={urllib.parse.quote(t)}' if t else ''), {'xi-api-key': chave('ELEVENLABS_API_KEY')}))
-            for v in j['voices']: print(f"  {v['voice_id']}  {v['name']}  ({', '.join(str(x) for x in (v.get('labels') or {}).values())})")
-            t = j.get('next_page_token') if j.get('has_more') else None
-    elif prov == 'azure': print('  pt-BR-AntonioNeural\n  pt-BR-FranciscaNeural\n\nLista completa: https://learn.microsoft.com/azure/ai-services/speech-service/language-support')
-    elif prov == 'piper':
+            r += [[v['voice_id'], f"{v['name']} ({', '.join(str(x) for x in (v.get('labels') or {}).values())})"] for v in j['voices']]; t = j.get('next_page_token') if j.get('has_more') else None
+        return r
+    if prov == 'azure': return [['pt-BR-AntonioNeural', 'voz de homem'], ['pt-BR-FranciscaNeural', 'voz de mulher']]
+    if prov == 'piper':
         r = subprocess.run([sys.executable, '-m', 'piper_tts.download_voices'], capture_output=True, text=True, encoding='utf8', errors='replace', env={**os.environ, 'PYTHONIOENCODING': 'utf8'})
         if r.returncode: sys.exit('Falta o Piper. Rode: python -m pip install piper-tts')
-        print('\n'.join('  ' + x for x in r.stdout.splitlines() if x.lower().startswith(l + '_')))
-    else: print('  Grave um arquivo por frase em projetos/<nome>/voz/: 1.wav, 2.wav, 3.wav...\n  Aceita wav, mp3, m4a, ogg, flac e opus.')
+        return [[x.strip(), ''] for x in r.stdout.splitlines() if x.lower().startswith(l + '_')]
+    return []
+def listar():
+    L = vozes()
+    if o.json: print(json.dumps(L, ensure_ascii=False)); return
+    print(f'{CAT[prov]["nome"]} | {CAT[prov]["preco"]}\n{CAT[prov]["nota"]}\n'); [print(f'  {n:42} {d}') for n, d in L]
+    if prov == 'azure': print('\nLista completa: https://learn.microsoft.com/azure/ai-services/speech-service/language-support')
+    if prov == 'minha-voz': print('  Grave um arquivo por frase em projetos/<nome>/voz/: 1.wav, 2.wav, 3.wav...\n  Aceita wav, mp3, m4a, ogg, flac e opus.')
 if o.listar: listar(); sys.exit()
 if o.amostra:
     if prov == 'minha-voz': sys.exit('Com a sua própria voz não há amostra: é só gravar.')
-    d = R / 'amostras'; d.mkdir(exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'{prov}-{VOZ}') + '.mp3'); grava_frase(o.amostra, f); print(f'Ouça: {f.relative_to(R).as_posix()}'); sys.exit()
+    d = R / 'amostras'; d.mkdir(exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'{prov}-{VOZ}-{ritmo}') + '.mp3'); o.reusa and f.exists() or grava_frase(o.amostra, f); print(f'Ouça: {f.relative_to(R).as_posix()}'); sys.exit()
 
 # ---------- narração do projeto ----------
 if not o.filme: a.error('diga o projeto')
@@ -160,5 +169,5 @@ for i, (tx, w) in enumerate(zip(L, W)):
     fil.append(f'[{i}:a]atrim={a0:.3f}:{z0:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={d-.06:.3f}:d=0.06,aresample=48000,adelay={int(t*1000)}:all=1[a{i}]'); t += d + pausa
 fil.append(''.join(f'[a{i}]' for i in range(len(L))) + f'amix=inputs={len(L)}:normalize=0:duration=longest,asetpts=N/SR/TB[m]')
 subprocess.run(['ffmpeg', '-y', '-v', 'error', *ent, '-filter_complex', ';'.join(fil), '-map', '[m]', '-b:a', '192k', str(P / 'narracao.mp3')], check=True)
-grava(frases, pal)
+grava(frases, pal); (P / 'voz.json').write_text(json.dumps(dict(provedor=prov, voz=VOZ, **(dict(fixa=True) if o.voz or o.provedor else {}))), 'utf8')  # com que voz foi gravado
 print(f'{t - pausa:.2f}s | {CAT[prov]["nome"]}: {VOZ} | {novas} frases gravadas, {len(L) - novas} reaproveitadas'); [print(f['inicio'], f['fim'], f['frase']) for f in frases]; print(' '.join(f"{p['palavra']}@{p['inicio']:.2f}" for p in pal))

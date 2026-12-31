@@ -32,7 +32,9 @@ function legenda(g, t) {
   const k = Math.min(1, (t - b.a) / .1), y = H * .775 + (1 - k) * 8 * E; let x = (W - tot()) / 2; g.globalAlpha = k; g.textAlign = 'left';
   ps.forEach((s, i) => { const viva = t >= b.p[i].inicio && t < (b.p[i + 1]?.inicio ?? b.z); g.strokeStyle = 'rgba(4,6,8,.85)'; g.lineWidth = tam * .2; g.strokeText(s, x, y); g.fillStyle = viva ? REELUMEN_COR : '#f7f5ef'; g.fillText(s, x, y); x += l[i] + esp(); }); g.globalAlpha = 1;
 }
-const textos = (g, t, c) => { if (!sem('rotulos')) filme.grafismo?.(g, t, { W, H, E, cam: reelumen.cam, c }); if (!sem('legenda')) legenda(g, t); };
+const MARCA = q.has('marca'); // plano grátis: assinatura pequena no canto, longe da legenda e dos botões das redes
+function marca(g) { g.save(); g.globalAlpha = .62; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = `700 ${16 * E}px "Segoe UI", Arial`; g.lineJoin = 'round'; g.lineWidth = 3 * E; g.strokeStyle = 'rgba(4,6,8,.7)'; g.strokeText('feito com Reelumen', 22 * E, H * .055); g.fillStyle = '#fff'; g.fillText('feito com Reelumen', 22 * E, H * .055); g.restore(); }
+const textos = (g, t, c) => { if (!sem('rotulos')) filme.grafismo?.(g, t, { W, H, E, cam: reelumen.cam, c }); if (!sem('legenda')) legenda(g, t); if (MARCA) marca(g); };
 function quadro(t, n) { filme.antes?.(t); const c = reelumen.quadro(filme, t, n); g.imageSmoothingQuality = 'high'; g.drawImage(reelumen.r.domElement, 0, 0, W, H); textos(g, t, c); }
 
 // entrega: dois workers e até 5 quadros a caminho; o servidor põe em ordem pelo número

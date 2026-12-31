@@ -14,5 +14,5 @@ if not exist "node_modules\three\package.json" (
   echo   Primeira vez: baixando o Three.js...
   call npm install
 )
-node ferramentas\estudio.mjs --fundo %*
+node ferramentas\estudio.mjs --janela %*
 if errorlevel 1 pause

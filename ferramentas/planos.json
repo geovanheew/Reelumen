@@ -1,0 +1,4 @@
+{
+ "gratis": { "nome": "Grátis", "resolucao": 720, "marca": true, "segundos": 30 },
+ "pro": { "nome": "Pro", "resolucao": 2160, "marca": false, "segundos": 0 }
+}

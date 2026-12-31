@@ -1,6 +1,6 @@
 # Tipos de vídeo
 
-O tipo do canal está em `canal.json`; o de cada vídeo, em `projetos/<nome>/video.json`. O código entre parênteses é o que se escreve nesses arquivos.
+O tipo do canal está em `canais/<id>/canal.json`; o de cada vídeo, em `projetos/<nome>/video.json`. O código entre parênteses é o que se escreve nesses arquivos.
 
 Vale para todos: o primeiro quadro já mostra ação, cada cena mostra o que a frase diz e o vídeo termina com a ideia completa.
 

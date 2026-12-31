@@ -1,6 +1,6 @@
 # Vozes
 
-A voz do canal fica em `canal.json`:
+Escolha no site, em **Voz**: dá para ouvir antes. Cada canal tem a sua, guardada em `canais/<id>/canal.json`:
 
 ```json
 "voz": { "provedor": "edge", "voz": "pt-BR-AntonioNeural", "ritmo": "+6%", "pausa": 0.48 }
@@ -27,7 +27,7 @@ As duas têm uma cota grátis. Preços e limites mudam: veja no site de cada uma
 
 1. Crie a conta e a chave no site deles.
 2. Copie `.env.exemplo` como `.env` e preencha `ELEVENLABS_API_KEY`.
-3. Rode `node reelumen.mjs vozes elevenlabs` e copie o código da voz para `"voz"` em `canal.json`.
+3. Rode `node reelumen.mjs vozes elevenlabs` e copie o código da voz para `"voz"` no `canal.json` do canal, ou escolha no site.
 
 O modelo padrão é `eleven_multilingual_v2`; para trocar, use `"modelo"` dentro de `"voz"`. No plano grátis, as vozes da biblioteca pública não funcionam pela API. Confira também se o seu plano permite uso comercial.
 

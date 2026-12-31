@@ -1,15 +1,17 @@
 // CONFIGURAÇÕES dos vídeos: a lista abaixo é a única fonte. O site mostra, o reelumen.mjs e o render.mjs obedecem.
-//   estudio/config.json            vale para todos os vídeos
+//   canais/<id>/config.json        vale para todos os vídeos daquele canal
+//   estudio/config.json            vale para todos os canais; o ajuste do canal ganha dele
 //   projetos/<nome>/config.json    só o que este vídeo tem de diferente (ganha do geral)
 // tempo: quanto o desenho muda em relação ao padrão, medido por ferramentas/mede.mjs na placa de vídeo de cada PC (estudio/tempos.json). O campo tempo só vale onde não há medida.
-import fs from 'node:fs'; import path from 'node:path';
+import fs from 'node:fs'; import path from 'node:path'; import { donoDe } from './canal.mjs';
 const liga = (k, rot, padrao, sim, nao, tempo, mais = {}) => ({ k, tipo: 'liga', rot, padrao, sim, nao, tempo, ...mais });
 const IGUAL = 'Não muda o tempo';
 export const GRUPOS = [
   { nome: 'Qualidade da imagem', visual: true, itens: [
+    { k: 'tamanho', visual: false, tipo: 'escolha', rot: 'Tamanho do vídeo final', padrao: 1080, porque: 'O plano grátis faz até 720p, qualquer que seja a escolha aqui. YouTube, TikTok e Instagram trabalham bem com 1080p.', ops: [[720, '720p', '720 × 1280. O mais rápido.', 'Cerca de metade do tempo de 1080p'], [1080, '1080p (Pro)', '1080 × 1920. O padrão dos vídeos curtos.', 'Tempo de referência'], [2160, '4K (Pro)', '2160 × 3840. Pede placa de vídeo com memória de sobra.', 'Umas 4 vezes o tempo de 1080p']] },
     { k: 'amostras', tipo: 'escolha', rot: 'Amostras por quadro (suavização)', padrao: 8, porque: 'Cada quadro é desenhado várias vezes e a média vira a imagem. Aqui isso faz mais que um antialiasing: também dá a sombra macia, o borrão de movimento e o desfoque. É o ajuste que mais pesa no tempo. De 4 para baixo, só acelera mais se a compressão do vídeo final estiver em Rápida.', ops: [
       ['auto', 'Automático', 'Cada cena testa de 6 a 16 e fica com a menor que não perde qualidade. Mais seguro para interior escuro.', 'De igual a 8 até o tempo de 16, conforme a cena'], [16, '16', 'Sombras e bordas mais limpas.'], [8, '8', 'Boa em quase tudo. Em interior apertado pode aparecer sombra repetida na parede.'], [4, '4', 'Sombra com degraus e borrão picotado em movimento rápido.'], [2, '2', 'Bordas serrilhadas e sombras duras. Bom para teste.'], [1, 'Desligado', 'Sem suavização: serrilhado, sombra dura, sem borrão e sem desfoque.']] },
-    { k: 'resolucao', tipo: 'escolha', rot: 'Tamanho do desenho 3D', padrao: 100, porque: 'O vídeo sai sempre em 1080 × 1920. Abaixo de 100% a cena é desenhada menor e ampliada; legenda e rótulos continuam nítidos.', ops: [[100, '100%', 'Nitidez total.'], [75, '75%', 'Um pouco mais macio; no celular quase não se nota.'], [50, '50%', 'Visivelmente borrado em detalhes finos, como parafusos e folhas.']] },
+    { k: 'resolucao', tipo: 'escolha', rot: 'Tamanho do desenho 3D', padrao: 100, porque: 'O vídeo continua do mesmo tamanho. Abaixo de 100% a cena é desenhada menor e ampliada; legenda e rótulos continuam nítidos.', ops: [[100, '100%', 'Nitidez total.'], [75, '75%', 'Um pouco mais macio; no celular quase não se nota.'], [50, '50%', 'Visivelmente borrado em detalhes finos, como parafusos e folhas.']] },
     { k: 'sombras', tipo: 'escolha', rot: 'Detalhe das sombras', padrao: 'normal', porque: 'Tamanho do mapa de onde as sombras são lidas.', ops: [['alta', 'Alto', 'Sombra mais exata em peça pequena.'], ['normal', 'Normal', 'Bom para quase toda cena.'], ['leve', 'Baixo', 'Contorno da sombra menos preciso.']], tempo: 'Não muda o tempo' },
     liga('sombraCeu', 'Sombra da luz do céu', true, 'Cantos e vãos escurecem de forma natural; interiores ficam escuros como devem.', 'A luz atravessa paredes: a imagem fica chapada e o interior claro demais.'),
     { k: 'plantas', tipo: 'escolha', rot: 'Plantas e capim', padrao: 100, porque: 'Quantidade de folhas, moitas e árvores nos mapas. Não muda vídeos em interior ou só no céu.', ops: [[100, 'Todas', 'Como o agente montou a cena.'], [50, 'Metade', 'Cenário mais ralo.'], [0, 'Nenhuma', 'Só terreno e pedras.']] } ] },
@@ -27,21 +29,22 @@ export const GRUPOS = [
     liga('efeitos', 'Efeitos sonoros', true, 'Os sons da pasta sons/, sempre abaixo da voz.', 'Sem efeitos.', 'Não muda o tempo.'),
     liga('trilha', 'Trilha de fundo', true, 'A música de sons/trilha, bem baixa.', 'Sem música.', 'Não muda o tempo.') ] },
   { nome: 'Montagem', itens: [
-    liga('encerramento', 'Encerramento do canal', false, 'Cola no fim o vídeo que você criou em projetos/encerramento.', 'O vídeo termina na última cena.', 'Muda poucos segundos: ele já está pronto, só é colado.'),
+    liga('encerramento', 'Encerramento do canal', false, 'Cola no fim o vídeo que você criou em projetos/encerramento, ou em encerramento-<canal> se cada canal tiver o seu.', 'O vídeo termina na última cena.', 'Muda poucos segundos: ele já está pronto, só é colado.'),
     { k: 'compressao', tipo: 'escolha', rot: 'Compressão do vídeo final', padrao: 'normal', porque: 'Quanto o processador se esforça para o arquivo ficar pequeno. Em cena aberta, com capim e folhas, é ele que segura o desenho quando as amostras são 4 ou menos.', ops: [['normal', 'Caprichada', 'Arquivo menor para a mesma imagem.'], ['rapida', 'Rápida', 'Mesma qualidade aos olhos; o arquivo fica maior.']] },
     liga('reaproveitar', 'Reaproveitar cenas prontas', true, 'Cena que não mudou não é desenhada de novo.', 'Desenha tudo do zero, sempre.', 'Desligar deixa muito mais lento ao refazer um vídeo. No primeiro desenho não muda nada.'),
     { k: 'amostrasPrevia', tipo: 'escolha', rot: 'Amostras da prévia', padrao: 5, porque: 'Só para a prévia pequena, de 540 × 960. Não muda o vídeo final.', ops: [[8, '8', 'Prévia bonita.'], [5, '5', 'Boa para conferir as cenas.'], [2, '2', 'Serrilhada, boa para conferir o ritmo.'], [1, 'Desligado', 'A mais crua.']], tempo: 'Menos amostras, prévia mais rápida' } ] },
   { nome: 'Site', itens: [liga('abrirSozinho', 'Abrir o site ao começar um vídeo', true, 'A página Produção abre quando o agente começa.', 'O site só abre quando você quiser.', 'Não muda o tempo.')] },
 ];
-const ITENS = GRUPOS.flatMap((g) => g.itens.map((i) => ({ ...i, visual: !!g.visual })));
+const ITENS = GRUPOS.flatMap((g) => g.itens.map((i) => ({ visual: !!g.visual, ...i })));
 export const PADRAO = Object.fromEntries(ITENS.map((i) => [i.k, i.padrao])), VISUAIS = ITENS.filter((i) => i.visual && i.k !== 'amostras').map((i) => i.k);
 /** devolve só as chaves conhecidas com valores permitidos */
 export function limpa(o) { const r = {}; if (!o || typeof o !== 'object') return r; for (const i of ITENS) { const v = o[i.k]; if (v === undefined) continue; if (i.tipo === 'liga' ? typeof v === 'boolean' : i.ops.some(([x]) => x === v)) r[i.k] = v; } return r; }
 const le = (f) => { try { return limpa(JSON.parse(fs.readFileSync(f, 'utf8'))); } catch { return {}; } };
-export const arquivo = (raiz, projeto) => (projeto ? path.join(raiz, 'projetos', projeto, 'config.json') : path.join(raiz, 'estudio', 'config.json'));
-export const proprias = (raiz, projeto) => le(arquivo(raiz, projeto));
-export const config = (raiz, projeto) => ({ ...PADRAO, ...proprias(raiz), ...(projeto ? proprias(raiz, projeto) : {}) });
-export function grava(raiz, projeto, o) { const c = limpa(o); fs.writeFileSync(arquivo(raiz, projeto), JSON.stringify(c, null, 1)); return c; }
+export const arquivo = (raiz, projeto, canal) => (canal ? path.join(raiz, 'canais', canal, 'config.json') : projeto ? path.join(raiz, 'projetos', projeto, 'config.json') : path.join(raiz, 'estudio', 'config.json'));
+export const proprias = (raiz, projeto, canal) => le(arquivo(raiz, projeto, canal));
+export const gerais = (raiz, canal) => { const g = proprias(raiz), c = canal ? proprias(raiz, null, canal) : {}; return { ...g, ...c, ...('abrirSozinho' in g ? { abrirSozinho: g.abrirSozinho } : {}) }; };
+export const config = (raiz, projeto) => ({ ...PADRAO, ...gerais(raiz, projeto ? donoDe(raiz, projeto) : null), ...(projeto ? proprias(raiz, projeto) : {}) });
+export function grava(raiz, projeto, o, canal) { const c = limpa(o); fs.writeFileSync(arquivo(raiz, projeto, canal), JSON.stringify(c, null, 1)); return c; }
 /** só o que foge do padrão e muda a imagem: entra na digital dos planos, e com tudo no padrão nada é refeito */
 export const visuais = (c) => Object.fromEntries(VISUAIS.filter((k) => c[k] !== PADRAO[k]).map((k) => [k, c[k]]));
 /** resumo de uma linha do que foge do padrão */

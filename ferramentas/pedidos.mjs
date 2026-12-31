@@ -1,7 +1,7 @@
 // PEDIDOS feitos pelo site: criar projeto a partir de um storyboard, chamar o Claude e rodar as etapas do reelumen.mjs.
 // O texto do criador vai sempre para arquivo (PEDIDO.md), nunca para a linha de comando.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { vivo, leJson } from './andamento.mjs'; import { grava } from './config.mjs'; import { CAT, acha } from './canal.mjs';
+import { vivo, leJson } from './andamento.mjs'; import { grava } from './config.mjs'; import { exige, donoDe, CAT, acha } from './canal.mjs'; import { gravaPostagem } from './postagem.mjs';
 export const NOME = /^[a-z0-9][a-z0-9-]{0,48}$/, OCULTO = 'ferramentas/oculto.mjs', CMDS = ['voz', 'quadros', 'previa', 'final'];
 const existe = fs.existsSync, em = (raiz, p, ...a) => path.join(raiz, 'projetos', p, ...a), erro = (m) => Object.assign(new Error(m), { status: 400 });
 const checa = (raiz, p) => { if (!NOME.test(p ?? '') || !existe(em(raiz, p))) throw erro('Projeto não encontrado'); };
@@ -19,7 +19,7 @@ export function claude() { // devolve [programa, ...argumentos] ou null
   return null;
 }
 // O agente do site edita a pasta do reelumen e roda só estes comandos (os scripts de modelos/ são os que ele escreve para criar peças). "final" fica de fora: quem aprova é o criador, no botão.
-const SHELL = ['node reelumen.mjs voz *', 'node reelumen.mjs quadros *', 'node reelumen.mjs previa *', 'node reelumen.mjs lista', 'node reelumen.mjs canal', 'node reelumen.mjs mapas *', 'python ferramentas/modelo.py *', 'python ferramentas/folha.py *', 'python modelos/*'];
+const SHELL = ['node reelumen.mjs voz *', 'node reelumen.mjs quadros *', 'node reelumen.mjs previa *', 'node reelumen.mjs lista', 'node reelumen.mjs canal', 'node reelumen.mjs canal *', 'node reelumen.mjs mapas *', 'python ferramentas/modelo.py *', 'python ferramentas/folha.py *', 'python modelos/*'];
 // Ler e editar não entram na lista de propósito: o modo acceptEdits já libera isso só dentro desta pasta; pôr "Edit" aqui liberaria o PC inteiro.
 const PODE = [...SHELL.flatMap((c) => [`Bash(${c})`, `PowerShell(${c})`])].join(',');
 export const frase = (p) => `Leia o AGENTE.md do reelumen e faça o vídeo do projeto "${p}". O meu pedido está em projetos/${p}/PEDIDO.md. A pasta já existe, não rode "novo".`;
@@ -45,13 +45,13 @@ function chama(raiz, p, texto, sessao) {
   const filho = spawn(process.execPath, [OCULTO, ...c, '-p', texto, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', '--allowedTools', PODE, ...(sessao ? ['--resume', sessao] : [])], { cwd: raiz, detached: true, windowsHide: true, stdio: ['ignore', f, f], env: { ...ambiente(), BASH_DEFAULT_TIMEOUT_MS: '3600000', BASH_MAX_TIMEOUT_MS: '3600000' } });
   filho.on('error', () => {}); filho.unref(); fs.closeSync(f); if (!filho.pid) throw erro('Não consegui abrir o Claude'); fs.writeFileSync(em(raiz, p, 'trabalho', 'agente.json'), JSON.stringify({ pid: filho.pid, inicio: Date.now(), sessao: sessao ?? null }));
 }
-export function cria(raiz, { nome, tipo, estrutura, roteiro, narracao, config, comClaude }) {
-  if (!NOME.test(nome ?? '')) throw erro('Nome: só letras minúsculas sem acento, números e hífen'); if (existe(em(raiz, nome))) throw erro(`Já existe um vídeo chamado ${nome}`); roteiro = String(roteiro ?? '').trim(); narracao = String(narracao ?? '').trim(); if (!roteiro && !narracao) throw erro('Escreva o storyboard ou a narração');
+export function cria(raiz, { nome, tipo, estrutura, roteiro, narracao, config, comClaude, canal }) { const dono = exige(raiz, canal);
   if (tipo && !acha('tipos', tipo)) throw erro(`Tipo de vídeo desconhecido. Use: ${CAT.tipos.map((x) => x.id).join(', ')}`); if (estrutura && !acha('roteiros', estrutura)) throw erro(`Tipo de roteiro desconhecido. Use: ${CAT.roteiros.map((x) => x.id).join(', ')}`);
-  const r = spawnSync(process.execPath, ['reelumen.mjs', 'novo', nome, ...(tipo ? ['--tipo', tipo] : []), ...(estrutura ? ['--roteiro', estrutura] : [])], { cwd: raiz, encoding: 'utf8', windowsHide: true, env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); if (r.status) throw erro((r.stderr || r.stdout || 'não consegui criar a pasta').trim());
+  if (!NOME.test(nome ?? '')) throw erro('Nome: só letras minúsculas sem acento, números e hífen'); if (existe(em(raiz, nome))) throw erro(`Já existe um vídeo chamado ${nome}`); roteiro = String(roteiro ?? '').trim(); narracao = String(narracao ?? '').trim(); if (!roteiro && !narracao) throw erro('Escreva o storyboard ou a narração');
+  const r = spawnSync(process.execPath, ['reelumen.mjs', 'novo', nome, '--canal', canal, ...(tipo ? ['--tipo', tipo] : []), ...(estrutura ? ['--roteiro', estrutura] : [])], { cwd: raiz, encoding: 'utf8', windowsHide: true, env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); if (r.status) throw erro((r.stderr || r.stdout || 'não consegui criar a pasta').trim());
   const v = leJson(em(raiz, nome, 'video.json')), c = grava(raiz, nome, config), falas = narracao.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (falas.length) fs.writeFileSync(em(raiz, nome, 'narracao.txt'), falas.join('\n') + '\n');
   const som = c.voz === false ? (c.efeitos === false && c.trilha === false ? 'Vídeo sem áudio nenhum. As frases de narracao.txt ainda marcam o tempo das cenas.' : 'Vídeo sem voz: só efeitos e trilha. As frases de narracao.txt ainda marcam o tempo das cenas.') : 'Vídeo com narração.';
-  fs.writeFileSync(em(raiz, nome, 'PEDIDO.md'), `# Pedido do criador: ${nome}\n\nEnviado pelo site em ${new Date().toLocaleString('pt-BR')}.\n\n**Tipo de vídeo:** ${acha('tipos', v.tipo).nome}\n**Tipo de roteiro:** ${acha('roteiros', v.roteiro).nome}\n**Áudio:** ${som}\n**Narração:** ${falas.length ? 'o criador escreveu; já está em narracao.txt. Não mude o texto sem pedir.' : 'escreva a partir do storyboard, em narracao.txt (o que está lá é só o exemplo do modelo).'}\n\n## Storyboard\n\n${roteiro || '(não enviado: monte as cenas a partir da narração)'}\n`);
+  fs.writeFileSync(em(raiz, nome, 'PEDIDO.md'), `# Pedido do criador: ${nome}\n\nEnviado pelo site em ${new Date().toLocaleString('pt-BR')}.\n\n**Canal:** ${dono.nome} (assuntos e regras: node reelumen.mjs canal ${dono.id})\n**Tipo de vídeo:** ${acha('tipos', v.tipo).nome}\n**Tipo de roteiro:** ${acha('roteiros', v.roteiro).nome}\n**Áudio:** ${som}\n**Narração:** ${falas.length ? 'o criador escreveu; já está em narracao.txt. Não mude o texto sem pedir.' : 'escreva a partir do storyboard, em narracao.txt (o que está lá é só o exemplo do modelo).'}\n\n## Storyboard\n\n${roteiro || '(não enviado: monte as cenas a partir da narração)'}\n`);
   if (comClaude) chama(raiz, nome, frase(nome) + RESTO); return { nome, frase: frase(nome) };
 }
 export function pede(raiz, p, texto) {
@@ -63,6 +63,12 @@ export function pede(raiz, p, texto) {
 export function roda(raiz, p, cmd) {
   checa(raiz, p); if (!CMDS.includes(cmd)) throw erro('Etapa desconhecida'); const o = ocupado(raiz); if (o) throw erro(`A placa já está ocupada com ${o}. Espere terminar.`);
   fs.mkdirSync(em(raiz, p, 'trabalho'), { recursive: true }); const f = fs.openSync(em(raiz, p, 'trabalho', 'comando.log'), 'w'), filho = spawn(process.execPath, [OCULTO, process.execPath, 'reelumen.mjs', cmd, p], { cwd: raiz, detached: true, windowsHide: true, stdio: ['ignore', f, f], env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); filho.on('error', () => {}); filho.unref(); fs.closeSync(f); return { ok: true };
+}
+// O clique do criador no site é o ok dele para este vídeo. O agente do site não tem este comando na lista.
+export function publica(raiz, p, o) {
+  checa(raiz, p); const a = leJson(em(raiz, p, 'trabalho', 'publicar.json')); if (a?.estado === 'enviando' && vivo(a.pid)) throw erro('Este vídeo já está sendo enviado'); if (existe(em(raiz, p, 'publicado.json'))) throw erro('Este vídeo já foi enviado'); if (!donoDe(raiz, p)) throw erro('Este vídeo não tem canal');
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)$/.exec(o.quando ?? ''), op = o.modo === 'agendar' ? (m ? ['--quando', `${m[3]}/${m[2]}/${m[1]} ${m[4]}`] : (() => { throw erro('Escolha o dia e a hora'); })()) : o.modo === 'agora' ? ['--agora'] : o.modo === 'privado' ? [] : (() => { throw erro('Escolha como publicar'); })(); if (m && o.modo === 'agendar' && new Date(o.quando) - Date.now() < 15 * 60e3) throw erro('Marque para pelo menos 15 minutos à frente'); gravaPostagem(raiz, p, o);
+  fs.mkdirSync(em(raiz, p, 'trabalho'), { recursive: true }); const f = fs.openSync(em(raiz, p, 'trabalho', 'publicar.log'), 'w'), filho = spawn(process.execPath, [OCULTO, process.execPath, 'ferramentas/publicar.mjs', p, ...op, '--enviar'], { cwd: raiz, detached: true, windowsHide: true, stdio: ['ignore', f, f], env: ambiente() }); filho.on('error', () => {}); filho.unref(); fs.closeSync(f); fs.writeFileSync(em(raiz, p, 'trabalho', 'publicar.json'), JSON.stringify({ pid: filho.pid, estado: 'enviando', pct: 0, atual: Date.now() })); return { ok: true };
 }
 export function para(raiz, p, oque) {
   checa(raiz, p); const f = em(raiz, p, 'trabalho', oque === 'agente' ? 'agente.json' : 'andamento.json'), a = leJson(f); if (!a?.pid || !vivo(a.pid)) return { ok: true };

@@ -1,11 +1,12 @@
 // ESTÚDIO: site local para ver modelos, testar luz e tocar os filmes ao vivo. Aberto por ABRIR-ESTUDIO.bat ou "node reelumen.mjs estudio".
-//   node ferramentas/estudio.mjs [--porta 7474] [--sem-abrir] [--fundo | --escondido | --sozinho projeto]
-// --fundo: o que o .bat usa. Liga o servidor escondido (--escondido), troca o que estiver aberto se o código mudou, abre o navegador e sai.
+//   node ferramentas/estudio.mjs [--porta 7474] [--sem-abrir] [--janela | --fundo | --escondido | --sozinho projeto]
+// --janela: o que o .bat usa. O site vive enquanto a janela estiver aberta; assume o lugar de um servidor escondido.
+// --fundo: o que "node reelumen.mjs estudio" usa. Liga o servidor escondido (--escondido), troca o que estiver aberto se o código mudou, abre o navegador e sai.
 // --sozinho: ligado pelo reelumen.mjs; abre a página Produção. Escondido ou sozinho, não tem janela e se desliga 10 minutos depois da última aba fechada.
-// Só atende este computador (127.0.0.1). Escreve estudio/luzes.json, os config.json e, quando o dono do canal clica, projetos novos (ferramentas/pedidos.mjs).
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { PORTA, vivo, leJson } from './andamento.mjs'; import { GRUPOS, PADRAO, config, proprias, grava, diferencas } from './config.mjs'; import * as pedidos from './pedidos.mjs'; import { CAT, cor, resumo } from './canal.mjs'; import { podeEntregar } from './navegador.mjs';
+// Só atende este computador (127.0.0.1). Escreve estudio/luzes.json, canais/, os config.json, amostras/, o login do YouTube (~/.reelumen/youtube) e, quando o criador clica, projetos novos (ferramentas/pedidos.mjs).
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFile } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { PORTA, vivo, leJson } from './andamento.mjs'; import { GRUPOS, PADRAO, config, proprias, gerais, grava, diferencas } from './config.mjs'; import * as pedidos from './pedidos.mjs'; import { podeEntregar } from './navegador.mjs'; import * as C from './canal.mjs'; import * as Y from './youtube.mjs'; import { lePostagem } from './postagem.mjs'; import * as L from './licenca.mjs';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), A = process.argv.slice(2), P0 = Number(A[A.indexOf('--porta') + 1]) || 7474, abre = !A.includes('--sem-abrir'), sozinho = A.includes('--sozinho') ? A[A.indexOf('--sozinho') + 1] ?? '' : null;
-const oculto = sozinho !== null || A.includes('--escondido'), versao = Math.max(...['estudio', 'pedidos', 'config', 'andamento', 'canal', 'navegador'].map((n) => fs.statSync(path.join(raiz, 'ferramentas', n + '.mjs')).mtimeMs));
+const oculto = sozinho !== null || A.includes('--escondido'), versao = Math.max(...['estudio', 'pedidos', 'config', 'andamento', 'navegador', 'canal', 'youtube', 'postagem'].map((n) => fs.statSync(path.join(raiz, 'ferramentas', n + '.mjs')).mtimeMs));
 const LUZES = path.join(raiz, 'estudio', 'luzes.json'), rel = (f) => path.relative(raiz, f).replaceAll('\\', '/');
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 
@@ -24,7 +25,8 @@ function producao() {
     const q = (f) => quando(path.join(raiz, 'projetos', p, f)), feito = (f) => (doModelo(p, f) ? null : q(f)), a = leJson(path.join(raiz, 'projetos', p, 'trabalho', 'andamento.json'));
     if (a?.estado === 'rodando' && !vivo(a.pid)) { a.estado = 'interrompido'; a.fim = a.atual; }
     const tem = { pedido: q('PEDIDO.md'), roteiro: feito('STORYBOARD.md') ?? q('PEDIDO.md'), narracao: feito('narracao.txt'), voz: q('narracao.mp3'), tempos: q('palavras.json'), filme: feito('filme.js'), fotos: q('trabalho/folha.jpg'), previa: q('saida/previa.mp4'), video: q('saida/video.mp4') };
-    return { nome: p, tem, folhas: { fotos: tem.fotos, previa: q('trabalho/folha-previa.jpg'), video: q('trabalho/folha-video.jpg') }, vivo: q('trabalho/ultimo.jpg'), andamento: a, agente: pedidos.agente(raiz, p), ajustes: diferencas(config(raiz, p)), voz: config(raiz, p).voz, mexido: Math.max(0, a?.atual ?? 0, ...Object.values(tem)) };
+    const pub = leJson(path.join(raiz, 'projetos', p, 'trabalho', 'publicar.json')); if (pub?.estado === 'enviando' && !vivo(pub.pid) && Date.now() - pub.atual > 4000) Object.assign(pub, { estado: 'erro', erro: 'O envio foi interrompido. Confira no YouTube Studio se o vídeo chegou antes de tentar de novo.' });
+    return { nome: p, canal: C.donoDe(raiz, p), apoio: C.apoio(p), publicado: leJson(path.join(raiz, 'projetos', p, 'publicado.json')), publicacao: pub, tem, folhas: { fotos: tem.fotos, previa: q('trabalho/folha-previa.jpg'), video: q('trabalho/folha-video.jpg') }, vivo: q('trabalho/ultimo.jpg'), andamento: a, agente: pedidos.agente(raiz, p), ajustes: diferencas(config(raiz, p)), voz: config(raiz, p).voz, outraVoz: !!tem.voz && !!C.outraVoz(raiz, p), mexido: Math.max(0, a?.atual ?? 0, ...Object.values(tem)) };
   }).sort((x, y) => (y.andamento?.estado === 'rodando') - (x.andamento?.estado === 'rodando') || y.mexido - x.mexido);
 }
 
@@ -43,19 +45,39 @@ const AUDIO = /\.(wav|mp3|ogg|m4a|flac)$/i; function sons(raiz, projeto) { const
 
 const corpo = (q, max = 1e6) => new Promise((ok, ruim) => { const b = []; let n = 0; q.on('data', (x) => { n += x.length; if (n > max) { ruim(new Error('grande demais')); q.destroy(); } else b.push(x); }); q.on('end', () => ok(Buffer.concat(b).toString('utf8'))); q.on('error', ruim); });
 const json = (s, o, c = 200) => s.writeHead(c, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(o));
+/** chama voz.py; o erro que ele escreve já é uma frase para o criador */
+const voz = (canal, ...a) => new Promise((ok, ruim) => execFile('python', ['ferramentas/voz.py', '--canal', canal, ...a], { cwd: raiz, windowsHide: true, timeout: 180e3, encoding: 'utf8', maxBuffer: 8e6, env: { ...process.env, PYTHONIOENCODING: 'utf8' } }, (e, so, se) => (e ? ruim(Object.assign(new Error((se || '').trim().split(/\r?\n/).at(-1) || 'A voz não respondeu'), { status: 400 })) : ok(so))));
 const srv = http.createServer(async (q, s) => {
   try {
     const casa = q.headers.host ?? '', daqui = /^(127\.0\.0\.1|localhost):\d+$/; if (!daqui.test(casa) || (q.headers.origin && q.headers.origin !== `http://${casa}`)) return void s.writeHead(403).end();
     const u = new URL(q.url, 'http://x'), p = decodeURIComponent(u.pathname);
-    if (p === '/') return void s.writeHead(302, { Location: '/estudio/index.html' + u.search }).end();
-    if (p === '/api/ping') return json(s, { reelumen: raiz, versao });
-    if (p === '/api/producao') return json(s, { agora: Date.now(), projetos: producao(), claude: !!pedidos.claude(), config: config(raiz), canal: resumo(), catalogo: CAT });
+    if (p === '/') return void s.writeHead(302, { Location: (/[?&](modelo|filme)=/.test(u.search) ? '/estudio/index.html' : '/estudio/producao.html') + u.search }).end();
+    if (p === '/api/ping') return json(s, { reelumen: raiz, versao, janela: A.includes('--janela') });
+    if (p === '/api/encerrar' && q.method === 'POST') { if (!/^application\/json/.test(q.headers['content-type'] ?? '')) return json(s, { erro: 'formato' }, 415); s.on('finish', () => setTimeout(() => process.exit(0), 200)); return json(s, { ok: true }); } // vídeo e envio em andamento são outros processos e continuam
+    if (p === '/api/producao') return json(s, { agora: Date.now(), projetos: producao(), claude: !!pedidos.claude(), config: config(raiz), catalogo: C.CAT });
     if (p === '/api/mostra') { if (!ouvintes.size) navegador(paginaDe(u.searchParams.get('projeto'))); return json(s, { ok: true }); }
     const proj = (n) => { if (!n) return undefined; if (!pedidos.NOME.test(n) || !fs.existsSync(path.join(raiz, 'projetos', n))) throw Object.assign(new Error('Projeto não encontrado'), { status: 400 }); return n; };
-    if (p === '/api/config' && q.method === 'POST') { const { projeto, valores } = JSON.parse(await corpo(q)), n = proj(projeto), novo = { ...proprias(raiz, n), ...valores }; for (const k of Object.keys(novo)) if (novo[k] === null) delete novo[k]; return json(s, grava(raiz, n, novo)); } // null = voltar ao geral
-    if (p === '/api/config') { const n = proj(u.searchParams.get('projeto')); return json(s, { grupos: GRUPOS, padrao: PADRAO, geral: proprias(raiz), projeto: n ? proprias(raiz, n) : null, tempos: leJson(path.join(raiz, 'estudio', 'tempos.json')) }); }
+    if (p === '/api/config' && q.method === 'POST') { const { projeto, canal, valores } = JSON.parse(await corpo(q)), n = proj(projeto), c = !n && canal && !('abrirSozinho' in valores) ? C.exige(raiz, canal).id : undefined, novo = { ...proprias(raiz, n, c), ...valores }; for (const k of Object.keys(novo)) if (novo[k] === null) delete novo[k]; return json(s, n ? grava(raiz, n, novo) : (grava(raiz, n, novo, c), gerais(raiz, canal))); } // null = voltar ao geral
+    if (p === '/api/config') { const n = proj(u.searchParams.get('projeto')), c = n ? C.donoDe(raiz, n) : u.searchParams.get('canal'); if (c) C.exige(raiz, c); return json(s, { grupos: GRUPOS, padrao: PADRAO, geral: gerais(raiz, c), projeto: n ? proprias(raiz, n) : null, tempos: leJson(path.join(raiz, 'estudio', 'tempos.json')) }); }
     if (q.method === 'POST' && ['/api/novo', '/api/pede', '/api/roda', '/api/para'].includes(p)) { if (!/^application\/json/.test(q.headers['content-type'] ?? '')) return json(s, { erro: 'formato' }, 415); const b = JSON.parse(await corpo(q)); return json(s, p === '/api/novo' ? pedidos.cria(raiz, b) : p === '/api/pede' ? pedidos.pede(raiz, b.projeto, b.texto) : p === '/api/roda' ? pedidos.roda(raiz, b.projeto, b.cmd) : pedidos.para(raiz, b.projeto, b.oque)); }
-    if (p === '/api/sons') return json(s, { ...sons(raiz, proj(u.searchParams.get('projeto'))), cor: cor() });
+    if (p === '/api/plano' && q.method === 'GET') return json(s, { ...L.plano(), apoie: L.apoie() });
+    if (p === '/api/canais') return json(s, { ativo: C.ativo(raiz), temCliente: Y.temCliente(), catalogo: C.CAT, chaves: Object.fromEntries(C.CAT.vozes.map((v) => [v.id, C.temChave(v.id)])), canais: C.canais(raiz).map((c) => ({ ...c, videos: C.videosDe(raiz, c.id).length, youtube: Y.estado(raiz, c.id) })) });
+    if (p === '/api/youtube/novo' && q.method === 'GET') return json(s, Y.estadoNovo(raiz));
+    if (p === '/api/analytics') { const d = +u.searchParams.get('dias'); return json(s, await Y.analitico(raiz, C.exige(raiz, u.searchParams.get('canal')).id, [7, 28, 90, 365].includes(d) ? d : 28, u.searchParams.has('renova'))); }
+    if (p === '/api/postagem') return json(s, lePostagem(raiz, proj(u.searchParams.get('projeto') || '-')));
+    if (q.method === 'POST' && /^\/api\/(canal|youtube|publicar|plano)(\/|$)/.test(p)) {
+      if (!/^application\/json/.test(q.headers['content-type'] ?? '')) return json(s, { erro: 'formato' }, 415); const b = JSON.parse(await corpo(q)), id = () => C.exige(raiz, b.canal).id;
+      if (p === '/api/canal') { if (!b.id && b.youtube && !Y.estadoNovo(raiz).conectado) throw Y.erro('O login do YouTube se perdeu. Entre de novo.'); const c = C.gravaCanal(raiz, b.id || null, b); if (!b.id && b.youtube) Y.adota(raiz, c.id); return json(s, c); }
+      if (p === '/api/plano') { if (b.remover) L.desativa(); else try { L.ativa(b.chave); } catch (e) { throw Y.erro(e.message); } return json(s, { ...L.plano(), apoie: L.apoie() }); }
+      if (p === '/api/canal/voz') return json(s, C.gravaVoz(raiz, id(), b));
+      if (p === '/api/canal/ativo') return json(s, C.poeAtivo(raiz, id())); if (p === '/api/canal/dono') return json(s, C.poeDono(raiz, proj(b.projeto || '-'), id()));
+      if (p === '/api/canal/remover') { const i = id(); C.tiraCanal(raiz, i); Y.desliga(raiz, i); return json(s, { ok: true }); }
+      if (p === '/api/youtube/cliente') return json(s, Y.poeCliente(String(b.texto ?? ''))); if (p === '/api/youtube/novo') { Y.desliga(raiz, Y.NOVO); return json(s, b.entrar ? { url: (await Y.entrar(raiz, Y.NOVO, C.canais(raiz))).url } : { ok: true }); } if (p === '/api/youtube/entrar') return json(s, { url: (await Y.entrar(raiz, id(), C.canais(raiz))).url }); if (p === '/api/youtube/sair') { Y.desliga(raiz, id()); return json(s, { ok: true }); }
+      if (p === '/api/publicar') return json(s, pedidos.publica(raiz, proj(b.projeto || '-'), b)); return json(s, { erro: 'Não existe' }, 404);
+    }
+    if (p === '/api/vozes' && q.method === 'GET') { const v = C.acha('vozes', u.searchParams.get('provedor')); if (!v) return json(s, { erro: 'Voz desconhecida' }, 400); return json(s, JSON.parse(await voz(C.exige(raiz, u.searchParams.get('canal')).id, '--listar', '--json', '--provedor', v.id))); }
+    if (p === '/api/amostra' && q.method === 'POST') { if (!/^application\/json/.test(q.headers['content-type'] ?? '')) return json(s, { erro: 'formato' }, 415); const b = JSON.parse(await corpo(q)), v = C.acha('vozes', b.provedor); if (!v || !/^[\w-]{1,80}$/.test(b.voz ?? '') || !/^[+-]\d{1,2}%$/.test(b.ritmo ?? '')) return json(s, { erro: 'Voz desconhecida' }, 400); const f = (await voz(C.exige(raiz, b.canal).id, '--amostra', '--reusa', '--provedor', v.id, '--voz', b.voz, `--ritmo=${b.ritmo}`)).trim().split(/\r?\n/).at(-1).replace(/^Ouça: /, ''), a = await fs.promises.readFile(path.join(raiz, f)); return void s.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'Content-Length': a.length }).end(a); }
+    if (p === '/api/sons') { const n = proj(u.searchParams.get('projeto')); return json(s, { ...sons(raiz, n), cor: C.cor(raiz, n) }); }
     if (p === '/api/lista') return json(s, lista());
     if (p === '/api/luzes' && q.method === 'POST') { const L = JSON.parse(await corpo(q)); if (!Array.isArray(L)) return json(s, { erro: 'formato' }, 400); fs.writeFileSync(LUZES, JSON.stringify(L, null, 1)); return json(s, L); }
     if (p === '/api/luzes') return json(s, fs.existsSync(LUZES) ? JSON.parse(fs.readFileSync(LUZES, 'utf8')) : []);
@@ -67,7 +89,7 @@ const srv = http.createServer(async (q, s) => {
     if (!faixa || !(faixa[1] || faixa[2])) { const b = await fs.promises.readFile(f); return void s.writeHead(200, { ...cab, 'Content-Length': b.length }).end(b); }
     const h = await fs.promises.open(f, 'r'); let b, a, z, tam; try { tam = (await h.stat()).size; a = faixa[1] ? +faixa[1] : Math.max(0, tam - +faixa[2]); z = Math.min(tam - 1, faixa[1] && faixa[2] ? +faixa[2] : tam - 1, a + 4e6 - 1); if (a <= z) { b = Buffer.alloc(z - a + 1); await h.read(b, 0, b.length, a); } } finally { await h.close(); } // vídeo vai de 4 em 4 MB: o navegador pede o resto
     if (!b) return void s.writeHead(416, { 'Content-Range': `bytes */${tam}` }).end(); s.writeHead(206, { ...cab, 'Content-Length': b.length, 'Content-Range': `bytes ${a}-${z}/${tam}` }).end(b);
-  } catch (e) { if (s.headersSent) return void s.end(); json(s, { erro: e.message }, e.status ?? 500); }
+  } catch (e) { if (s.headersSent) return void s.end(); json(s, { erro: e.message, ligar: e.ligar }, e.status ?? 500); }
 });
 
 const navegador = (url) => { if (abre) spawn('cmd', ['/c', 'start', '""', url], { stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).on('error', () => {}); };
@@ -79,15 +101,21 @@ async function sobe(porta) {
     if (await jaAberto(porta)) { console.log('O estúdio já está aberto. Abrindo outra aba.'); if (sozinho === null) navegador(`http://127.0.0.1:${porta}/`); else await fetch(`http://127.0.0.1:${porta}/api/mostra?projeto=${nomeBom(sozinho)}`).catch(() => {}); setTimeout(() => process.exit(0), 800); return; }
     if (porta > P0 + 20) { console.error('Nenhuma porta livre.'); process.exit(1); } sobe(porta + 1);
   });
-  srv.listen(porta, '127.0.0.1', () => { srv.removeAllListeners('error'); const url = `http://127.0.0.1:${porta}/`; console.log(`\n  ESTÚDIO REELUMEN\n\n  Endereço: ${url}\n  Deixe esta janela aberta enquanto usa. Para encerrar, feche-a.\n`); try { fs.writeFileSync(PORTA, JSON.stringify({ porta, pid: process.pid })); } catch {}
+  srv.listen(porta, '127.0.0.1', () => { srv.removeAllListeners('error'); const url = `http://127.0.0.1:${porta}/`; console.log(`\n  ESTÚDIO REELUMEN\n\n  Endereço: ${url}\n  O site funciona enquanto esta janela estiver aberta.\n  Para encerrar: feche esta janela ou clique em "Encerrar o site".\n  Vídeo que estiver sendo feito continua mesmo assim.\n`); try { fs.writeFileSync(PORTA, JSON.stringify({ porta, pid: process.pid })); } catch {}
     if (sozinho === null) navegador(url); if (!oculto) return;
     if (sozinho !== null) setTimeout(() => { if (!ouvintes.size) navegador(paginaDe(sozinho)); }, 4500); // uma aba que já estava aberta se religa sozinha nesse meio-tempo
-    let vazio = Date.now(); setInterval(() => { if (ouvintes.size || producao().some((p) => p.andamento?.estado === 'rodando' || p.agente?.estado === 'rodando')) vazio = Date.now(); else if (Date.now() - vazio > 600e3) process.exit(0); }, 30e3);
+    let vazio = Date.now(); setInterval(() => { if (ouvintes.size || producao().some((p) => p.andamento?.estado === 'rodando' || p.agente?.estado === 'rodando' || p.publicacao?.estado === 'enviando')) vazio = Date.now(); else if (Date.now() - vazio > 600e3) process.exit(0); }, 30e3);
   });
+}
+async function janela() {
+  const p = leJson(PORTA); if (p && vivo(p.pid)) { const em = `http://127.0.0.1:${p.porta}`; let j = null; try { j = await (await fetch(`${em}/api/ping`, { signal: AbortSignal.timeout(1500) })).json(); } catch {}
+    if (j?.reelumen === raiz) { if (j.janela && j.versao === versao) { console.log('O site já está aberto em outra janela. Abrindo mais uma aba.'); navegador(`${em}/`); setTimeout(() => process.exit(0), 1500); return; }
+      try { if (!(await fetch(`${em}/api/encerrar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).ok) throw 0; } catch { try { process.kill(p.pid); } catch {} } for (let i = 0; i < 30 && vivo(p.pid); i++) await new Promise((r) => setTimeout(r, 100)); } }
+  sobe(P0);
 }
 async function fundo() {
   const p = leJson(PORTA); if (p && vivo(p.pid)) { let j = null; try { j = await (await fetch(`http://127.0.0.1:${p.porta}/api/ping`, { signal: AbortSignal.timeout(1500) })).json(); } catch {}
     if (j?.reelumen === raiz) { if (j.versao === versao) return navegador(`http://127.0.0.1:${p.porta}/`); try { process.kill(p.pid); } catch {} await new Promise((r) => setTimeout(r, 400)); } } // código novo: troca o servidor; vídeo em andamento é outro processo e continua
   spawn(process.execPath, [fileURLToPath(import.meta.url), '--escondido', ...A.filter((x) => x !== '--fundo')], { cwd: raiz, detached: true, stdio: 'ignore', windowsHide: true }).on('error', (e) => { console.error(e.message); process.exitCode = 1; }).unref();
 }
-if (A.includes('--fundo')) { await fundo(); setTimeout(() => process.exit(), 500); } else sobe(P0); // a vigia de arquivos seguraria este processo aberto
+if (A.includes('--fundo')) { await fundo(); setTimeout(() => process.exit(), 500); } else if (A.includes('--janela')) await janela(); else sobe(P0); // a vigia de arquivos seguraria este processo aberto

@@ -1,0 +1,20 @@
+[
+ {
+  "indice": 1,
+  "frase": "Esta ponte de pedra fica de pé sem cimento.",
+  "inicio": 0.12,
+  "fim": 2.769
+ },
+ {
+  "indice": 2,
+  "frase": "Cada pedra é uma cunha que empurra a vizinha.",
+  "inicio": 3.249,
+  "fim": 5.722
+ },
+ {
+  "indice": 3,
+  "frase": "A última fecha o arco, e ele se segura sozinho.",
+  "inicio": 6.202,
+  "fim": 9.275
+ }
+]

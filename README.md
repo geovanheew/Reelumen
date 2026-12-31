@@ -2,9 +2,9 @@
 
 **Escreva uma ideia. Receba um vídeo 3D pronto para postar.**
 
-O Reelumen transforma um roteiro em vídeo vertical (1080 × 1920) com cenas 3D, narração, legenda e som. Você conversa com uma IA de programação, como o Claude Code, e ela monta as cenas. O desenho acontece no seu computador, sem mensalidade de editor e sem marca d'água.
+O Reelumen transforma um roteiro em vídeo vertical com cenas 3D, narração, legenda e som. Você conversa com uma IA de programação, como o Claude Code, e ela monta as cenas. O desenho acontece no seu computador, sem mensalidade.
 
-> "Quero um vídeo de 40 segundos mostrando como uma ponte de pedra fica em pé sem cimento."
+> "Quero um vídeo de 30 segundos mostrando como uma ponte de pedra fica em pé sem cimento."
 
 É esse o tipo de frase que começa um vídeo aqui.
 
@@ -20,6 +20,21 @@ O Reelumen transforma um roteiro em vídeo vertical (1080 × 1920) com cenas 3D,
 | 🌍 **Ciência, "E se...?" e produto** | do corpo humano a uma ideia que ainda não existe |
 
 Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do tempo, lista, duelo, personagem ou problema e solução. Dá para misturar e mudar a cada vídeo.
+
+## Grátis ou Pro
+
+| | Grátis | Pro |
+|---|---|---|
+| Resolução | até 720p | até 4K |
+| Marca d'água | pequena, no canto | não tem |
+| Duração | até 30 s por vídeo | sem limite |
+| Suporte | comunidade | prioridade |
+
+Todo o resto é igual: modelos, vozes, estúdio, vários canais e YouTube.
+
+**Tem uma chave?** Cole em **Plano**, no site, ou rode `node reelumen.mjs ativar SUA-CHAVE`. Ela é conferida no seu computador, sem internet, e continua valendo depois de cada atualização. Para conseguir a sua, fale com o autor pelo [GitHub](https://github.com/geovanheew).
+
+O código é aberto (MIT). Quem compra o Pro apoia o projeto e ganha suporte.
 
 ## Comece em 5 minutos
 
@@ -43,22 +58,30 @@ node reelumen.mjs preparar --instalar
 
 Ele instala as bibliotecas, desenha os cenários e avisa se faltar alguma coisa. Os cenários levam alguns minutos, só na primeira vez.
 
-**3. Abra a pasta na sua IA e diga:**
+**3. Teste com o vídeo de exemplo** (roteiro, modelo 3D e voz já vêm prontos):
+
+```powershell
+node reelumen.mjs final exemplo-10s
+```
+
+O resultado, de uns 10 segundos, sai em `projetos/exemplo-10s/saida/video.mp4`. Numa placa de vídeo simples, de 2012, levou cerca de 1 minuto no plano grátis.
+
+**4. Abra a pasta na sua IA e diga:**
 
 > Leia o AGENTE.md e configure o meu canal.
 
-Ela pergunta o nome do canal, o assunto, o tipo de vídeo, o tipo de roteiro, a voz e o visual, e guarda tudo. É uma vez só.
+Ela pergunta o nome do canal, o assunto, o tipo de vídeo, o tipo de roteiro, a voz e o visual, e guarda tudo. É uma vez só. Prefere fazer sozinho? Veja [Configure o seu canal](#configure-o-seu-canal).
 
-**4. Peça o primeiro vídeo:**
+**5. Peça o primeiro vídeo:**
 
 > Faça um vídeo sobre como nasce um arranha-céu.
 
 A IA mostra uma prévia. Você aprova ou pede mudanças, e só então sai o vídeo final.
 
 <details>
-<summary><b>Quero testar antes, sem IA nenhuma</b></summary>
+<summary><b>Quero criar um vídeo sem IA nenhuma</b></summary>
 
-O projeto-modelo já é um videozinho: uma casa construída bloco por bloco.
+Todo vídeo novo começa com um modelo pronto: uma casa construída bloco por bloco.
 
 ```powershell
 node reelumen.mjs novo minha-casa
@@ -66,9 +89,34 @@ node reelumen.mjs voz minha-casa
 node reelumen.mjs final minha-casa
 ```
 
-O vídeo aparece em `projetos/minha-casa/saida/video.mp4`. Num teste com uma placa de vídeo simples, de 2012, esses 8 segundos ficaram prontos em cerca de um minuto e meio.
+O vídeo aparece em `projetos/minha-casa/saida/video.mp4`.
 
 </details>
+
+## Configure o seu canal
+
+Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. A primeira tela pergunta qual canal usar.
+
+1. Clique em **Adicionar canal**.
+2. Escolha **Preencher à mão** ou **Entrar com o YouTube**, que já traz o nome e a foto.
+3. Diga os assuntos, o público, o tipo de vídeo e o que nunca pode aparecer. É isso que a IA lê antes de sugerir uma ideia.
+4. Em **Voz**, ouça e escolha quem narra.
+5. Em **Configurações**, troque qualidade por velocidade.
+
+Tem mais de um canal? Repita. Cada um guarda a própria voz, os próprios ajustes e os próprios vídeos.
+
+## Ligue o YouTube (opcional)
+
+Com o YouTube ligado, o site envia, agenda e mostra o Analytics. Resumo:
+
+1. No Google Cloud, ative a **YouTube Data API v3** e a **YouTube Analytics API**.
+2. Em **Público-alvo**, adicione o e-mail do dono do canal em **Usuários de teste**.
+3. Em **Clientes**, crie um **App para computador** e baixe o JSON.
+4. No site, envie esse arquivo e clique em **Entrar com o YouTube**.
+
+![Onde adicionar o usuário de teste no Google Cloud](guias/imagens/youtube-4-publico.png)
+
+**O passo a passo completo, com uma foto por tela, está em [guias/YOUTUBE.md](guias/YOUTUBE.md).** O JSON e o login ficam fora desta pasta e nunca vão para o GitHub.
 
 ## A voz é você quem escolhe
 
@@ -92,10 +140,17 @@ Prefere sem narração? Também pode: só legenda e som, ou vídeo mudo. Os deta
 
 Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. O site abre no seu navegador e só existe no seu computador.
 
+![Estúdio com o vídeo de exemplo aberto](guias/imagens/estudio.jpg)
+
+- **Canais:** troque de canal ou adicione outro.
 - **Produção:** acompanhe o vídeo sendo desenhado, com barra de progresso e tempo restante.
 - **Novo vídeo:** escreva ou envie o storyboard, escolha o tipo e crie.
 - **Modelos e luz:** gire, corte e desmonte objetos 3D; teste sol, noite, neblina e neve.
+- **Voz:** ouça e escolha a voz de cada canal.
+- **Publicar e Analytics:** com o YouTube ligado, envie, agende e veja os números.
 - **Configurações:** troque qualidade por velocidade. Cada opção explica o que muda na imagem e no tempo.
+
+A janela preta fica aberta enquanto o site funciona. Para desligar, feche a janela ou clique em **Encerrar o site**.
 
 ## Como funciona por dentro
 
@@ -115,13 +170,16 @@ Cada quadro é desenhado várias vezes e a média vira a imagem. É daí que sae
 | Comando | O que faz |
 |---|---|
 | `node reelumen.mjs preparar` | confere se está tudo instalado |
-| `node reelumen.mjs canal` | mostra a configuração do canal |
+| `node reelumen.mjs canais` | lista os seus canais |
+| `node reelumen.mjs canal id` | mostra a configuração de um canal |
+| `node reelumen.mjs plano` | mostra se está no grátis ou no Pro |
 | `node reelumen.mjs vozes edge` | lista as vozes de um serviço |
 | `node reelumen.mjs novo nome` | cria um vídeo |
 | `node reelumen.mjs voz nome` | grava a narração |
 | `node reelumen.mjs quadros nome` | tira uma foto de cada cena |
 | `node reelumen.mjs previa nome` | faz a prévia, pequena e rápida |
 | `node reelumen.mjs final nome` | faz o vídeo de postar |
+| `node reelumen.mjs publicar nome` | mostra a postagem; com `--enviar`, manda ao YouTube |
 | `node reelumen.mjs lista` | mostra seus vídeos |
 
 Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
@@ -130,7 +188,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Preciso saber programar?** Não. A IA escreve as cenas; você diz o que quer ver.
 
-**Preciso pagar?** O Reelumen não cobra nada. A IA que você usa pode cobrar, e as vozes do ElevenLabs e do Azure também, se você escolher uma delas.
+**Preciso pagar?** Não para usar o plano grátis. O Pro é opcional. A IA que você usa pode cobrar, e as vozes do ElevenLabs e do Azure também, se você escolher uma delas.
 
 **Meu computador aguenta?** Quanto melhor a placa de vídeo, mais rápido. Em PC fraco, use o ajuste "Rápido" nas Configurações.
 
@@ -138,7 +196,9 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Vem com modelos, músicas ou efeitos?** Não. A IA cria os objetos de cada vídeo, e os sons são os que você colocar em `sons/`. Sem eles, o vídeo sai só com a voz.
 
-**Minhas chaves e meus vídeos vão para o GitHub?** Não. `canal.json`, `.env`, vídeos, modelos e sons estão no `.gitignore`.
+**Minhas chaves e meus vídeos vão para o GitHub?** Não. Canais, `.env`, vídeos, modelos e sons estão no `.gitignore`. O login do YouTube e a chave do Pro ficam fora da pasta.
+
+**Como atualizo sem perder nada?** Rode `git pull` na pasta e depois `node reelumen.mjs preparar --instalar`. Seus canais, vídeos, modelos e chaves não são tocados. As novidades de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
 
 ## Onde está cada coisa
 
@@ -148,6 +208,8 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 | [guias/TIPOS-DE-VIDEO.md](guias/TIPOS-DE-VIDEO.md) | o que faz cada tipo de vídeo funcionar |
 | [guias/TIPOS-DE-ROTEIRO.md](guias/TIPOS-DE-ROTEIRO.md) | as formas de contar, com exemplos |
 | [guias/VOZES.md](guias/VOZES.md) | como configurar cada voz |
+| [guias/YOUTUBE.md](guias/YOUTUBE.md) | como ligar o YouTube, com fotos |
+| [CHANGELOG.md](CHANGELOG.md) | o que mudou em cada versão |
 | [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) | o que os grandes canais 3D fazem bem |
 | [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md) | como os objetos 3D são criados |
 

@@ -1,65 +1,85 @@
 // REELUMEN: um comando por etapa. Ajuda: node reelumen.mjs
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas } from './ferramentas/config.mjs'; import { CAT, acha, leCanal, mostraCanal, pergunta, temChave } from './ferramentas/canal.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, fimDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
 const raiz = path.dirname(fileURLToPath(import.meta.url)), [cmd, projeto, ...resto] = process.argv.slice(2), P = (...a) => path.join(raiz, 'projetos', projeto ?? '', ...a), existe = fs.existsSync, t0 = Date.now();
 const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs preparar            confere o que falta no PC      (--instalar baixa o que der)
-  node reelumen.mjs canal               mostra a configuração do canal (--perguntar responde pelo terminal)
+  node reelumen.mjs canal [id]          mostra um canal e confere se está certo (--perguntar cria um pelo terminal)
+  node reelumen.mjs canais              lista os canais
   node reelumen.mjs vozes [provedor]    lista as vozes: ${CAT.vozes.map((v) => v.id).join(', ')}
   node reelumen.mjs amostra             grava uma frase para ouvir     (--provedor edge --voz nome)
   node reelumen.mjs mapas <bioma|tudo>  gera os cenários: semiarido, deserto, verde, neve
 
 UM VÍDEO: node reelumen.mjs <etapa> <projeto> [opções]
 
-  novo     cria projetos/<projeto>/ com os arquivos-modelo  (--tipo historia --roteiro misterio)
+  novo     cria projetos/<projeto>/ com os arquivos-modelo  (--canal id --tipo historia --roteiro misterio)
   voz      narracao.txt -> narracao.mp3 e os tempos de cada palavra
   quadros  uma foto por plano + trabalho/folha.jpg      (--ts 1.2,8.6 para escolher os instantes)
   previa   540x960 rápida, com som                      -> saida/previa.mp4
-  final    1080x1920, com som e teste técnico           -> saida/video.mp4
+  final    o vídeo de postar, com som e teste técnico   -> saida/video.mp4
   confere  repete só o teste do vídeo pronto            (--previa para testar a prévia)
   limpa    apaga as partes e fotos de trabalho/ que dá para gerar de novo
   lista    projetos e o que cada um já tem
   estudio  abre o site local: modelos, luz e filmes ao vivo  (ou dois cliques em ABRIR-ESTUDIO.bat)
 
+YOUTUBE (opcional, passo a passo em guias/YOUTUBE.md)
+
+  entrar [canal]      login no navegador, uma vez por canal
+  publicar <projeto>  mostra a postagem; com --enviar, manda ao YouTube  (--quando "02/01 18:00" agenda, --agora publica já)
+
+PLANO
+
+  plano               mostra se este PC está no grátis ou no Pro
+  ativar <chave>      ativa o Pro, sem precisar de internet   (desativar volta ao grátis)
+
+OPÇÕES
+
   --tudo   ignora o que já estava pronto e desenha tudo de novo
-  --n 12   força as amostras (o normal é seguir as configurações do site)`;
+  --n 12   força as amostras (o normal é seguir as configurações do site)${apoie() ? `\n\nGostou? Apoie o projeto: ${apoie()}` : ''}`;
 let anda = null, motivo = ''; const etapa = (n) => anda?.etapa(n); // o que a página Produção mostra
 const sai = (m) => { motivo = m; console.error(m); process.exit(2); };
 const roda = (prog, ...a) => { const r = spawnSync(prog, a, { cwd: raiz, windowsHide: true, stdio: 'inherit', env: { ...process.env, PYTHONIOENCODING: 'utf8', REELUMEN_ANDAMENTO: anda ? '1' : '' } }); return r.status ?? 1; };
 const py = (f, ...a) => roda('python', path.join('ferramentas', f), ...a), ou = (c, m) => { if (c) sai(`PAROU: ${m}`); };
 const render = (...a) => { let c = roda('node', 'ferramentas/render.mjs', projeto, ...a); if (c === 3) { console.log('Tentando mais uma vez de onde parou...'); c = roda('node', 'ferramentas/render.mjs', projeto, ...a.filter((x) => x !== '--tudo')); } ou(c, 'o desenho falhou'); };
 function video(final) {
-  if (C.voz && !existe(P('narracao.mp3'))) sai(`Falta a voz. Rode: node reelumen.mjs voz ${projeto}`);
+  if (C.voz && !existe(P('narracao.mp3'))) sai(`Falta a voz. Rode: node reelumen.mjs voz ${projeto}`); const o = C.voz && outraVoz(raiz, projeto); if (o) console.log(`AVISO: ${projeto} está gravado com ${o.gravada}, mas a voz do canal agora é ${o.escolhida}. Para trocar: node reelumen.mjs voz ${projeto}`);
   const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), mudo3 = sem.length === 3, calado = !C.voz ? ['--sem-voz'] : [];
-  const t = final ? '1080x1920' : '540x960', nome = final ? 'video.mp4' : 'previa.mp4', rap = final ? '' : '-rapido'; fs.mkdirSync(P('saida'), { recursive: true });
-  etapa('Desenhar'); render('--escala', final ? '2' : '1', ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
-  const ehFim = projeto === 'encerramento' || !C.encerramento, enc = path.join(raiz, 'projetos', 'encerramento', 'saida', nome), mudo = P('trabalho', `mudo-${t}${rap}.mp4`), som = P('trabalho', `som-${t}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
-  if (!ehFim && !existe(enc)) sai(`O encerramento está ligado, mas falta ${nome} em projetos/encerramento/saida. Faça uma vez: node reelumen.mjs ${cmd} encerramento, ou desligue nas Configurações.`);
+  const larg = final ? Math.min(C.tamanho, PL.resolucao) : 540, alt = larg * 16 / 9, t = `${larg}x${alt}`, nome = final ? 'video.mp4' : 'previa.mp4', rap = final ? '' : '-rapido'; fs.mkdirSync(P('saida'), { recursive: true });
+  etapa('Desenhar'); render('--larg', String(larg), '--alt', String(alt), ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
+  const ehFim = apoio(projeto) || !C.encerramento, fim = fimDe(raiz, projeto), enc = path.join(raiz, 'projetos', fim, 'saida', nome), mudo = P('trabalho', `mudo-${t}${rap}.mp4`), som = P('trabalho', `som-${t}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
+  if (!ehFim && !existe(enc)) sai(`O encerramento está ligado, mas falta ${nome} em projetos/${fim}/saida. Faça uma vez: node reelumen.mjs ${cmd} ${fim}, ou desligue nas Configurações.`);
   etapa('Som'); ou(py('som.py', projeto, mudo, ehFim ? pronto : som, ...(sem.length ? ['--sem', sem.join(',')] : [])), 'o som falhou'); if (!ehFim) { etapa('Encerramento'); ou(py('final.py', som, enc, pronto, ...(mudo3 ? ['--mudo'] : []), ...(final && C.compressao === 'rapida' ? ['--rapida'] : [])), 'não colou o encerramento'); fs.rmSync(som); }
   etapa('Teste'); const ruim = py('confere.py', pronto, ...calado); if (ruim) sai(`Reprovado. O arquivo ficou em ${path.relative(raiz, pronto)}; ${nome} não foi trocado.`);
   if (existe(P('saida', nome))) fs.copyFileSync(P('saida', nome), P('trabalho', 'anterior-' + nome)); // a versão de antes fica guardada
   for (let i = 0; ; i++) try { fs.renameSync(pronto, P('saida', nome)); break; } catch (e) { if (i > 20) sai(`Não consegui trocar saida/${nome}. Feche o vídeo se estiver aberto e copie de ${path.relative(raiz, pronto)}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); } py('folha.py', P('saida', nome), P('trabalho', final ? 'folha-video.jpg' : 'folha-previa.jpg'));
-  console.log(`PRONTO: projetos/${projeto}/saida/${nome} em ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+  console.log(`PRONTO: projetos/${projeto}/saida/${nome} em ${((Date.now() - t0) / 60000).toFixed(1)} min`); if (final && !PL.pro && apoie()) console.log(`Gostou? Apoie o projeto: ${apoie()}`);
 }
-const op = (k) => { const i = process.argv.indexOf('--' + k); return i < 0 ? undefined : process.argv[i + 1]; };
-if (cmd === 'canal') process.exit(process.argv.includes('--perguntar') ? await pergunta() : mostraCanal());
+const doCanal = (id) => (id ? ['--canal', id] : []), op = (k) => { const i = process.argv.indexOf('--' + k); return i < 0 ? undefined : process.argv[i + 1]; };
+if (cmd === 'canal') process.exit(process.argv.includes('--perguntar') ? await pergunta(raiz) : mostraCanal(raiz, projeto));
+if (cmd === 'plano') { const p = plano(); console.log(resumo(p)); if (p.aviso) console.log('A chave guardada não vale: ' + p.aviso); process.exit(0); }
+if (cmd === 'ativar') { try { console.log('Pronto. ' + resumo(ativa(process.argv.slice(3).join('')))); process.exit(0); } catch (e) { sai(e.message); } }
+if (cmd === 'desativar') { console.log(resumo(desativa())); process.exit(0); }
+if (cmd === 'canais') { for (const c of canais(raiz)) console.log(c.id.padEnd(24), c.nome, c.id === ativo(raiz) ? '(aberto por último)' : ''); process.exit(0); }
+if (cmd === 'entrar') process.exit(roda('node', 'ferramentas/publicar.mjs', 'entrar', ...(projeto ? [projeto] : [])));
+if (cmd === 'publicar' && projeto) process.exit(roda('node', 'ferramentas/publicar.mjs', projeto, ...resto));
 if (cmd === 'preparar') process.exit(roda('node', 'ferramentas/preparar.mjs', ...process.argv.slice(3)));
-if (cmd === 'vozes') { if (projeto && !acha('vozes', projeto)) sai(`Provedor desconhecido. Use: ${CAT.vozes.map((v) => v.id).join(', ')}`); if (projeto) process.exit(py('voz.py', '--listar', '--provedor', projeto)); for (const v of CAT.vozes) console.log(`${v.id.padEnd(12)} ${v.nome}\n${''.padEnd(12)} ${v.preco}${v.chave ? (temChave(v.id) ? '. Chave encontrada' : '. Precisa de chave no .env') : ''}. ${v.nota}\n`); process.exit(0); }
-if (cmd === 'amostra') process.exit(py('voz.py', '--amostra', ...process.argv.slice(3)));
+if (cmd === 'vozes') { if (projeto && !acha('vozes', projeto)) sai(`Provedor desconhecido. Use: ${CAT.vozes.map((v) => v.id).join(', ')}`); if (projeto) process.exit(py('voz.py', '--listar', '--provedor', projeto, ...doCanal(op('canal') ?? ativo(raiz)))); for (const v of CAT.vozes) console.log(`${v.id.padEnd(12)} ${v.nome}\n${''.padEnd(12)} ${v.preco}${v.chave ? (temChave(v.id) ? '. Chave encontrada' : '. Precisa de chave no .env') : ''}. ${v.nota}\n`); process.exit(0); }
+if (cmd === 'amostra') process.exit(py('voz.py', '--amostra', ...(op('canal') ? [] : doCanal(ativo(raiz))), ...process.argv.slice(3)));
 if (cmd === 'mapas') process.exit(projeto ? roda('python', path.join('mapas', 'relevo.py'), projeto) : (console.log('Qual? node reelumen.mjs mapas semiarido | deserto | verde | neve | tudo'), 2));
 if (cmd === 'lista') { for (const d of fs.readdirSync(path.join(raiz, 'projetos'), { withFileTypes: true })) if (d.isDirectory()) { const p = path.join(raiz, 'projetos', d.name), t = (f, n) => (existe(path.join(p, f)) ? n : '-').padEnd(9); console.log(d.name.padEnd(20), t('narracao.mp3', 'voz'), t('filme.js', 'filme'), t('saida/previa.mp4', 'prévia'), t('saida/video.mp4', 'VÍDEO')); } process.exit(0); }
 if (cmd === 'estudio') process.exit(roda('node', 'ferramentas/estudio.mjs', '--fundo', ...process.argv.slice(3)));
 if (!projeto || !['novo', 'voz', 'quadros', 'previa', 'final', 'confere', 'limpa'].includes(cmd)) { console.log(AJUDA); process.exit(cmd ? 2 : 0); }
 if (!/^[a-z0-9][a-z0-9-]*$/.test(projeto)) sai('Nome de projeto: só minúsculas, números e hífen. Exemplo: casa-de-pedra');
-if (cmd === 'novo') { if (existe(P())) sai(`projetos/${projeto} já existe`); const { canal, falta } = leCanal(), tipo = op('tipo') ?? canal?.tipo ?? 'livre', roteiro = op('roteiro') ?? canal?.roteiro ?? 'livre';
+if (cmd === 'novo') { if (existe(P())) sai(`projetos/${projeto} já existe`); const dono = op('canal') ?? ativo(raiz), canal = umCanal(raiz, dono); if (process.argv.includes('--canal') && !canal) sai(`Não existe o canal "${dono ?? ''}". Veja: node reelumen.mjs canais`); const tipo = op('tipo') ?? canal?.tipo ?? 'livre', roteiro = op('roteiro') ?? canal?.roteiro ?? 'livre';
   if (!acha('tipos', tipo)) sai(`Tipo de vídeo desconhecido: ${tipo}. Use: ${CAT.tipos.map((x) => x.id).join(', ')}`); if (!acha('roteiros', roteiro)) sai(`Tipo de roteiro desconhecido: ${roteiro}. Use: ${CAT.roteiros.map((x) => x.id).join(', ')}`);
-  if (falta.length) console.log('Aviso: o canal ainda não está configurado. Rode: node reelumen.mjs canal\n'); fs.cpSync(path.join(raiz, 'modelo-de-projeto'), P(), { recursive: true }); fs.mkdirSync(P('saida')); fs.writeFileSync(P('video.json'), JSON.stringify({ tipo, roteiro }, null, 1) + '\n'); await mostra(raiz, projeto); console.log(`Criado projetos/${projeto}/ (${acha('tipos', tipo).nome}, roteiro ${acha('roteiros', roteiro).nome})\n1. Preencha STORYBOARD.md e narracao.txt (uma frase por linha)\n2. node reelumen.mjs voz ${projeto}`); process.exit(0); }
+  if (!canal || canal.falta.length) console.log('Aviso: o canal ainda não está configurado. Rode: node reelumen.mjs canal\n'); fs.cpSync(path.join(raiz, 'modelo-de-projeto'), P(), { recursive: true }); fs.mkdirSync(P('saida')); if (canal) poeDono(raiz, projeto, dono); fs.writeFileSync(P('video.json'), JSON.stringify({ tipo, roteiro }, null, 1) + '\n'); await mostra(raiz, projeto); console.log(`Criado projetos/${projeto}/${canal ? ` no canal ${canal.nome}` : ''} (${acha('tipos', tipo).nome}, roteiro ${acha('roteiros', roteiro).nome})\n1. Preencha STORYBOARD.md e narracao.txt (uma frase por linha)\n2. node reelumen.mjs voz ${projeto}`); process.exit(0); }
 if (!existe(P())) sai(`Não existe projetos/${projeto}. Crie com: node reelumen.mjs novo ${projeto}`);
 fs.mkdirSync(P('trabalho'), { recursive: true });
-const C = config(raiz, projeto), DIF = diferencas(projeto === 'encerramento' ? Object.assign(C, { voz: true }) : C); // configurações do site: estudio/config.json + projetos/<nome>/config.json
+const C = config(raiz, projeto), DIF = diferencas(apoio(projeto) ? Object.assign(C, { voz: true }) : C); // configurações do site: estudio/config.json + projetos/<nome>/config.json
 if (DIF.length && cmd !== 'limpa') console.log('Configurações em uso: ' + DIF.join(' | '));
+const PL = plano(); if (['voz', 'previa', 'final'].includes(cmd) && !PL.pro) console.log(resumo(PL));
 const ETAPAS = { voz: ['Voz'], quadros: ['Fotos', 'Folha'], previa: ['Desenhar', 'Som', 'Encerramento', 'Teste'], final: ['Desenhar', 'Som', 'Encerramento', 'Teste'] }[cmd];
-if (ETAPAS) { anda = new Andamento(raiz, projeto); anda.comeca(cmd, ETAPAS.filter((e) => e !== 'Encerramento' || (projeto !== 'encerramento' && C.encerramento))); process.on('exit', (c) => anda.termina(c, motivo)); await mostra(raiz, projeto); }
-if (cmd === 'voz') etapa('Voz'), ou(py('voz.py', projeto, ...(C.voz ? [] : ['--sem-voz']), ...resto), 'a voz falhou');
+if (ETAPAS) { anda = new Andamento(raiz, projeto); anda.comeca(cmd, ETAPAS.filter((e) => e !== 'Encerramento' || (!apoio(projeto) && C.encerramento))); process.on('exit', (c) => anda.termina(c, motivo)); await mostra(raiz, projeto); }
+if (cmd === 'voz') etapa('Voz'), ou(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), ...(C.voz ? [] : ['--sem-voz']), ...resto), 'a voz falhou');
 if (cmd === 'quadros') { etapa('Fotos'); render(...(resto.includes('--ts') ? [] : ['--ts', 'planos']), ...resto); etapa('Folha'); ou(py('folha.py', P('trabalho', 'quadros'), P('trabalho', 'folha.jpg')), 'a folha falhou'); }
 if (cmd === 'previa') video(false);
 if (cmd === 'final') video(true);

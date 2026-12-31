@@ -1,12 +1,15 @@
 # REELUMEN: guia do agente
 
 Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
-Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você.
+Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você. Se existir `LOCAL.md` na raiz, leia também: são regras só deste PC e valem mais que as daqui.
 
 ## Comece por aqui
 
 1. Rode `node reelumen.mjs preparar`. Se algo aparecer como FALTA, ajude a instalar antes de seguir (`--instalar` resolve npm, pip e mapas).
-2. Rode `node reelumen.mjs canal`. Se disser "Tudo certo", o canal já existe: leia `canal.json` e vá para "Como fazer um vídeo". Se não, faça a **Primeira conversa**.
+2. Rode `node reelumen.mjs canal`. Se disser "Tudo certo", o canal já existe: siga o que ele mostrou e vá para "Como fazer um vídeo". Se não, faça a **Primeira conversa**.
+3. Rode `node reelumen.mjs plano`. No grátis, o vídeo final sai em até 720p, com marca d'água e até 30 segundos: escreva o roteiro já dentro desse limite. Não tente contornar os limites; se o criador quiser mais, explique que o Pro é ativado com uma chave.
+
+O criador pode ter vários canais: `node reelumen.mjs canais` lista todos. Se houver mais de um e o pedido não disser qual, pergunte. Crie o vídeo com `novo <projeto> --canal <id>`.
 
 ## Primeira conversa: configurar o canal
 
@@ -14,7 +17,7 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 
 **Bloco 1, o canal**
 - Qual é o nome do canal e sobre o que ele fala?
-- Para quem são os vídeos? Em que idioma? Quantos segundos costumam ter? (sugestão: 45)
+- Para quem são os vídeos? Em que idioma? Quantos segundos costumam ter? (sugestão: 30 no grátis, 45 no Pro)
 
 **Bloco 2, o tipo de vídeo** (`guias/TIPOS-DE-VIDEO.md`)
 - Construção, história, como funciona, comparação, curiosidades, ciência, "e se...?", produto ou livre?
@@ -35,10 +38,12 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 - Quer um convite no fim de todo vídeo? Qual frase?
 - Há algo que nunca pode aparecer?
 
-Escreva as respostas em `canal.json`, no formato de `canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
+Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem acento, como `minha-oficina`), no formato de `canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
 
 | Campo | O que guarda |
 |---|---|
+| `assuntos` | lista do que entra no canal. Toda ideia cabe em um deles e não repete vídeo feito; tema pedido pelo criador vale mesmo fora da lista, só avise |
+| `horario` | hora em que costuma postar |
 | `nome`, `tema`, `publico`, `idioma`, `segundos`, `tom` | quem é o canal e como ele fala |
 | `tipo`, `roteiro` | o padrão de todo vídeo novo (códigos do catálogo) |
 | `visual.estilo`, `visual.cor` | aparência das cenas; cor da palavra falada e dos rótulos |
@@ -55,7 +60,7 @@ node reelumen.mjs novo casa-de-pedra      # cria a pasta (--tipo e --roteiro mud
 node reelumen.mjs voz casa-de-pedra       # narracao.txt vira voz e tempos
 node reelumen.mjs quadros casa-de-pedra   # uma foto por cena, juntas em trabalho/folha.jpg
 node reelumen.mjs previa casa-de-pedra    # 540x960 com som -> saida/previa.mp4
-node reelumen.mjs final casa-de-pedra     # 1080x1920 pronto -> saida/video.mp4
+node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 ```
 
 1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
@@ -92,7 +97,8 @@ Conferir quadro a quadro faz o criador esperar horas. O limite é:
 
 ```
 reelumen.mjs          o único comando que você precisa
-canal.json            a configuração do canal (só no PC do criador)
+canais/<id>/          canal.json e config.json de cada canal (só no PC do criador)
+LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
 guias/                tipos de vídeo, tipos de roteiro, vozes, benchmark
 projetos/<nome>/      um vídeo por pasta
@@ -167,7 +173,9 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 
 ## Voz e som
 
-- A voz vem de `canal.json`. Provedor por provedor: [guias/VOZES.md](guias/VOZES.md).
+- A voz vem do canal do vídeo, em `canais/<id>/canal.json`. O criador também troca em Voz, no site; não troque por conta própria.
+- `AVISO: ... está gravado com` quer dizer que a voz do canal mudou depois. Vídeo já aprovado não se regrava sem ele pedir.
+- Provedor por provedor: [guias/VOZES.md](guias/VOZES.md).
 - Voz paga gasta crédito por letra. Feche o texto antes de gravar. Frase igual é reaproveitada sozinha.
 - Pausa entre frases perto de 0,48 s. Com muito menos, uma frase atropela a outra.
 - **Sons**: `sons/` começa vazia. Um efeito é chamado pelo nome do arquivo, `['impacto', instante, volume]`; o que não existe é ignorado, com aviso. A música é `sons/trilha.mp3` ou `projetos/<nome>/trilha.mp3`. Se o criador quiser sons, peça que ele coloque os dele, com direito de uso.
@@ -175,13 +183,13 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 
 ## Encerramento do canal (opcional)
 
-Se `canal.json` tem `encerramento`, ofereça fazê-lo uma vez:
+Se o canal tem `encerramento`, ofereça fazê-lo uma vez:
 
-1. `node reelumen.mjs novo encerramento`, com a frase em `narracao.txt` e cenas que mostrem o estilo do canal. Uns 8 segundos.
-2. `voz`, `previa` e `final` do projeto `encerramento`.
-3. Ligue em Configurações, "Encerramento do canal", ou escreva `{ "encerramento": true }` em `estudio/config.json`.
+1. `node reelumen.mjs novo encerramento-<id do canal>`, com a frase em `narracao.txt` e cenas que mostrem o estilo do canal. Uns 8 segundos.
+2. `voz`, `previa` e `final` desse projeto.
+3. Ligue em Configurações, "Encerramento do canal", ou escreva `{ "encerramento": true }` em `canais/<id>/config.json`.
 
-Daí em diante, `previa` e `final` colam o encerramento sozinhos. Não escreva outro convite no roteiro.
+Daí em diante, `previa` e `final` colam o encerramento sozinhos. O projeto `encerramento`, sem id, serve aos canais que não têm o seu. Não escreva outro convite no roteiro.
 
 ## Estúdio (site local)
 
@@ -201,13 +209,31 @@ Daí em diante, `previa` e `final` colam o encerramento sozinhos. Não escreva o
 
 O criador ajusta os vídeos em `/estudio/producao.html?ver=config`. **Vale também para o que ele pede no chat**: `reelumen.mjs` lê sozinho e escreve "Configurações em uso: ...". Não desfaça um ajuste dele; se um deles estragar a cena, diga.
 
-- `estudio/config.json`: vale para todos. `projetos/<nome>/config.json`: só o que aquele vídeo tem de diferente. A lista, os padrões e os textos moram em `ferramentas/config.mjs`.
+- `canais/<id>/config.json`: vale para todos os vídeos do canal. `estudio/config.json`: só o que é do site inteiro. `projetos/<nome>/config.json`: só o que aquele vídeo tem de diferente. A lista, os padrões e os textos moram em `ferramentas/config.mjs`.
 - Pedidos no chat como "sem voz", "sem legenda" ou "com 4 amostras" viram `config.json` do projeto, por exemplo `{ "voz": false, "amostras": 4 }`.
 - **Sem voz** (`voz: false`): escreva `narracao.txt` do mesmo jeito e rode `voz`. Ele não grava nada, só calcula os tempos. **Sem áudio nenhum**: também `efeitos` e `trilha` em `false`.
 - **PEDIDO.md** na pasta do projeto é o que o criador escreveu no site. É a palavra dele: siga, e não apague. O `STORYBOARD.md` é seu.
 - Quem foi chamado pelo site para na prévia. O final é o criador que aprova, no botão.
 - `node ferramentas/mede.mjs` (alguns minutos, placa livre) mede este PC e faz o site mostrar quanto tempo cada opção economiza. Ofereça uma vez.
 - Opção nova: uma linha em `GRUPOS` (`config.mjs`), quem obedece (`palco.js`, `render.mjs`, `reelumen.mjs`) e os textos dizendo o que muda.
+
+## Publicar no YouTube (opcional)
+
+Só funciona se o criador ligou o canal: [guias/YOUTUBE.md](guias/YOUTUBE.md). Sem isso, não insista; ele posta à mão.
+
+```powershell
+node reelumen.mjs publicar casa-de-pedra --quando "02/01 18:00"            # só mostra, não envia nada
+node reelumen.mjs publicar casa-de-pedra --quando "02/01 18:00" --enviar   # envia e agenda
+```
+
+- **`--enviar` só com o ok do criador para aquele vídeo**, depois de ele ver título, descrição, tags e horário. O ok de um não vale para o próximo.
+- Título, descrição e tags saem do `POSTAGEM.md`. Sem `--quando` nem `--agora`, o vídeo fica privado.
+- `projetos/<nome>/publicado.json` guarda o link e impede envio repetido. Não apague; `--de-novo` só se ele pedir outra cópia.
+- **O login é sempre dele**, no site ou com `node reelumen.mjs entrar <canal>`. As chaves ficam em `~/.reelumen`, fora do projeto: nunca abra, mostre, copie nem peça no chat. Isso inclui a chave do Pro.
+
+## Mudou a ferramenta?
+
+Toda mudança no motor, no site ou nos guias entra no `CHANGELOG.md`, em linguagem simples. Vídeo novo não entra. Nunca ponha em arquivo do repositório nome de canal, e-mail, chave ou caminho do PC do criador.
 
 ## Antes de entregar
 

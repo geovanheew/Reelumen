@@ -6,7 +6,13 @@ __pycache__/
 .env
 .env.*
 !.env.exemplo
-canal.json
+/canal.json
+canais/
+LOCAL.md
+client_secret*.json
+cliente.json
+login.json
+publicado.json
 estudio/config.json
 estudio/luzes.json
 estudio/tempos.json
@@ -22,3 +28,10 @@ mapas/*
 !mapas/relevo.py
 sons/*
 !sons/LEIA-ME.md
+
+# o vídeo de exemplo vai junto, sem o que o seu PC gera nele
+!projetos/exemplo-10s/
+projetos/exemplo-10s/saida/
+projetos/exemplo-10s/trabalho/
+projetos/exemplo-10s/canal.json
+projetos/exemplo-10s/config.json
