@@ -1,4 +1,4 @@
 {
- "gratis": { "nome": "Free", "resolucao": 720, "marca": true, "segundos": 30, "estudio3d": { "foto": 720, "amostras": 12, "luzes": 3, "ferramentas": false } },
- "pro": { "nome": "Pro", "resolucao": 2160, "marca": false, "segundos": 0, "estudio3d": { "foto": 0, "amostras": 24, "luzes": 0, "ferramentas": true } }
+ "gratis": { "nome": "Free", "resolucao": 720, "marca": true, "segundos": 30, "amostras": 2, "estudio3d": { "foto": 720, "amostras": 12, "luzes": 3, "ferramentas": false } },
+ "pro": { "nome": "Pro", "resolucao": 2160, "marca": false, "segundos": 0, "amostras": 0, "estudio3d": { "foto": 0, "amostras": 24, "luzes": 0, "ferramentas": true } }
 }

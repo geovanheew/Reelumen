@@ -26,6 +26,7 @@ Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do 
 | | Free | Pro |
 |---|---|---|
 | Resolução | até 720p | até 4K |
+| Suavização (bordas, sombras e movimento) | até 2x | até 16x |
 | Marca d'água | "by Reelumen", pequena, no canto de baixo | não tem |
 | Duração | até 30 s por vídeo | sem limite |
 | Fotos do estúdio 3D | 720p, com marca | até 1080 × 1920, ou 2560 de largura |
@@ -37,6 +38,22 @@ Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do 
 Todo o resto é igual: modelos, vozes, vários canais, cores do site e YouTube. O nome do plano aparece ao lado de "Reelumen": **Free** em verde ou **Pro** em vermelho.
 
 **Tem uma chave?** Cole em **Plano**, no site, ou rode `node reelumen.mjs ativar SUA-CHAVE`. Ela é conferida no seu computador, sem internet, e continua valendo depois de cada atualização. Para conseguir a sua, fale com o autor pelo [GitHub](https://github.com/geovanheew).
+
+### Suavização: a diferença na imagem
+
+Sem suavização, as bordas saem em degraus, as grades finas ficam quebradas e a sombra é dura. Cada nível desenha o mesmo quadro mais vezes e junta tudo: **2x** desenha duas vezes, **16x** desenha dezesseis. Quanto maior o número, mais limpa a imagem e mais demorado o vídeo.
+
+As fotos abaixo saíram direto do Reelumen, no mesmo instante e com a mesma câmera. Só o nível muda.
+
+**Prédio de tijolos:** repare nas grades da escada, na sombra dos degraus e na borda do telhado.
+
+![O mesmo prédio sem suavização e com 2x, 4x, 8x e 16x](guias/imagens/suavizacao-predio.jpg)
+
+**Ponte de pedra:** repare na pedra caindo. Com poucos passos, o movimento vira cópias separadas; com 16x, vira um borrão contínuo.
+
+![A mesma ponte sem suavização e com 2x, 4x, 8x e 16x](guias/imagens/suavizacao-ponte.jpg)
+
+O Free vai até 2x. O Pro libera 4x, 8x e 16x.
 
 O código é aberto (MIT). Quem compra o Pro apoia o projeto e ganha suporte.
 

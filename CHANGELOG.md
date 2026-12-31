@@ -2,6 +2,14 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.4.0 (31/12/2026)
+
+### Novo
+- **Comparação da suavização no README**, com um prédio e a ponte sem suavização e em 2x, 4x, 8x e 16x.
+
+### Mudou
+- **Suavização no Free vai até 2x**, na prévia e no vídeo final. As opções 4x, 8x, 16x e Automático ficam no Pro.
+
 ## 1.3.0 (31/12/2026)
 
 ### Novo

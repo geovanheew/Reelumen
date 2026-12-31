@@ -1,6 +1,6 @@
 // PLANO: grátis ou Pro. A chave do Pro é conferida aqui mesmo, sem internet e sem servidor.
 // Cada chave traz [id, nome, data] e uma assinatura Ed25519. Só a chave privada do autor assina; a pública, abaixo, só confere. Por isso ela pode ficar à vista.
-// Os limites de cada plano estão em planos.json (em "estudio3d", 0 = sem limite). A chave ativada fica em ~/.reelumen/licenca.txt, fora do projeto.
+// Os limites de cada plano estão em planos.json (0 = sem limite). A chave ativada fica em ~/.reelumen/licenca.txt, fora do projeto.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createPublicKey, verify } from 'node:crypto'; import { fileURLToPath } from 'node:url';
 export const PUBLICA = 'MCowBQYDK2VwAyEATN7EC0ebM/qvFKK/mfoi+8auUSZ2cOrAuraIqtXaI/I=';
 const CANCELADAS = new Set([]); // ids de chaves que vazaram ou foram devolvidas; vale para quem atualizar
@@ -20,7 +20,9 @@ export function ativa(texto) { confere(texto); fs.mkdirSync(path.dirname(ARQ), {
 export function desativa() { fs.rmSync(ARQ, { force: true }); return plano(); }
 /** link de apoio: o campo "funding" do package.json; vazio = não aparece em lugar nenhum */
 export const apoie = () => { try { const f = JSON.parse(fs.readFileSync(path.join(aqui, '..', 'package.json'), 'utf8')).funding, u = typeof f === 'string' ? f : f?.url; return /^https:\/\//.test(u ?? '') ? u : null; } catch { return null; } };
-export const limites = (p) => [p.resolucao >= 2160 ? 'até 4K' : `até ${p.resolucao}p`, p.marca ? "com marca d'água pequena" : "sem marca d'água", p.segundos ? `vídeos de até ${p.segundos} s` : 'sem limite de duração'].join(', ');
+/** amostras por quadro (suavização) que o plano deixa usar */
+export const cabe = (p, n) => (p.amostras && !(+n <= p.amostras) ? p.amostras : n);
+export const limites = (p) => [p.resolucao >= 2160 ? 'até 4K' : `até ${p.resolucao}p`, p.amostras ? `suavização de até ${p.amostras}x` : 'suavização de até 16x', p.marca ? "com marca d'água pequena" : "sem marca d'água", p.segundos ? `vídeos de até ${p.segundos} s` : 'sem limite de duração'].join(', ');
 /** o nome do app com o plano: Free em verde, Pro em vermelho (a cor só sai num terminal) */
 export const nomeApp = (p) => `Reelumen ${process.stdout.isTTY ? `\x1b[1;${p.pro ? 91 : 92}m${p.nome}\x1b[0m` : p.nome}`;
 export const resumo = (p) => `${nomeApp(p)}${p.dono ? `, de ${p.dono.nome}` : ''}: ${limites(p)}`;

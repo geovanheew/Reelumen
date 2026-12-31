@@ -7,7 +7,7 @@ Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa q
 
 1. Rode `node reelumen.mjs preparar`. Se algo aparecer como FALTA, ajude a instalar antes de seguir (`--instalar` resolve npm, pip e mapas).
 2. Rode `node reelumen.mjs canal`. Se disser "Tudo certo", o canal já existe: siga o que ele mostrou e vá para "Como fazer um vídeo". Se não, faça a **Primeira conversa**.
-3. Rode `node reelumen.mjs plano`. No Free, que é grátis, o vídeo final sai em até 720p, com marca d'água e até 30 segundos: escreva o roteiro já dentro desse limite. Não tente contornar os limites; se o criador quiser mais, explique que o Pro é ativado com uma chave.
+3. Rode `node reelumen.mjs plano`. No Free, que é grátis, o vídeo final sai em até 720p, com suavização de 2x, marca d'água e até 30 segundos: escreva o roteiro já dentro desse limite. Não tente contornar os limites; se o criador quiser mais, explique que o Pro é ativado com uma chave.
 
 O criador pode ter vários canais: `node reelumen.mjs canais` lista todos. Se houver mais de um e o pedido não disser qual, pergunte. Crie o vídeo com `novo <projeto> --canal <id>`.
 
