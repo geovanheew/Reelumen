@@ -6,7 +6,7 @@ e = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(v), '-vf', 'scale=270:-2
 ruim = []; d = float(j['format']['duration']); fps = eval(V['r_frame_rate']); I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]) if A else -99; pico = float(re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', e)[-1]) if A else 0
 t = (V['width'], V['height'])
 if t not in ((2160, 3840), (1080, 1920), (720, 1280), (540, 960)): ruim.append(f'tamanho {t}')
-if (V['codec_name'], V['pix_fmt'], V.get('color_space'), fps) != ('h264', 'yuv420p', 'bt709', 30): ruim.append(f"formato {V['codec_name']} {V['pix_fmt']} {V.get('color_space')} {fps} fps")
+if (V['codec_name'], V['pix_fmt'], V.get('color_space'), 'ok' if fps in (30, 60) else fps) != ('h264', 'yuv420p', 'bt709', 'ok'): ruim.append(f"formato {V['codec_name']} {V['pix_fmt']} {V.get('color_space')} {fps} fps")
 if abs(int(V['nb_frames']) - d * fps) > 3: ruim.append(f"{V['nb_frames']} quadros para {d:.2f} s")
 if not A or A['sample_rate'] != '48000' or A['channels'] != 2: ruim.append('áudio não é 48 kHz estéreo')
 menos = float(sys.argv[sys.argv.index('--voz-db') + 1]) if '--voz-db' in sys.argv else 0; sem_voz = '--sem-voz' in sys.argv  # sem narração o volume não tem alvo

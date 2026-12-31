@@ -7,6 +7,9 @@
 import fs from 'node:fs'; import path from 'node:path'; import readline from 'node:readline/promises'; import { fileURLToPath } from 'node:url';
 const AQUI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CAT = JSON.parse(fs.readFileSync(path.join(AQUI, 'guias', 'catalogo.json'), 'utf8')), COR = '#ffc23d', acha = (lista, id) => CAT[lista].find((x) => x.id === id);
+/** com que programa as cenas são desenhadas. Fica em video.json; sem o campo, é o Three.js */
+export const MOTORES = Object.assign(Object.create(null), { three: 'Three.js', cycles: 'Blender Cycles, com ray tracing', eevee: 'Blender EEVEE' });
+export const motorDe = (raiz, projeto) => { const m = le(path.join(raiz, 'projetos', projeto, 'video.json'))?.motor; return MOTORES[m] ? m : 'three'; };
 export const ID = /^[a-z0-9][a-z0-9-]{0,40}$/, apoio = (projeto) => /^encerramento(-|$)/.test(projeto); // projetos de apoio não contam como vídeo do canal
 const ids = (l) => CAT[l].map((x) => x.id).join(', '), texto = (x) => typeof x === 'string' && x.trim() !== '', erro = (m) => Object.assign(new Error(m), { status: 400 });
 const le = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } }, poe = (f, o) => fs.writeFileSync(f, JSON.stringify(o, null, 2) + '\n');
@@ -21,6 +24,7 @@ function confere(c) {
   if (!acha('tipos', c.tipo)) falta.push(`"tipo": use um destes: ${ids('tipos')}`); if (!acha('roteiros', c.roteiro)) falta.push(`"roteiro": use um destes: ${ids('roteiros')}`);
   if (c.segundos !== undefined && !(c.segundos >= 5 && c.segundos <= 600)) falta.push('"segundos": um número de 5 a 600');
   for (const k of ['assuntos', 'regras']) if (c[k] !== undefined && !Array.isArray(c[k])) falta.push(`"${k}": uma lista, como em canal.exemplo.json`);
+  if (c.motor !== undefined && !MOTORES[c.motor]) falta.push(`"motor": use um destes: ${Object.keys(MOTORES).join(', ')}`);
   if (c.horario !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.horario)) falta.push('"horario": uma hora como 18:00');
   if (c.visual?.cor && !/^#[0-9a-f]{6}$/i.test(c.visual.cor)) falta.push('"visual.cor": uma cor como #ffc23d'); falta.push(...confereVoz(v)); return falta;
 }
@@ -54,7 +58,7 @@ export function gravaCanal(raiz, id, o) {
   if (!id) { id = livre(raiz, c.nome); const p = principal(raiz); fs.mkdirSync(D(raiz, id), { recursive: true }); poe(D(raiz, 'ativo.json'), { ativo: id, principal: p ?? id }); } poe(D(raiz, id, 'canal.json'), c); return canal(raiz, id);
 }
 export function gravaVoz(raiz, id, o) {
-  exige(raiz, id); const p = acha('vozes', o.provedor), c = guardado(raiz, id), v = { provedor: o.provedor, voz: String(o.voz || p?.padrao || ''), ritmo: o.ritmo ?? c.voz?.ritmo ?? '+6%', pausa: Number(o.pausa ?? c.voz?.pausa ?? .48), ...(p?.modelo ? { modelo: (c.voz?.provedor === p.id && c.voz.modelo) || p.modelo } : {}), ...Object.fromEntries(['limite', 'jeito', 'firmeza'].filter((k) => c.voz?.[k] !== undefined).map((k) => [k, c.voz[k]])) };
+  exige(raiz, id); const p = acha('vozes', o.provedor), c = guardado(raiz, id), v = { provedor: o.provedor, voz: String(o.voz || p?.padrao || ''), ritmo: o.ritmo ?? c.voz?.ritmo ?? '+6%', pausa: Number(o.pausa ?? c.voz?.pausa ?? .48), ...(p?.modelo ? { modelo: (c.voz?.provedor === p.id && c.voz.modelo) || p.modelo } : {}), ...Object.fromEntries(['limite', 'jeito', 'firmeza', 'tomPorBloco'].filter((k) => c.voz?.[k] !== undefined).map((k) => [k, c.voz[k]])) };
   const falta = confereVoz(v); if (falta.length) throw erro(p && !v.voz ? 'Escolha uma voz' : 'Corrija ' + falta[0]); poe(D(raiz, id, 'canal.json'), { ...c, voz: v }); return canal(raiz, id);
 }
 export const donoDe = (raiz, projeto) => { const c = le(path.join(raiz, 'projetos', projeto, 'canal.json'))?.canal; return c && ID.test(c) && fs.existsSync(D(raiz, c, 'canal.json')) ? c : principal(raiz); };

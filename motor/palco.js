@@ -67,6 +67,6 @@ if (q.get('mede')) { // ferramentas/mede.mjs. O tempo de um quadro é o maior en
   const i0 = Math.round(num('de', 0) * fps), i1 = Math.round(num('ate', filme.duracao) * fps), sg = [], ouve = espiao(document.createElement('canvas').getContext('2d'), tela); let z = -1, t0 = performance.now();
   for (let i = i0; i < i1; i++) { const t = i / fps; filme.antes?.(t); const c = filme.atualiza(t), fim = c.fimPlano ?? 0; if (!sg.length || fim !== z) { sg.push({ i0: i, R: new Resumo() }); z = fim; } const s = sg.at(-1); s.i1 = i + 1; reelumen.lente(c); cena(s.R.n(t), reelumen, c); ouve.R = s.R; textos(ouve.g, t, c); }
   const lista = sg.map((s) => ({ i0: s.i0, i1: s.i1, digital: s.R.fim })); const feitos = await (await envia('/inicio', JSON.stringify({ ...base, planos: lista, leitura: performance.now() - t0 }))).json();
-  for (const [k, s] of lista.entries()) { if (feitos[k]) continue; const n = AUTO ? escolhe(s) : N0; await envia('/plano', JSON.stringify({ k, n, nota: s.nota })); for (let i = s.i0; i < s.i1; i++) { quadro(i / fps, n); await entrega(`/quadro?k=${k}&i=${i}`); } }
+  for (const [k, s] of lista.entries()) { if (feitos[k] || await (await envia('/vez', String(k))).text()) continue; const n = AUTO ? escolhe(s) : N0; await envia('/plano', JSON.stringify({ k, n, nota: s.nota })); for (let i = s.i0; i < s.i1; i++) { quadro(i / fps, n); await entrega(`/quadro?k=${k}&i=${i}`); } }
 }
 await espera(0); await envia('/fim', '');

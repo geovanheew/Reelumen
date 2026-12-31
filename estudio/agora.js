@@ -24,16 +24,18 @@ const fala = (L, x, fps) => { const a = x.i0 / fps, z = x.i1 / fps; let m = null
 function agora(p, L) {
   const a = p.andamento, d = a.desenho, N = d?.planos.length ?? 0, ok = d ? d.planos.filter(pronta).length : 0;
   if (!roda(a)) {
-    if (a.estado === 'pronto') return { titulo: { voz: p.voz ? 'Voz pronta' : 'Tempos prontos', quadros: 'Fotos prontas', previa: 'Prévia pronta para você assistir', final: 'Vídeo final pronto' }[a.cmd] ?? 'Pronto', linhas: [{ voz: p.voz ? 'Ouça a narração antes de seguir para as cenas.' : 'O próximo passo é montar as cenas.', quadros: 'A folha com todas as cenas está no fim desta página.', previa: 'Assista aqui embaixo. Se gostar, aprove para fazer o vídeo final.', final: `O arquivo para postar é projetos/${p.nome}/saida/video.mp4.` }[a.cmd]] };
+    if (a.estado === 'pronto') return { titulo: { voz: p.voz ? 'Voz pronta' : 'Tempos prontos', quadros: 'Fotos prontas', ensaio: 'Ensaio pronto', textos: 'Textos e som refeitos', previa: 'Prévia pronta para você assistir', final: 'Vídeo final pronto' }[a.cmd] ?? 'Pronto', linhas: [{ voz: p.voz ? 'Ouça a narração antes de seguir para as cenas.' : 'O próximo passo é montar as cenas.', quadros: 'A folha com todas as cenas está no fim desta página.', ensaio: 'As fotos são pequenas de propósito: servem para achar erro. A folha está no fim desta página.', textos: 'Assista aqui embaixo.', previa: 'Assista aqui embaixo. Se gostar, aprove para fazer o vídeo final.', final: `O arquivo para postar é projetos/${p.nome}/saida/video.mp4.` }[a.cmd]] };
     const g = N ? `${ok} de ${N} cenas estão guardadas e não serão desenhadas de novo.` : ''; return { mal: a.estado === 'erro', titulo: a.estado === 'erro' ? 'Parou com erro' : 'Pausado', linhas: [g, a.cmd === 'previa' || a.cmd === 'final' ? 'Para seguir de onde parou, use o botão Continuar.' : 'Para seguir, use o mesmo botão de novo.'] };
   }
   const e = atual(a)?.nome, [, serve, faz] = etapaDe(e, p); if (!e) return { titulo: 'Começando', linhas: ['Lendo o projeto e as configurações.'] };
   if (e === 'Fotos' && d) return { titulo: `Tirando a foto ${Math.min(d.feitos + 1, d.falta)} de ${d.falta}`, linhas: [serve], k: d.feitos / Math.max(1, d.falta) };
   if (e !== 'Desenhar') return { titulo: faz, linhas: [a.detalhe, serve] };
-  if (!d) return { titulo: 'Abrindo o filme', linhas: ['Lê as cenas e compara com as que já estão prontas, para desenhar só o que mudou.'] };
+  if (!d) return a.detalhe ? { titulo: 'Preparando o desenho', linhas: [a.detalhe] } : { titulo: 'Abrindo o filme', linhas: ['Lê as cenas e compara com as que já estão prontas, para desenhar só o que mudou.'] };
+  if (a.detalhe && !d.feitos) return { titulo: 'Preparando o desenho', linhas: [a.detalhe] };
+  if (d.blender) return { titulo: d.feitos >= d.falta ? 'Dando o acabamento' : 'Desenhando o vídeo', linhas: [a.detalhe], k: d.feitos / Math.max(1, d.falta) };
   if (d.feitos >= d.falta) return { titulo: 'Colando as cenas', linhas: ['Todas as cenas estão desenhadas. Falta juntar uma na outra, num vídeo só.'], k: 1 };
   const i = Math.max(0, d.plano), x = d.planos[i], t = x.i1 - x.i0, fps = d.fps || 30, f = fala(L, x, fps);
-  return { titulo: `Desenhando a cena ${i + 1} de ${N}`, fala: f, linhas: [`Trecho de ${hora(x.i0 / fps)} a ${hora(x.i1 / fps)} do vídeo. Quadro ${n(Math.min(t, x.feitos + 1))} de ${n(t)} desta cena.`, x.n > 1 && `Cada quadro é desenhado ${x.n} vezes e vira uma imagem só: é isso que deixa a borda lisa e o movimento suave.`], k: x.feitos / t };
+  return { titulo: `Desenhando a cena ${i + 1} de ${N}`, fala: f, linhas: [a.detalhe, `Trecho de ${hora(x.i0 / fps)} a ${hora(x.i1 / fps)} do vídeo. Quadro ${n(Math.min(t, x.feitos + 1))} de ${n(t)} desta cena.`, x.n > 1 && `Cada quadro é desenhado ${x.n} vezes e vira uma imagem só: é isso que deixa a borda lisa e o movimento suave.`], k: x.feitos / t };
 }
 const n = (x) => Math.round(x).toLocaleString('pt-BR');
 export function painelAgora(p, L) {
@@ -49,7 +51,7 @@ export function painelEtapas(p, dur) {
 }
 /** [[instante, texto]] do mais novo para o mais velho */
 export function historia(p, L) {
-  const a = p.andamento, d = a?.desenho, H = []; if (!a) return H; H.push([a.inicio, { voz: 'Começou a gravar a voz', quadros: 'Começou a tirar as fotos', previa: 'Começou a prévia', final: 'Começou o vídeo final' }[a.cmd] ?? 'Começou']);
+  const a = p.andamento, d = a?.desenho, H = []; if (!a) return H; H.push([a.inicio, { voz: 'Começou a gravar a voz', quadros: 'Começou a tirar as fotos', ensaio: 'Começou o ensaio', textos: 'Começou a refazer os textos', previa: 'Começou a prévia', final: 'Começou o vídeo final' }[a.cmd] ?? 'Começou']);
   const igual = d?.planos.filter((x) => x.igual).length; if (igual) H.push([a.etapas[0]?.ini ?? a.inicio, `${igual} ${igual === 1 ? 'cena não mudou e foi aproveitada' : 'cenas não mudaram e foram aproveitadas'}`]);
   d?.planos.forEach((x, i) => { if (x.fim) { const f = fala(L, x, d.fps || 30); H.push([x.fim, `Cena ${i + 1} pronta${f ? `: “${f}”` : ''}`]); } });
   for (const e of a.etapas) if (e.fim && !e.falhou && (e.nota || e.nome !== 'Desenhar')) H.push([e.fim, `${etapaDe(e.nome, p)[0]}: pronto. ${e.nota ?? ''}`.trim()]); else if (e.fim && !e.falhou) H.push([e.fim, 'Todas as cenas prontas e coladas']);

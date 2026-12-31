@@ -2,7 +2,7 @@
 
 **Escreva uma ideia. Receba um vídeo 3D pronto para postar.**
 
-O Reelumen transforma um roteiro em vídeo vertical com cenas 3D, narração, legenda e som. Você conversa com uma IA de programação, como o Claude Code, e ela monta as cenas. O desenho acontece no seu computador, sem mensalidade.
+O Reelumen transforma um roteiro em vídeo vertical com cenas 3D, narração, legenda e som. Você conversa com uma IA de programação, como o Claude Code, e ela monta as cenas. O desenho acontece no seu computador, sem mensalidade, ou no Google Colab, se você preferir.
 
 > "Quero um vídeo de 30 segundos mostrando como uma ponte de pedra fica em pé sem cimento."
 
@@ -187,6 +187,26 @@ A voz vem primeiro porque **ela manda no tempo**: cada cena começa junto com a 
 
 Cada quadro é desenhado várias vezes e a média vira a imagem. É daí que saem a sombra macia, o borrão de movimento e o desfoque de câmera. E só a cena que mudou é refeita.
 
+## PC fraco? Desenhe na nuvem (opcional)
+
+Você continua criando tudo no seu computador: modelos, storyboard, voz e som. Só o desenho dos quadros vai para uma placa forte do **Google Colab**.
+
+```powershell
+node reelumen.mjs final nome-do-video --onde colab
+```
+
+Na placa L4, um vídeo em 1080p saiu a cerca de 20 quadros por segundo, contra 4 numa placa simples de 2012. O Colab é pago, à parte, direto ao Google, e a máquina é desligada sozinha no fim. Passo a passo: [guias/COLAB.md](guias/COLAB.md).
+
+## Quer ray tracing? Use o Blender (opcional)
+
+O motor normal é o Three.js. Para vidro, metal e luz como os de verdade, crie o vídeo com o **Blender Cycles**. A voz, a legenda, o som e o teste continuam os mesmos.
+
+```powershell
+node reelumen.mjs novo nome-do-video --motor cycles
+```
+
+Ele desenha no Google Colab, e você não precisa instalar o Blender. Veja [guias/BLENDER.md](guias/BLENDER.md).
+
 ## Comandos
 
 | Comando | O que faz |
@@ -201,6 +221,8 @@ Cada quadro é desenhado várias vezes e a média vira a imagem. É daí que sae
 | `node reelumen.mjs quadros nome` | tira uma foto de cada cena |
 | `node reelumen.mjs previa nome` | faz a prévia, pequena e rápida |
 | `node reelumen.mjs final nome` | faz o vídeo de postar |
+| `node reelumen.mjs situacao` | mostra se há máquina do Colab ligada |
+| `node reelumen.mjs desligar` | desliga a máquina do Colab |
 | `node reelumen.mjs publicar nome` | mostra a postagem; com `--enviar`, manda ao YouTube |
 | `node reelumen.mjs lista` | mostra seus vídeos |
 
@@ -212,7 +234,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Preciso pagar?** Não para usar o Reelumen Free, que é grátis. O Pro é opcional. A IA que você usa pode cobrar, e as vozes do ElevenLabs e do Azure também, se você escolher uma delas.
 
-**Meu computador aguenta?** Quanto melhor a placa de vídeo, mais rápido. Em PC fraco, use o ajuste "Rápido" nas Configurações.
+**Meu computador aguenta?** Quanto melhor a placa de vídeo, mais rápido. Em PC fraco, use o ajuste "Rápido" nas Configurações ou desenhe no Google Colab.
 
 **Funciona em Mac ou Linux?** Só foi testado no Windows.
 
@@ -231,6 +253,9 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 | [guias/TIPOS-DE-ROTEIRO.md](guias/TIPOS-DE-ROTEIRO.md) | as formas de contar, com exemplos |
 | [guias/VOZES.md](guias/VOZES.md) | como configurar cada voz |
 | [guias/SOM.md](guias/SOM.md) | como o som é tratado e o que fazer com eco, voz alta ou efeito baixo |
+| [guias/COLAB.md](guias/COLAB.md) | como desenhar no Google Colab |
+| [guias/BLENDER.md](guias/BLENDER.md) | como fazer um vídeo com ray tracing, no Blender |
+| [guias/RELATORIO-ELEVENLABS.md](guias/RELATORIO-ELEVENLABS.md) | quanto custa a voz do ElevenLabs e como gastar menos |
 | [guias/YOUTUBE.md](guias/YOUTUBE.md) | como ligar o YouTube, com fotos |
 | [CHANGELOG.md](CHANGELOG.md) | o que mudou em cada versão |
 | [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) | o que os grandes canais 3D fazem bem |

@@ -1,6 +1,6 @@
 # REELUMEN: guia do agente
 
-Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
+Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário ou, se ele quiser, no Google Colab. O Blender, com ray tracing, é um segundo motor opcional. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
 Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você. Se existir `LOCAL.md` na raiz, leia também: são regras só deste PC e valem mais que as daqui.
 
 ## Comece por aqui
@@ -54,11 +54,32 @@ Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem
 | `horario` | hora em que costuma postar |
 | `nome`, `tema`, `publico`, `idioma`, `segundos`, `tom` | quem é o canal e como ele fala |
 | `tipo`, `roteiro` | o padrão de todo vídeo novo (códigos do catálogo) |
+| `motor` | opcional: `three`, `cycles` ou `eevee`, para não perguntar a cada vídeo |
 | `visual.estilo`, `visual.cor` | aparência das cenas; cor da palavra falada e dos rótulos |
 | `voz` | `provedor`, `voz`, `ritmo`, `pausa` e, no ElevenLabs, `modelo` |
 | `regras` | lista do que sempre ou nunca fazer. **Siga todas, em todo vídeo** |
 
 Para mudar depois, basta ele pedir: edite só o campo e confira de novo.
+
+## Escolher o motor (antes de escrever a cena)
+
+Leia `video.json`. Se `motor` já estiver lá, ou se o criador já disse, siga. Se não, pergunte uma vez e grave a resposta em `"motor"`:
+
+1. **Three.js** (`three`, sugestão): rápido e grátis. Cena em `filme.js`. Desenha no PC ou, se ele quiser, no Colab.
+2. **Blender Cycles** (`cycles`): ray tracing, com luz e reflexos como os de verdade. Cena em `filme.py`. Desenha no Colab e gasta unidades da conta dele.
+3. **Blender EEVEE** (`eevee`): a cena do Blender com luz aproximada. Só compensa em cena simples; com muitas plantas é mais lento que o Cycles.
+
+"Tanto faz" é Three.js. O canal pode ter um motor padrão, no campo `motor` de `canal.json`: aí não pergunte mais. Roteiro, storyboard, voz, som e teste são os mesmos em todos. Trocou de motor no meio? A voz fica; reescreva só a cena, seguindo o mesmo `STORYBOARD.md`. Com Blender, leia também [guias/BLENDER.md](guias/BLENDER.md).
+
+## Desenhar no Google Colab (opcional)
+
+Vale para os dois motores: [guias/COLAB.md](guias/COLAB.md). No Three.js só a prévia e o final vão para lá, com `--onde colab` ou pela opção "Onde desenhar o vídeo", do site.
+
+- O login é sempre do criador. Nunca peça senha, nem abra ou mostre `~/.config/colab-cli/sessions.json`.
+- Ligar a máquina gasta unidades: só use o Colab se ele escolheu isso. Junte as correções e mande de uma vez.
+- Depois da prévia a máquina continua ligada, à espera do final. **Ao pedir a aprovação, avise que ela está ligada e gastando.** Se ele desistir ou for demorar, rode `node reelumen.mjs desligar`.
+- Depois do final, confirme com `node reelumen.mjs situacao`.
+- "Sem vaga" é o Google sem placa livre: a ferramenta insiste. Só troque para `--placa T4` se ele aceitar.
 
 ## Como fazer um vídeo (sempre nesta ordem)
 
@@ -108,10 +129,10 @@ reelumen.mjs          o único comando que você precisa
 canais/<id>/          canal.json, config.json, memoria.json e pronuncia.json de cada canal (só no PC do criador)
 LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
-guias/                tipos de vídeo, tipos de roteiro, vozes, som, benchmark
+guias/                tipos de vídeo, tipos de roteiro, vozes, som, Colab, Blender, benchmark
 projetos/<nome>/      um vídeo por pasta
-  video.json          tipo do vídeo e do roteiro
-  narracao.txt  STORYBOARD.md  filme.js  POSTAGEM.md      o que se escreve
+  video.json          tipo do vídeo e do roteiro; motor, se não for o Three.js
+  narracao.txt  STORYBOARD.md  filme.js  POSTAGEM.md      o que se escreve (no Blender, filme.py)
   narracao.mp3  palavras.json  frases.json                feito por "voz"
   voz/  modelos/  trilha.mp3                              opcionais: gravações dele, modelo e música só deste vídeo
   saida/video.mp4                                         O VÍDEO PRONTO
@@ -122,6 +143,7 @@ mapas/                cenários ao ar livre, gerados por mapas/relevo.py
 sons/                 efeitos e música do criador (começa vazia)
 estudio/              site local
 motor/                renderizador, mapas, plantas, textos
+motores/blender/      o segundo motor, com ray tracing
 ferramentas/          peças que o reelumen.mjs chama
 ```
 
@@ -205,7 +227,13 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 - A voz vem do canal do vídeo, em `canais/<id>/canal.json`. O criador também troca em Voz, no site; não troque por conta própria.
 - `AVISO: ... está gravado com` quer dizer que a voz do canal mudou depois. Vídeo já aprovado não se regrava sem ele pedir.
 - Provedor por provedor: [guias/VOZES.md](guias/VOZES.md).
-- Voz paga gasta crédito por letra. Feche o texto antes, veja o custo com `pronuncia` e grave **uma tomada só**. Nunca grave versões para comparar nem use `--gasta` sem o criador pedir. No ElevenLabs, escreva `direcao.json` antes de gravar: [guias/VOZES.md](guias/VOZES.md).
+- Voz paga cobra por letra, e a direção entre colchetes também conta. Antes de gravar:
+  1. texto aprovado pelo criador;
+  2. `pronuncia` sem dúvidas, com o custo mostrado a ele;
+  3. `direcao.json` pronto, com no máximo 7 frases e 1 ou 2 palavras em cada: [guias/VOZES.md](guias/VOZES.md).
+- Grave **uma tomada só**. Nunca grave versões para comparar nem use `--gasta` sem o criador pedir. Reclamação de eco, volume, pausa ou efeito se resolve no PC.
+- Precisa mesmo regravar? Junte todas as correções de texto e grave de uma vez. Só uma frase saiu ruim? `voz <projeto> --refaz <número>`, com o ok dele.
+- Nunca apague `trabalho/voz/`: é a única cópia do áudio pago.
 - Pausa entre frases perto de 0,48 s. Com muito menos, uma frase atropela a outra.
 - **Sons**: `sons/` começa vazia. Um efeito é chamado pelo nome do arquivo, `['impacto', instante, volume]`; o que não existe é ignorado, com aviso. A música é `sons/trilha.mp3` ou `projetos/<nome>/trilha.mp3`. Se o criador quiser sons, peça que ele coloque os dele, com direito de uso.
 - **A voz manda.** `som.py` nivela cada parte, limita os efeitos e os abaixa durante a fala. No relatório, a voz precisa ficar pelo menos 10 dB acima dos efeitos, também no pior trecho. Se o criador baixou o **Volume da voz**, esse número cai junto e está certo.
@@ -221,6 +249,7 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 - `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.
 - A legenda de `estudio/filme.js` é cópia da de `motor/palco.js`: mudou uma, mude a outra.
 - **Produção ao vivo**: `novo`, `voz`, `quadros`, `previa` e `final` abrem sozinhos a página que mostra o andamento. Use sempre o `reelumen.mjs`; chamar `render.mjs` ou os `.py` direto deixa o criador sem ver nada.
+- `ferramentas/colab.py` é a base da conversa com o Colab. `ferramentas/nuvem.py` leva o Three.js e `motores/blender/remoto.py`, o Blender.
 - Etapa nova no `reelumen.mjs`: chame `etapa('Nome')`, ponha o nome em `ETAPAS` e explique em uma frase simples o que ela faz em `estudio/agora.js` (`etapaDe`). `anda.nota('...')` guarda o resultado da etapa; é o que o criador lê no site.
 - **O criador pediu para pausar?** Encerre o comando. As cenas prontas ficam em `trabalho/partes-*`, e rodar o mesmo comando continua dali. Não mexa em `motor/` nem nos ajustes de imagem durante a pausa.
 - **Nada de janela preta na tela.** Todo `spawn` leva `windowsHide: true`; processo com `detached: true` que chama outros programas passa por `ferramentas/oculto.mjs`.

@@ -42,6 +42,8 @@ ANTES_ROM = {'século', 'séculos', 'capítulo', 'mark', 'tipo', 'fase', 'parte'
 # sons que não existem na escrita do português: a voz tentaria ler com as nossas regras
 FORA = re.compile(r"[wkyäöüßñåøæœ]|sh|th|ph|ck|ee(?!m$)|oo[dfklmt]s?$|(?<!^)(bb|dd|ff|gg|ll|mm|nn|pp|tt|zz)|^s[bcdfghjklmnpqtv]|(?<!^so)(?<!^su)[bcdfghjpqtv]$|[^aeiouáéíóúâêôãõà]s?ch$|tsch", re.I)
 DUPLO = {'sede': 'sêde (vontade de água) ou séde (lugar)', 'forma': 'fórma (jeito) ou fôrma (molde)', 'formas': 'fórmas (jeitos) ou fôrmas (moldes)', 'molho': 'môlho (comida) ou mólho (de chaves)', 'colher': 'colhér (talher) ou colhêr (a planta)', 'cor': 'côr ou de cór'}
+# sem acento, a palavra sozinha na frase pode virar outra: "Duvida?" sai "Dúvida?". No meio de uma frase o contexto resolve
+SOLTA = {p: q for p, q in (x.split(':') for x in 'duvida:dúvida pratica:prática publico:público fabrica:fábrica analise:análise critica:crítica numero:número transito:trânsito valido:válido termino:término inicio:início influencia:influência noticia:notícia negocio:negócio copia:cópia vicio:vício magoa:mágoa sabia:sabiá secretaria:secretária historia:história seria:séria contrario:contrário calculo:cálculo circulo:círculo deposito:depósito pacifico:pacífico medico:médico'.split())}
 VOGAL = 'AEIOU'
 def dicionario(*arqs):
     d = {}
@@ -121,6 +123,12 @@ def prepara(texto, dic, pt=True):
         poe(1, m, a, z); i += 1
     if len(G) > 1 and not G[0][1]: G[1] = (G[1][0] + G[0][0], G[1][1]); G.pop(0)
     return G, list(dict.fromkeys(duv)), list(dict.fromkeys(av))
+def sozinha(texto, dic):
+    """(palavra, com que ela se confunde) se o texto tem uma frase de uma palavra só que a voz pode acentuar errado"""
+    for f in re.split(r'(?<=[.?!…])\s+', texto):
+        p = re.sub(r'[^\w-]', '', f).casefold()
+        if p in SOLTA and p not in dic and len(f.split()) == 1: return p.capitalize(), SOLTA[p]
+    return None
 falado = lambda G: ' '.join(f for _, f in G)
 def tempos(texto, G, w):
     """tempos das palavras faladas -> tempos das palavras escritas. Um grupo falado cobre uma ou mais palavras da legenda."""

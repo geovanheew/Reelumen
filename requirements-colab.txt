@@ -1,0 +1,3 @@
+# só para desenhar no Google Colab (guias/COLAB.md)
+google-colab-cli
+fonttools

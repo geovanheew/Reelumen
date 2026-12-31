@@ -9,7 +9,8 @@ Escolha no site, em **Voz**: dá para ouvir antes. Cada canal tem a sua, guardad
 - `ritmo`: velocidade da fala, de `-20%` a `+20%`. `pausa`: segundos entre as frases.
 - Para ver os nomes: `node reelumen.mjs vozes <provedor>`. Para ouvir: `node reelumen.mjs amostra --provedor <provedor> --voz <nome>`.
 - Para usar outra voz num vídeo só: `node reelumen.mjs voz nome-do-video --provedor edge --voz pt-BR-FranciscaNeural`.
-- Frase já gravada com a mesma voz não é gravada de novo. Mudou uma frase, só ela é refeita. Nos serviços pagos, isso economiza créditos.
+  Ela fica guardada para aquele vídeo. Para voltar à do canal: `node reelumen.mjs voz nome-do-video --voz-do-canal`.
+- O que já foi gravado com a mesma voz não é gravado de novo. Mudou uma frase, só ela é refeita; no ElevenLabs, é o bloco dela, de três a cinco frases.
 
 ## Grátis
 
@@ -37,14 +38,19 @@ O modelo padrão é `eleven_v4_turbo`: tem a expressão do v4 e custa metade. Pa
 - `"jeito"`, dentro de `"voz"` no canal, é o tom de todas as frases, em inglês: `"upbeat"` (animado), `"warm"`, `"calm"`. Sem ele, a ferramenta pede `slowly`. `"firmeza"` vai de 0 a 1: mais alto mantém o mesmo tom do começo ao fim (o normal é 0.5).
 - `ritmo` limita a velocidade. Os modelos v3 e v4 não têm esse controle: a ferramenta só desacelera, no PC, a frase que passou do limite.
 - `projetos/<nome>/direcao.json` diz o jeito de falar de cada frase, em inglês e sem ser lido em voz alta: `{ "1": "serious storyteller", "3": "teasing" }`. Use em poucas frases: a primeira, a pergunta, a virada e a última. Soma com o `jeito` do canal; começando com `=`, vale sozinho: `"=calm"`. Cada letra da direção também é cobrada.
+- `direcao.json` também aceita `"jeito"`, `"firmeza"`, `"ritmo"` e `"pausa"`, que valem só para aquele vídeo.
 - `conspiratorial`, `tense`, `ominous` e `whispers` fazem a voz sussurrar, em clima de suspense. Só use se o criador quiser isso. A ferramenta avisa quando uma frase saiu sussurrada.
 - Pontuação é pausa. Pergunta de uma palavra só pede direção: em "Duvida?", `teasing` faz a voz ler o verbo, e não "dúvida".
 
 **Para não gastar à toa**
 
-- `node reelumen.mjs pronuncia <projeto>` mostra quanto a gravação vai gastar, sem gravar.
-- Antes de gravar, a ferramenta diz o custo e o saldo do mês. Ela para se faltar crédito ou se o vídeo passar de `limite` (900 créditos, ou `"limite"` dentro de `"voz"` no canal). Só passa com `--gasta`, e só quando o criador pedir.
-- O áudio que chega é guardado inteiro em `trabalho/voz/`. Rodar `voz` de novo não cobra nada. Mudou uma frase, só o bloco dela é refeito.
+- `node reelumen.mjs pronuncia <projeto>` mostra a voz, o tom, o custo e quais frases seriam gravadas, sem gravar. Aceita `--provedor` e `--voz`.
+- No site, a amostra das vozes do ElevenLabs é a que eles já deixam pronta: ouvir não gasta créditos.
+- Antes de gravar, a ferramenta diz o custo e o saldo do mês. Ela para se faltar crédito ou se o vídeo passar de `limite` (900 créditos, ou `"limite"` dentro de `"voz"` no canal). Só passa com `--gasta`, e só quando o criador pedir. A conta e o limite valem para todos os modelos, também Flash e Multilingual.
+- O áudio que chega é guardado inteiro em `trabalho/voz/`. Rodar `voz` de novo não cobra nada. Mudou uma frase, só o bloco dela é refeito, e os outros continuam como estavam. Voltou ao texto antigo? A gravação antiga ainda está lá.
+- A internet caiu no meio? As frases que chegaram inteiras são aproveitadas.
+- Depois de gravar, a ferramenta procura defeito sem gastar nada: frase sussurrada, muda, rápida ou lenta demais, som a mais. Se uma ficou ruim de verdade, `node reelumen.mjs voz <projeto> --refaz 7` grava de novo só o bloco da frase 7. A tomada antiga vai para `trabalho/voz/antes/`.
+- `"tomPorBloco": true`, dentro de `"voz"` no canal, manda o tom uma vez por bloco, e não em toda frase: uns 10% a menos. Ainda não foi testado com voz de verdade, por isso vem desligado; o tom pode cair no meio do bloco.
 - Uma tomada por texto. Não grave várias versões para comparar, e não teste a ferramenta com pedido pago.
 
 No plano grátis, as vozes da biblioteca pública não funcionam pela API. Confira também se o seu plano permite uso comercial.

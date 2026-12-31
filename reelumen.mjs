@@ -1,5 +1,5 @@
 // REELUMEN: um comando por etapa. Ajuda: node reelumen.mjs
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas, EXTRA } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { memorias, poeMemoria } from './ferramentas/memoria.mjs'; import { mostraRoteiro } from './ferramentas/roteiro.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas, proprias, EXTRA } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { memorias, poeMemoria } from './ferramentas/memoria.mjs'; import { mostraRoteiro } from './ferramentas/roteiro.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave, cor, MOTORES, motorDe } from './ferramentas/canal.mjs';
 const raiz = path.dirname(fileURLToPath(import.meta.url)), [cmd, projeto, ...resto] = process.argv.slice(2), P = (...a) => path.join(raiz, 'projetos', projeto ?? '', ...a), existe = fs.existsSync, t0 = Date.now();
 const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs preparar            confere o que falta no PC      (--instalar baixa o que der)
@@ -9,13 +9,13 @@ const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs vozes [provedor]    lista as vozes: ${CAT.vozes.map((v) => v.id).join(', ')}
   node reelumen.mjs amostra             grava uma frase para ouvir     (--provedor edge --voz nome)
   node reelumen.mjs roteiro <projeto>    mede o texto e avisa o que está fraco, antes da voz
-  node reelumen.mjs pronuncia <projeto>  como a voz vai falar cada frase, sem gravar
+  node reelumen.mjs pronuncia <projeto>  como a voz vai falar cada frase e quanto custa gravar, sem gravar
   node reelumen.mjs mapas <bioma|tudo>  gera os cenários: semiarido, deserto, verde, neve
 
 UM VÍDEO: node reelumen.mjs <etapa> <projeto> [opções]
 
-  novo     cria projetos/<projeto>/ com os arquivos-modelo  (--canal id --tipo historia --roteiro misterio)
-  voz      narracao.txt -> narracao.mp3 e os tempos de cada palavra
+  novo     cria projetos/<projeto>/ com os arquivos-modelo  (--canal id --tipo historia --roteiro misterio --motor cycles)
+  voz      narracao.txt -> narracao.mp3 e os tempos de cada palavra  (--refaz 7 grava de novo só o bloco da frase 7)
   quadros  uma foto por plano + trabalho/folha.jpg      (--ts 1.2,8.6 para escolher os instantes)
   previa   540x960 rápida, com som                      -> saida/previa.mp4
   final    o vídeo de postar, com som e teste técnico   -> saida/video.mp4
@@ -29,6 +29,17 @@ YOUTUBE (opcional, passo a passo em guias/YOUTUBE.md)
   entrar [canal]      login no navegador, uma vez por canal
   publicar <projeto>  mostra a postagem; com --enviar, manda ao YouTube  (--quando "02/01 18:00" agenda, --agora publica já)
 
+BLENDER, com ray tracing (opcional, passo a passo em guias/BLENDER.md)
+
+  ensaio <projeto>    fotos pequenas feitas neste PC, para achar erro sem gastar Colab  (--ts 1.2,8.6)
+  textos <projeto>    refaz legenda, rótulos e som do último desenho, sem desenhar  (--previa)
+  blend <projeto>     traz a cena pronta para abrir no Blender -> saida/filme.blend
+
+GOOGLE COLAB (opcional, passo a passo em guias/COLAB.md)
+
+  situacao            máquinas ligadas agora, gastando unidades
+  desligar            desliga a máquina do Reelumen            (--todas desliga todas as da sua conta)
+
 PLANO
 
   plano               mostra se este PC está no Free ou no Pro
@@ -36,6 +47,8 @@ PLANO
 
 OPÇÕES
 
+  --motor cycles  ao criar com novo: three (Three.js, padrão), cycles (Blender com ray tracing) ou eevee
+  --onde colab   desenha no Google Colab só desta vez  (--onde pc para o contrário; --placa T4; --espera 30 minutos por uma vaga)
   --tudo   ignora o que já estava pronto e desenha tudo de novo
   --n 12   força as amostras (o normal é seguir as configurações do site)${apoie() ? `\n\nGostou? Apoie o projeto: ${apoie()}` : ''}`;
 let anda = null, motivo = ''; const etapa = (n) => anda?.etapa(n); // o que a página Produção mostra
@@ -46,12 +59,16 @@ const conta = (f, frase, ...a) => { const r = spawnSync('python', [path.join('fe
 const num = (x) => String(Math.round(Number(x))), doSom = (t) => { const m = t.match(/efeitos em (-?[\d.]+) dB/); return m ? `A voz ficou ${num(m[1])} dB acima dos efeitos.` : ''; }, doTeste = (t) => { const v = t.match(/(-?[\d.]+) LUFS/), r = t.match(/REPROVADO: (.+)/); return r ? `Reprovado: ${r[1]}.` : `Aprovado.${v && C.voz ? ` Volume do vídeo: ${num(v[1])} LUFS.` : ''}`; };
 const py = (f, ...a) => roda('python', path.join('ferramentas', f), ...a), ou = (c, m) => { if (c) sai(`PAROU: ${m}`); };
 const render = (...a) => { let c = roda('node', 'ferramentas/render.mjs', projeto, ...a); if (c === 3) { console.log('Tentando mais uma vez de onde parou...'); c = roda('node', 'ferramentas/render.mjs', projeto, ...a.filter((x) => x !== '--tudo')); } ou(c, 'o desenho falhou'); };
-const antes = () => EXTRA?.prepara({ raiz, projeto, C, sai, py });
+// o filme é desenhado no Google Colab; o resto continua no PC
+const nuvem = (final) => (...a) => ou(py('nuvem.py', projeto, '--placa', op('placa') ?? C.placaColab, '--espera', op('espera') ?? '15', ...(final && C.desligarColab ? ['--desligar'] : []), ...(C.colabSozinho ? ['--sozinha'] : []), ...a.filter((x, i) => !NUVEM.includes(x) && !NUVEM.includes(a[i - 1]))), 'o desenho no Colab falhou'), NUVEM = ['--onde', '--placa', '--espera'];
+// o Blender entrega o mesmo vídeo mudo e o mesmo sons.json do Three.js; som, teste e folha não mudam
+const blender = (modo, ...a) => ou(roda('python', path.join('motores', 'blender', 'desenha.py'), projeto, modo, '--motor', MOTOR, '--onde', ONDE, '--placa', op('placa') ?? C.placaColab, '--espera', op('espera') ?? '15', '--cfg', JSON.stringify({ ...Object.fromEntries(['borrao', 'foco', 'brilho', 'vinheta', 'granulado', 'legenda', 'rotulos', 'qualidadeBlender', 'desenhoBlender', 'fpsBlender'].map((k) => [k, C[k]])), cor: cor(raiz, projeto), marca: (EXTRA ? EXTRA.marca(C, PL) : PL.marca ? 'todo' : '') === 'todo', segundos: PL.segundos }), ...(C.colabSozinho ? ['--sozinha'] : []), ...a), 'o Blender não terminou o desenho');
+const antes = () => (BLENDER ? 0 : EXTRA?.prepara({ raiz, projeto, C, sai, py }));
 function video(final) {
   if (C.voz && !existe(P('narracao.mp3'))) sai(`Falta a voz. Rode: node reelumen.mjs voz ${projeto}`); const o = C.voz && outraVoz(raiz, projeto); if (o) console.log(`AVISO: ${projeto} está gravado com ${o.gravada}, mas a voz do canal agora é ${o.escolhida}. Para trocar: node reelumen.mjs voz ${projeto}`);
   antes(); const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), calado = !C.voz ? ['--sem-voz'] : [], vol = C.voz && C.volumeVoz ? ['--voz-db', String(C.volumeVoz)] : [];
   const larg = final ? Math.min(C.tamanho, PL.resolucao) : 540, alt = larg * 16 / 9, t = `${larg}x${alt}`, nome = final ? 'video.mp4' : 'previa.mp4', rap = final ? '' : '-rapido'; fs.mkdirSync(P('saida'), { recursive: true });
-  etapa('Desenhar'); render('--larg', String(larg), '--alt', String(alt), ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
+  etapa('Desenhar'); if (BLENDER) blender(cmd === 'textos' ? 'textos' : 'filme', '--larg', String(larg), ...(final ? [] : ['--rapido']), ...(final && C.desligarColab ? ['--desligar'] : []), ...(resto.includes('--tudo') || !C.reaproveitar ? ['--tudo'] : []), ...(op('amostras') ? ['--amostras', op('amostras')] : [])); else (ONDE === 'colab' ? nuvem(final) : render)('--larg', String(larg), '--alt', String(alt), ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
   const mudo = P('trabalho', `mudo-${t}${rap}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
   etapa('Som'); ou(conta('som.py', doSom, projeto, mudo, pronto, ...(sem.length ? ['--sem', sem.join(',')] : []), ...vol), 'o som falhou');
   etapa('Teste'); const ruim = conta('confere.py', doTeste, pronto, ...calado, ...vol); if (ruim) sai(`Reprovado. O arquivo ficou em ${path.relative(raiz, pronto)}; ${nome} não foi trocado.`);
@@ -70,28 +87,35 @@ if (cmd === 'entrar') process.exit(roda('node', 'ferramentas/publicar.mjs', 'ent
 if (cmd === 'publicar' && projeto) process.exit(roda('node', 'ferramentas/publicar.mjs', projeto, ...resto));
 if (cmd === 'preparar') process.exit(roda('node', 'ferramentas/preparar.mjs', ...process.argv.slice(3)));
 if (cmd === 'vozes') { if (projeto && !acha('vozes', projeto)) sai(`Provedor desconhecido. Use: ${CAT.vozes.map((v) => v.id).join(', ')}`); if (projeto) process.exit(py('voz.py', '--listar', '--provedor', projeto, ...doCanal(op('canal') ?? ativo(raiz)))); for (const v of CAT.vozes) console.log(`${v.id.padEnd(12)} ${v.nome}\n${''.padEnd(12)} ${v.preco}${v.chave ? (temChave(v.id) ? '. Chave encontrada' : '. Precisa de chave no .env') : ''}. ${v.nota}\n`); process.exit(0); }
-if (cmd === 'pronuncia') { if (!projeto || !existe(P('narracao.txt'))) sai('Diga o projeto: node reelumen.mjs pronuncia <projeto>'); process.exit(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), '--mostra')); }
+if (cmd === 'pronuncia') { if (!projeto || !existe(P('narracao.txt'))) sai('Diga o projeto: node reelumen.mjs pronuncia <projeto>'); process.exit(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), '--mostra', ...resto)); }
 if (cmd === 'roteiro') { if (!projeto || !existe(P('narracao.txt'))) sai('Diga o projeto: node reelumen.mjs roteiro <projeto>'); process.exit(mostraRoteiro(raiz, projeto)); }
 if (cmd === 'amostra') process.exit(py('voz.py', '--amostra', ...(op('canal') ? [] : doCanal(ativo(raiz))), ...process.argv.slice(3)));
+if (cmd === 'situacao' || cmd === 'desligar') process.exit(py('colab.py', cmd, ...process.argv.slice(3)));
 if (cmd === 'mapas') process.exit(projeto ? roda('python', path.join('mapas', 'relevo.py'), projeto) : (console.log('Qual? node reelumen.mjs mapas semiarido | deserto | verde | neve | tudo'), 2));
-if (cmd === 'lista') { for (const d of fs.readdirSync(path.join(raiz, 'projetos'), { withFileTypes: true })) if (d.isDirectory()) { const p = path.join(raiz, 'projetos', d.name), t = (f, n) => (existe(path.join(p, f)) ? n : '-').padEnd(9); console.log(d.name.padEnd(20), t('narracao.mp3', 'voz'), t('filme.js', 'filme'), t('saida/previa.mp4', 'prévia'), t('saida/video.mp4', 'VÍDEO')); } process.exit(0); }
+if (cmd === 'lista') { for (const d of fs.readdirSync(path.join(raiz, 'projetos'), { withFileTypes: true })) if (d.isDirectory()) { const p = path.join(raiz, 'projetos', d.name), t = (f, n) => (existe(path.join(p, f)) ? n : '-').padEnd(9); console.log(d.name.padEnd(20), t('narracao.mp3', 'voz'), (existe(path.join(p, 'filme.py')) && motorDe(raiz, d.name) !== 'three' ? 'blender' : existe(path.join(p, 'filme.js')) ? 'filme' : '-').padEnd(9), t('saida/previa.mp4', 'prévia'), t('saida/video.mp4', 'VÍDEO')); } process.exit(0); }
 if (cmd === 'estudio') process.exit(roda('node', 'ferramentas/estudio.mjs', '--fundo', ...process.argv.slice(3)));
-if (!projeto || !['novo', 'voz', 'quadros', 'previa', 'final', 'confere', 'limpa'].includes(cmd)) { console.log(AJUDA); process.exit(cmd ? 2 : 0); }
+if (!projeto || !['novo', 'voz', 'quadros', 'previa', 'final', 'ensaio', 'textos', 'blend', 'confere', 'limpa'].includes(cmd)) { console.log(AJUDA); process.exit(cmd ? 2 : 0); }
 if (!/^[a-z0-9][a-z0-9-]*$/.test(projeto)) sai('Nome de projeto: só minúsculas, números e hífen. Exemplo: casa-de-pedra');
-if (cmd === 'novo') { if (existe(P())) sai(`projetos/${projeto} já existe`); const dono = op('canal') ?? ativo(raiz), canal = umCanal(raiz, dono); if (process.argv.includes('--canal') && !canal) sai(`Não existe o canal "${dono ?? ''}". Veja: node reelumen.mjs canais`); const tipo = op('tipo') ?? canal?.tipo ?? 'livre', roteiro = op('roteiro') ?? canal?.roteiro ?? 'livre';
+if (cmd === 'novo') { if (existe(P())) sai(`projetos/${projeto} já existe`); const dono = op('canal') ?? ativo(raiz), canal = umCanal(raiz, dono); if (process.argv.includes('--canal') && !canal) sai(`Não existe o canal "${dono ?? ''}". Veja: node reelumen.mjs canais`); const tipo = op('tipo') ?? canal?.tipo ?? 'livre', roteiro = op('roteiro') ?? canal?.roteiro ?? 'livre', motor = op('motor') ?? canal?.motor ?? 'three', onde = op('onde');
+  if (!MOTORES[motor]) sai(`Motor desconhecido: ${motor}. Use: ${Object.keys(MOTORES).join(', ')}`); if (onde && !['pc', 'colab'].includes(onde)) sai('--onde: use pc ou colab');
   if (!acha('tipos', tipo)) sai(`Tipo de vídeo desconhecido: ${tipo}. Use: ${CAT.tipos.map((x) => x.id).join(', ')}`); if (!acha('roteiros', roteiro)) sai(`Tipo de roteiro desconhecido: ${roteiro}. Use: ${CAT.roteiros.map((x) => x.id).join(', ')}`);
-  if (!canal || canal.falta.length) console.log('Aviso: o canal ainda não está configurado. Rode: node reelumen.mjs canal\n'); fs.cpSync(path.join(raiz, 'modelo-de-projeto'), P(), { recursive: true }); fs.mkdirSync(P('saida')); if (canal) poeDono(raiz, projeto, dono); fs.writeFileSync(P('video.json'), JSON.stringify({ tipo, roteiro }, null, 1) + '\n'); await mostra(raiz, projeto); console.log(`Criado projetos/${projeto}/${canal ? ` no canal ${canal.nome}` : ''} (${acha('tipos', tipo).nome}, roteiro ${acha('roteiros', roteiro).nome})\n1. Preencha STORYBOARD.md e narracao.txt (uma frase por linha)\n2. node reelumen.mjs roteiro ${projeto}\n3. node reelumen.mjs voz ${projeto}`); process.exit(0); }
+  if (!canal || canal.falta.length) console.log('Aviso: o canal ainda não está configurado. Rode: node reelumen.mjs canal\n'); fs.cpSync(path.join(raiz, 'modelo-de-projeto'), P(), { recursive: true }); fs.mkdirSync(P('saida')); if (motor !== 'three') { fs.rmSync(P('filme.js')); fs.copyFileSync(path.join(raiz, 'motores', 'blender', 'modelo', 'filme.py'), P('filme.py')); } if (onde) fs.writeFileSync(P('config.json'), JSON.stringify({ onde }, null, 1)); if (canal) poeDono(raiz, projeto, dono); fs.writeFileSync(P('video.json'), JSON.stringify({ tipo, roteiro, ...(op('motor') || canal?.motor ? { motor } : {}) }, null, 1) + '\n'); await mostra(raiz, projeto); console.log(`Criado projetos/${projeto}/${canal ? ` no canal ${canal.nome}` : ''} (${acha('tipos', tipo).nome}, roteiro ${acha('roteiros', roteiro).nome}, ${MOTORES[motor]})\n1. Preencha STORYBOARD.md e narracao.txt (uma frase por linha)\n2. node reelumen.mjs roteiro ${projeto}\n3. node reelumen.mjs voz ${projeto}`); process.exit(0); }
 if (!existe(P())) sai(`Não existe projetos/${projeto}. Crie com: node reelumen.mjs novo ${projeto}`);
 fs.mkdirSync(P('trabalho'), { recursive: true });
 const C = config(raiz, projeto), DIF = diferencas(apoio(projeto) ? Object.assign(C, { voz: true }) : C); // configurações do site: estudio/config.json + projetos/<nome>/config.json
+const MOTOR = motorDe(raiz, projeto), BLENDER = MOTOR !== 'three', ONDE = op('onde') ?? proprias(raiz, projeto).onde ?? (BLENDER ? 'colab' : C.onde); // no PC o Blender é lento demais para ser o padrão
+if (['ensaio', 'textos', 'blend'].includes(cmd) && !BLENDER) sai(`"${cmd}" é só para vídeo feito no Blender; este usa Three.js`);
+ if (!['pc', 'colab'].includes(ONDE)) sai('--onde: use pc ou colab');
 if (DIF.length && cmd !== 'limpa') console.log('Configurações em uso: ' + DIF.join(' | '));
 const PL = plano(); if (['voz', 'previa', 'final'].includes(cmd) && !PL.pro) console.log(resumo(PL));
-const ETAPAS = { voz: ['Voz'], quadros: ['Fotos', 'Folha'], previa: ['Desenhar', 'Som', 'Teste'], final: ['Desenhar', 'Som', 'Teste'] }[cmd];
+const ETAPAS = { voz: ['Voz'], quadros: ['Fotos', 'Folha'], ensaio: ['Fotos', 'Folha'], textos: ['Desenhar', 'Som', 'Teste'], blend: ['Desenhar'], previa: ['Desenhar', 'Som', 'Teste'], final: ['Desenhar', 'Som', 'Teste'] }[cmd];
 if (ETAPAS) { anda = new Andamento(raiz, projeto); anda.comeca(cmd, ETAPAS); process.on('exit', (c) => anda.termina(c, motivo)); await mostra(raiz, projeto); }
 if (cmd === 'voz' && !apoio(projeto)) mostraRoteiro(raiz, projeto, true);
 if (cmd === 'voz') etapa('Voz'), ou(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), ...(C.voz ? [] : ['--sem-voz']), ...resto), 'a voz falhou');
-if (cmd === 'quadros') { antes(); etapa('Fotos'); render(...(resto.includes('--ts') ? [] : ['--ts', 'planos']), ...resto); etapa('Folha'); ou(py('folha.py', P('trabalho', 'quadros'), P('trabalho', 'folha.jpg')), 'a folha falhou'); }
+if (cmd === 'quadros' || cmd === 'ensaio') { antes(); etapa('Fotos'); if (BLENDER) blender(cmd, ...(op('ts') ? ['--ts', op('ts')] : []), '--larg', String(Math.min(1080, PL.resolucao))); else render(...(resto.includes('--ts') ? [] : ['--ts', 'planos']), ...resto); etapa('Folha'); ou(py('folha.py', P('trabalho', 'quadros'), P('trabalho', 'folha.jpg')), 'a folha falhou'); }
 if (cmd === 'previa') video(false);
 if (cmd === 'final') video(true);
+if (cmd === 'textos') video(!resto.includes('--previa'));
+if (cmd === 'blend') etapa('Desenhar'), blender('blend');
 if (cmd === 'confere') process.exit(py('confere.py', P('saida', resto.includes('--previa') ? 'previa.mp4' : 'video.mp4'), ...(C.voz ? [] : ['--sem-voz'])));
-if (cmd === 'limpa') { for (const f of fs.readdirSync(P('trabalho'))) if (/^(partes-|quadros$|mudo-|som-|pronto-|folha)/.test(f)) { fs.rmSync(P('trabalho', f), { recursive: true }); console.log('apagado trabalho/' + f); } }
+if (cmd === 'limpa') { for (const f of fs.readdirSync(P('trabalho'))) if (/^(partes-|quadros$|blender-pc$|fotos-blender$|blend$|mudo-|som-|pronto-|folha)/.test(f)) { fs.rmSync(P('trabalho', f), { recursive: true }); console.log('apagado trabalho/' + f); } }

@@ -2,6 +2,27 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.9.0 (31/12/2026)
+
+### Novo
+- **Desenhar no Google Colab.** O 3D, o storyboard, a voz e o som ficam no seu PC; só os quadros são desenhados numa placa L4 do Google. Use `--onde colab` ou a opção "Onde desenhar o vídeo", nas Configurações. Cada cena desce assim que fica pronta: se a máquina cair, só falta o resto. Guia: `guias/COLAB.md`.
+- **Situação e desligar.** `node reelumen.mjs situacao` mostra se há máquina ligada, e `desligar` a desliga. O site avisa e tem um botão para isso. Se o PC sumir no meio do desenho, a máquina se desliga em cerca de 10 minutos.
+- **Motor Blender, com ray tracing.** `node reelumen.mjs novo nome --motor cycles` cria um vídeo com a cena em `filme.py`, desenhada pelo Blender no Colab. Roteiro, voz, som, teste e limites do plano são os mesmos. Guia: `guias/BLENDER.md`.
+- **Escolha do motor.** Antes de escrever a cena, a IA pergunta: Three.js, Blender Cycles ou Blender EEVEE (luz aproximada, para cena simples). O campo `motor` em `canal.json` guarda um padrão e evita a pergunta.
+- **Etapas do Blender.** `ensaio` acha erros no PC sem gastar Colab, `textos` refaz legenda e som sem desenhar, e `blend` traz a cena para abrir no Blender.
+- **Regravar uma parte só.** `voz <projeto> --refaz 7` grava de novo só o bloco da frase 7 e guarda a tomada antiga.
+- **Voz por vídeo.** `direcao.json` aceita `jeito`, `firmeza`, `ritmo` e `pausa`. A voz escolhida para um vídeo fica guardada nele; `--voz-do-canal` volta à do canal.
+- **Defeito de voz achado de graça.** Depois de gravar, a ferramenta avisa se uma frase saiu sussurrada, muda, rápida ou lenta demais, ou com som a mais.
+- **Relatório do ElevenLabs.** `guias/RELATORIO-ELEVENLABS.md` mostra o caminho do áudio, quanto custa cada parte e o que foi melhorado.
+
+### Mudou
+- **Trocar uma frase custa menos.** No ElevenLabs, os blocos ficam onde estavam: só o da frase mudada é gravado. Voltar ao texto antigo não custa nada.
+- **A internet caiu no meio da gravação?** As frases que chegaram inteiras são aproveitadas, e o gasto entra na conta.
+- **Custo e limite em todos os modelos do ElevenLabs**, também Flash e Multilingual. O gasto guardado é conferido com o saldo.
+- `pronuncia` aceita `--provedor` e `--voz`, e mostra a voz, o tom, o custo e o que seria gravado. Avisa também de pergunta de uma palavra que a voz pode ler errado, como "Duvida?".
+- Ouvir uma voz do ElevenLabs no site toca a amostra pronta deles, sem gastar créditos.
+- O teste técnico aceita vídeo de 60 quadros por segundo.
+
 ## 1.8.0 (31/12/2026)
 
 ### Novo
