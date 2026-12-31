@@ -183,12 +183,17 @@ def sussurros(mp3, W):
     return r
 def defeitos(mp3, W):
     """[(índice, o que parece errado)] das frases que valem uma ouvida. É conta feita no PC: não gasta crédito"""
-    r = [(n, 'saiu sussurrada') for n in sussurros(mp3, W)]; ja = {n for n, _ in r}; x = np.frombuffer(ff('-i', str(mp3), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'), np.float32); e = np.sqrt((x[:len(x) // H * H].reshape(-1, H) ** 2).mean(1)); alto = np.percentile(e, 95); q = lambda t: int(np.clip(round(t * 100), 0, len(e)))
+    r = [(n, 'saiu sussurrada') for n in sussurros(mp3, W)]; ja = {n for n, _ in r}; x = np.frombuffer(ff('-i', str(mp3), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'), np.float32); e = np.sqrt((x[:len(x) // H * H].reshape(-1, H) ** 2).mean(1)); alto = np.percentile(e, 95); q = lambda t: int(np.clip(round(t * 100), 0, len(e))); piso = alto * .035; meio = [0]
+    for a, b in zip(W, W[1:]): meio.append(corte(e, min(q(a[-1][2]), len(e) - 1), min(q(b[0][1]), len(e) - 1), meio[-1], piso))
+    meio.append(len(e))
+    def no_som(n):
+        """o ritmo medido no som da frase: os tempos que vêm do serviço às vezes chegam errados e acusariam uma frase boa"""
+        m0, m1 = meio[n], meio[n + 1]; s = np.flatnonzero(e[m0:m1] > piso); return ritmo(pelo_som(W[n], e[m0:m1], piso, m0)) if len(s) else ritmo(W[n])
     for n, w in enumerate(W):
         a, z = q(w[0][1]), q(w[-1][2]); som = float((e[a:z] > alto * .035).mean()) if z > a else 0; v = ritmo(w); prox = q(W[n + 1][0][1]) if n + 1 < len(W) else len(e); resto = float((e[z:prox] > alto * .12).sum()) / 100
         if n in ja: continue
         if z - a < 8 or som < .45: r.append((n, 'quase não tem som: a voz pode ter pulado palavras'))
-        elif v > 10.5: r.append((n, f'saiu rápida demais ({v:.0f} sílabas por segundo): pode ter engolido palavras'))
+        elif v > 10.5 and (v := no_som(n)) > 10.5: r.append((n, f'saiu rápida demais ({v:.0f} sílabas por segundo): pode ter engolido palavras'))
         elif v < 2.4 and sum(silabas(k[0]) for k in w) > 4: r.append((n, f'saiu lenta demais ({v:.1f} sílabas por segundo): pode ter som a mais no meio'))
         elif resto > .9: r.append((n, f'tem {resto:.1f} s de som a mais no fim'))
     return sorted(r)

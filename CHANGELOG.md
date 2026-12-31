@@ -12,7 +12,8 @@ As novidades de cada versão, da mais nova para a mais antiga.
 - **Etapas do Blender.** `ensaio` acha erros no PC sem gastar Colab, `textos` refaz legenda e som sem desenhar, e `blend` traz a cena para abrir no Blender.
 - **Regravar uma parte só.** `voz <projeto> --refaz 7` grava de novo só o bloco da frase 7 e guarda a tomada antiga.
 - **Voz por vídeo.** `direcao.json` aceita `jeito`, `firmeza`, `ritmo` e `pausa`. A voz escolhida para um vídeo fica guardada nele; `--voz-do-canal` volta à do canal.
-- **Defeito de voz achado de graça.** Depois de gravar, a ferramenta avisa se uma frase saiu sussurrada, muda, rápida ou lenta demais, ou com som a mais.
+- **Defeito de voz achado de graça.** Depois de gravar, a ferramenta avisa se uma frase saiu sussurrada, muda, rápida ou lenta demais, ou com som a mais. Antes de acusar uma frase de rápida demais, ela mede o som de verdade.
+- **Legenda certa mesmo com tempos errados.** Quando o ElevenLabs devolve os tempos de um bloco fora do lugar, eles são refeitos pelo som.
 - **Relatório do ElevenLabs.** `guias/RELATORIO-ELEVENLABS.md` mostra o caminho do áudio, quanto custa cada parte e o que foi melhorado.
 
 ### Mudou
