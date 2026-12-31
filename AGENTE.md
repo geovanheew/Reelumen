@@ -35,7 +35,6 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 
 **Bloco 5, o visual e o final**
 - Que aparência: realista, limpa e clara, colorida, escura e dramática? Alguma cor de destaque para a legenda?
-- Quer um convite no fim de todo vídeo? Qual frase?
 - Há algo que nunca pode aparecer?
 
 Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem acento, como `minha-oficina`), no formato de `canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
@@ -48,7 +47,6 @@ Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem
 | `tipo`, `roteiro` | o padrão de todo vídeo novo (códigos do catálogo) |
 | `visual.estilo`, `visual.cor` | aparência das cenas; cor da palavra falada e dos rótulos |
 | `voz` | `provedor`, `voz`, `ritmo`, `pausa` e, no ElevenLabs, `modelo` |
-| `encerramento` | a frase do convite final; vazio = nenhum |
 | `regras` | lista do que sempre ou nunca fazer. **Siga todas, em todo vídeo** |
 
 Para mudar depois, basta ele pedir: edite só o campo e confira de novo.
@@ -168,7 +166,6 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 ## Roteiro e fatos
 
 - Todo número e toda data têm fonte, anotada em `STORYBOARD.md` e em `POSTAGEM.md`. O que não foi confirmado não entra na voz.
-- O roteiro termina a ideia antes do convite final.
 - Não copie roteiro, imagem ou personagem de outros canais. [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) mostra a técnica que vale aprender.
 
 ## Voz e som
@@ -180,16 +177,6 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 - Pausa entre frases perto de 0,48 s. Com muito menos, uma frase atropela a outra.
 - **Sons**: `sons/` começa vazia. Um efeito é chamado pelo nome do arquivo, `['impacto', instante, volume]`; o que não existe é ignorado, com aviso. A música é `sons/trilha.mp3` ou `projetos/<nome>/trilha.mp3`. Se o criador quiser sons, peça que ele coloque os dele, com direito de uso.
 - **A voz manda.** `som.py` nivela cada parte, limita os efeitos e os abaixa durante a fala. No relatório, a voz precisa ficar pelo menos 10 dB acima dos efeitos, também no pior trecho.
-
-## Encerramento do canal (opcional)
-
-Se o canal tem `encerramento`, ofereça fazê-lo uma vez:
-
-1. `node reelumen.mjs novo encerramento-<id do canal>`, com a frase em `narracao.txt` e cenas que mostrem o estilo do canal. Uns 8 segundos.
-2. `voz`, `previa` e `final` desse projeto.
-3. Ligue em Configurações, "Encerramento do canal", ou escreva `{ "encerramento": true }` em `canais/<id>/config.json`.
-
-Daí em diante, `previa` e `final` colam o encerramento sozinhos. O projeto `encerramento`, sem id, serve aos canais que não têm o seu. Não escreva outro convite no roteiro.
 
 ## Estúdio (site local)
 

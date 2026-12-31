@@ -7,7 +7,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import readline from 'node:readline/promises'; import { fileURLToPath } from 'node:url';
 const AQUI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const CAT = JSON.parse(fs.readFileSync(path.join(AQUI, 'guias', 'catalogo.json'), 'utf8')), COR = '#ffc23d', acha = (lista, id) => CAT[lista].find((x) => x.id === id);
-export const ID = /^[a-z0-9][a-z0-9-]{0,40}$/, apoio = (projeto) => /^encerramento(-|$)/.test(projeto); // o encerramento não conta como vídeo do canal
+export const ID = /^[a-z0-9][a-z0-9-]{0,40}$/, apoio = (projeto) => /^encerramento(-|$)/.test(projeto); // projetos de apoio não contam como vídeo do canal
 const ids = (l) => CAT[l].map((x) => x.id).join(', '), texto = (x) => typeof x === 'string' && x.trim() !== '', erro = (m) => Object.assign(new Error(m), { status: 400 });
 const le = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } }, poe = (f, o) => fs.writeFileSync(f, JSON.stringify(o, null, 2) + '\n');
 const D = (raiz, ...a) => path.join(raiz, 'canais', ...a), marca = (raiz) => le(D(raiz, 'ativo.json')) ?? {};
@@ -63,8 +63,6 @@ export const videosDe = (raiz, id) => fs.readdirSync(path.join(raiz, 'projetos')
 export function tiraCanal(raiz, id) { const c = exige(raiz, id), n = videosDe(raiz, id).length; if (n) throw erro(`${c.nome} ainda tem ${n} vídeo${n > 1 ? 's' : ''}. Passe para outro canal antes de remover.`); const p = principal(raiz); fs.rmSync(D(raiz, id), { recursive: true }); const novo = p === id ? canais(raiz)[0]?.id : p; poe(D(raiz, 'ativo.json'), { ativo: novo ?? null, principal: novo ?? null }); }
 
 export const cor = (raiz, projeto) => { const c = canal(raiz, projeto ? donoDe(raiz, projeto) : ativo(raiz))?.visual?.cor; return /^#[0-9a-f]{6}$/i.test(c ?? '') ? c : COR; };
-/** projeto que faz o encerramento de um canal: encerramento-<id>, se existir, ou o encerramento comum a todos */
-export const fimDe = (raiz, projeto) => { const n = `encerramento-${donoDe(raiz, projeto)}`; return fs.existsSync(path.join(raiz, 'projetos', n)) ? n : 'encerramento'; };
 /** chaves do .env ou do ambiente: diz só se existem, nunca o valor */
 export function temChave(provedor) {
   const p = acha('vozes', provedor); if (!p?.chave) return true; let e = ''; try { e = fs.readFileSync(path.join(AQUI, '.env'), 'utf8'); } catch {}
@@ -77,7 +75,7 @@ export function outraVoz(raiz, projeto) { const g = le(path.join(raiz, 'projetos
 const PERGUNTAS = [
   'Qual é o nome do canal e sobre o que ele fala?', 'Para quem são os vídeos, em que idioma e com quantos segundos?',
   `Que tipo de vídeo?\n${CAT.tipos.map((t) => `     ${t.id.padEnd(20)}${t.resumo}`).join('\n')}`, `Que tipo de roteiro?\n${CAT.roteiros.map((t) => `     ${t.id.padEnd(20)}${t.resumo}`).join('\n')}`,
-  `Que voz?\n${CAT.vozes.map((t) => `     ${t.id.padEnd(20)}${t.nome}. ${t.preco}.`).join('\n')}`, 'Que visual (realista, limpo, colorido...) e que cor de destaque?', 'Quer um convite no fim de todo vídeo? Qual frase?', 'O que nunca pode aparecer?'];
+  `Que voz?\n${CAT.vozes.map((t) => `     ${t.id.padEnd(20)}${t.nome}. ${t.preco}.`).join('\n')}`, 'Que visual (realista, limpo, colorido...) e que cor de destaque?', 'O que nunca pode aparecer?'];
 /** o que o agente lê antes de sugerir temas: o canal e os vídeos que já existem nele, para não repetir */
 export function mostraCanal(raiz, id = ativo(raiz)) {
   const l = canais(raiz), c = l.find((x) => x.id === id);
@@ -97,6 +95,6 @@ export async function pergunta(raiz) {
     const L = canais(raiz); if (L.length && !/^s/i.test(await q(`Já existe: ${L.map((x) => x.nome).join(', ')}. Criar mais um canal? (s/n)`, 'n'))) return 0; const obriga = async (t) => { for (;;) { const r = await q(t); if (r) return r; } };
     const c = { nome: await obriga('Nome do canal'), tema: await obriga('Sobre o que ele fala'), publico: await q('Para quem são os vídeos', 'público geral'), idioma: await q('Idioma', 'pt-BR'), tipo: (await escolhe('Tipo de vídeo', 'tipos')).id, roteiro: (await escolhe('Tipo de roteiro', 'roteiros')).id };
     c.segundos = Math.min(600, Math.max(5, +(await q('\nDuração em segundos', '45')) || 45)); c.tom = await q('Jeito de falar', 'direto e curioso'); c.visual = { estilo: await q('Visual', 'realista'), cor: COR }; const v = await escolhe('Voz', 'vozes'); c.voz = { provedor: v.id, voz: v.padrao, ritmo: '+6%', pausa: .48, ...(v.modelo ? { modelo: v.modelo } : {}) };
-    c.encerramento = await q('\nConvite no fim dos vídeos (vazio = nenhum)'); c.regras = []; if (L.some((x) => x.nome.toLowerCase() === c.nome.toLowerCase())) { console.error('Já existe um canal com esse nome.'); return 2; } id = livre(raiz, c.nome); const p = principal(raiz); fs.mkdirSync(D(raiz, id), { recursive: true }); poe(D(raiz, id, 'canal.json'), c); poe(D(raiz, 'ativo.json'), { ativo: id, principal: p ?? id }); console.log(`\nSalvo em canais/${id}/canal.json. Ouça e troque a voz com: node reelumen.mjs vozes ${v.id}\n`);
+    c.regras = []; if (L.some((x) => x.nome.toLowerCase() === c.nome.toLowerCase())) { console.error('Já existe um canal com esse nome.'); return 2; } id = livre(raiz, c.nome); const p = principal(raiz); fs.mkdirSync(D(raiz, id), { recursive: true }); poe(D(raiz, id, 'canal.json'), c); poe(D(raiz, 'ativo.json'), { ativo: id, principal: p ?? id }); console.log(`\nSalvo em canais/${id}/canal.json. Ouça e troque a voz com: node reelumen.mjs vozes ${v.id}\n`);
   } finally { rl.close(); } return mostraCanal(raiz, id);
 }

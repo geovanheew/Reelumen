@@ -1,4 +1,4 @@
-# Reelumen
+<h1 align="center"><img src="guias/imagens/logo.svg" alt="Reelumen" width="440"></h1>
 
 **Escreva uma ideia. Receba um vídeo 3D pronto para postar.**
 
@@ -26,7 +26,7 @@ Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do 
 | | Free | Pro |
 |---|---|---|
 | Resolução | até 720p | até 4K |
-| Marca d'água | pequena, no canto | não tem |
+| Marca d'água | "by Reelumen", pequena, no canto de baixo | não tem |
 | Duração | até 30 s por vídeo | sem limite |
 | Fotos do estúdio 3D | 720p, com marca | até 1080 × 1920, ou 2560 de largura |
 | Vista explodida, corte e movimento de câmera | não tem | tem |

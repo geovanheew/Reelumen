@@ -1,5 +1,5 @@
 // REELUMEN: um comando por etapa. Ajuda: node reelumen.mjs
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, fimDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas, EXTRA } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
 const raiz = path.dirname(fileURLToPath(import.meta.url)), [cmd, projeto, ...resto] = process.argv.slice(2), P = (...a) => path.join(raiz, 'projetos', projeto ?? '', ...a), existe = fs.existsSync, t0 = Date.now();
 const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs preparar            confere o que falta no PC      (--instalar baixa o que der)
@@ -40,14 +40,14 @@ const sai = (m) => { motivo = m; console.error(m); process.exit(2); };
 const roda = (prog, ...a) => { const r = spawnSync(prog, a, { cwd: raiz, windowsHide: true, stdio: 'inherit', env: { ...process.env, PYTHONIOENCODING: 'utf8', REELUMEN_ANDAMENTO: anda ? '1' : '' } }); return r.status ?? 1; };
 const py = (f, ...a) => roda('python', path.join('ferramentas', f), ...a), ou = (c, m) => { if (c) sai(`PAROU: ${m}`); };
 const render = (...a) => { let c = roda('node', 'ferramentas/render.mjs', projeto, ...a); if (c === 3) { console.log('Tentando mais uma vez de onde parou...'); c = roda('node', 'ferramentas/render.mjs', projeto, ...a.filter((x) => x !== '--tudo')); } ou(c, 'o desenho falhou'); };
+const antes = () => EXTRA?.prepara({ raiz, projeto, C, sai, py });
 function video(final) {
   if (C.voz && !existe(P('narracao.mp3'))) sai(`Falta a voz. Rode: node reelumen.mjs voz ${projeto}`); const o = C.voz && outraVoz(raiz, projeto); if (o) console.log(`AVISO: ${projeto} está gravado com ${o.gravada}, mas a voz do canal agora é ${o.escolhida}. Para trocar: node reelumen.mjs voz ${projeto}`);
-  const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), mudo3 = sem.length === 3, calado = !C.voz ? ['--sem-voz'] : [];
+  antes(); const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), calado = !C.voz ? ['--sem-voz'] : [];
   const larg = final ? Math.min(C.tamanho, PL.resolucao) : 540, alt = larg * 16 / 9, t = `${larg}x${alt}`, nome = final ? 'video.mp4' : 'previa.mp4', rap = final ? '' : '-rapido'; fs.mkdirSync(P('saida'), { recursive: true });
   etapa('Desenhar'); render('--larg', String(larg), '--alt', String(alt), ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
-  const ehFim = apoio(projeto) || !C.encerramento, fim = fimDe(raiz, projeto), enc = path.join(raiz, 'projetos', fim, 'saida', nome), mudo = P('trabalho', `mudo-${t}${rap}.mp4`), som = P('trabalho', `som-${t}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
-  if (!ehFim && !existe(enc)) sai(`O encerramento está ligado, mas falta ${nome} em projetos/${fim}/saida. Faça uma vez: node reelumen.mjs ${cmd} ${fim}, ou desligue nas Configurações.`);
-  etapa('Som'); ou(py('som.py', projeto, mudo, ehFim ? pronto : som, ...(sem.length ? ['--sem', sem.join(',')] : [])), 'o som falhou'); if (!ehFim) { etapa('Encerramento'); ou(py('final.py', som, enc, pronto, ...(mudo3 ? ['--mudo'] : []), ...(final && C.compressao === 'rapida' ? ['--rapida'] : [])), 'não colou o encerramento'); fs.rmSync(som); }
+  const mudo = P('trabalho', `mudo-${t}${rap}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
+  etapa('Som'); ou(py('som.py', projeto, mudo, pronto, ...(sem.length ? ['--sem', sem.join(',')] : [])), 'o som falhou');
   etapa('Teste'); const ruim = py('confere.py', pronto, ...calado); if (ruim) sai(`Reprovado. O arquivo ficou em ${path.relative(raiz, pronto)}; ${nome} não foi trocado.`);
   if (existe(P('saida', nome))) fs.copyFileSync(P('saida', nome), P('trabalho', 'anterior-' + nome)); // a versão de antes fica guardada
   for (let i = 0; ; i++) try { fs.renameSync(pronto, P('saida', nome)); break; } catch (e) { if (i > 20) sai(`Não consegui trocar saida/${nome}. Feche o vídeo se estiver aberto e copie de ${path.relative(raiz, pronto)}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); } py('folha.py', P('saida', nome), P('trabalho', final ? 'folha-video.jpg' : 'folha-previa.jpg'));
@@ -77,10 +77,10 @@ fs.mkdirSync(P('trabalho'), { recursive: true });
 const C = config(raiz, projeto), DIF = diferencas(apoio(projeto) ? Object.assign(C, { voz: true }) : C); // configurações do site: estudio/config.json + projetos/<nome>/config.json
 if (DIF.length && cmd !== 'limpa') console.log('Configurações em uso: ' + DIF.join(' | '));
 const PL = plano(); if (['voz', 'previa', 'final'].includes(cmd) && !PL.pro) console.log(resumo(PL));
-const ETAPAS = { voz: ['Voz'], quadros: ['Fotos', 'Folha'], previa: ['Desenhar', 'Som', 'Encerramento', 'Teste'], final: ['Desenhar', 'Som', 'Encerramento', 'Teste'] }[cmd];
-if (ETAPAS) { anda = new Andamento(raiz, projeto); anda.comeca(cmd, ETAPAS.filter((e) => e !== 'Encerramento' || (!apoio(projeto) && C.encerramento))); process.on('exit', (c) => anda.termina(c, motivo)); await mostra(raiz, projeto); }
+const ETAPAS = { voz: ['Voz'], quadros: ['Fotos', 'Folha'], previa: ['Desenhar', 'Som', 'Teste'], final: ['Desenhar', 'Som', 'Teste'] }[cmd];
+if (ETAPAS) { anda = new Andamento(raiz, projeto); anda.comeca(cmd, ETAPAS); process.on('exit', (c) => anda.termina(c, motivo)); await mostra(raiz, projeto); }
 if (cmd === 'voz') etapa('Voz'), ou(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), ...(C.voz ? [] : ['--sem-voz']), ...resto), 'a voz falhou');
-if (cmd === 'quadros') { etapa('Fotos'); render(...(resto.includes('--ts') ? [] : ['--ts', 'planos']), ...resto); etapa('Folha'); ou(py('folha.py', P('trabalho', 'quadros'), P('trabalho', 'folha.jpg')), 'a folha falhou'); }
+if (cmd === 'quadros') { antes(); etapa('Fotos'); render(...(resto.includes('--ts') ? [] : ['--ts', 'planos']), ...resto); etapa('Folha'); ou(py('folha.py', P('trabalho', 'quadros'), P('trabalho', 'folha.jpg')), 'a folha falhou'); }
 if (cmd === 'previa') video(false);
 if (cmd === 'final') video(true);
 if (cmd === 'confere') process.exit(py('confere.py', P('saida', resto.includes('--previa') ? 'previa.mp4' : 'video.mp4'), ...(C.voz ? [] : ['--sem-voz'])));

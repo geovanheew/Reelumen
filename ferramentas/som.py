@@ -17,7 +17,10 @@ if {'voz', 'efeitos', 'trilha'} <= set(sem):  # vídeo mudo: a faixa de som exis
     ff('-i', v, '-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-t', D, '-movflags', '+faststart', o); print(o, '| sem áudio'); shutil.rmtree(T); sys.exit()
 # voz: -16 LUFS
 if 'voz' in sem: voz = np.zeros((n, 2))
-else: ff('-i', P / 'narracao.mp3', '-af', 'highpass=f=75,equalizer=f=3200:t=q:w=1.4:g=2,acompressor=threshold=-20dB:ratio=3:attack=6:release=90', '-ar', SR, '-ac', 2, '-c:a', 'pcm_f32le', T / 'v.wav'); voz = cabe(le(T / 'v.wav') * db(-16 - lufs(T / 'v.wav')))
+else:
+    def fala_de(p): ff('-i', p, '-af', 'highpass=f=75,equalizer=f=3200:t=q:w=1.4:g=2,acompressor=threshold=-20dB:ratio=3:attack=6:release=90', '-ar', SR, '-ac', 2, '-c:a', 'pcm_f32le', T / 'v.wav'); return le(T / 'v.wav') * db(-16 - lufs(T / 'v.wav'))
+    voz = cabe(fala_de(P / 'narracao.mp3'))
+    for F in J.get('falas') or []: i = int(F['em'] * SR); x = fala_de(R / 'projetos' / F['pasta'] / 'narracao.mp3')[:n - i]; voz[i:i + len(x)] += x   # falas gravadas em outra pasta
 # efeitos: todo arquivo parte do mesmo pico de energia; o número do filme (0 a 1,25) só gradua entre eles
 AUD = ('.wav', '.mp3', '.ogg', '.m4a', '.flac'); acha = lambda d, nome: next((x for x in sorted(d.glob('*')) if x.suffix.lower() in AUD and x.stem.lower() == nome.lower()), None)
 fx = np.zeros((n, 2)); cache = {}; faltam = sorted({e[0] for e in ev if not acha(R / 'sons', e[0])}) if 'efeitos' not in sem else []

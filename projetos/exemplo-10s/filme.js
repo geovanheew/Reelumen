@@ -36,6 +36,8 @@ export async function criar(F, pasta) {
   const terra = new THREE.MeshStandardMaterial({ color: '#8d7852', roughness: .96 }), TOPO = 4.26; for (const s of [-1, 1]) { const f = new THREE.Shape([new THREE.Vector2(4.58, -.6), new THREE.Vector2(4.58, TOPO), new THREE.Vector2(6, TOPO - .12), new THREE.Vector2(17, -.6)]), r = new THREE.Mesh(new THREE.ExtrudeGeometry(f, { depth: 2.5, bevelEnabled: false }).translate(0, 0, -1.25), terra); if (s < 0) r.rotation.y = Math.PI; r.castShadow = r.receiveShadow = true; F.cena.add(r); r.name = 'rampa'; r.userData.rampa = 1; }
   const rampas = F.cena.children.filter((o) => o.userData.rampa), rodas = Object.keys(nos).filter((n) => n.startsWith('roda_')).map((n) => nos[n]), pedras = Array.from({ length: N }, (_, i) => nos[`pedra_${String(i).padStart(2, '0')}`]), po = new Nuvem(F, 60), r = acaso(3), graos = Array.from({ length: 22 }, () => [r() * 6.2832, .5 + r(), r(), r() * .5 + .3]); po.tom(.62, .54, .43);
 
+  const ONDAS = [[2.1, 1.1, .016, 1], [-1.3, 2.7, .012, 1.3], [3.7, -1.9, .007, -1.6], [.7, -3.4, .008, 1.5], [-4.6, -1.2, .004, 2]]; // [direção x, direção z, altura, velocidade]
+
   function atualiza(t) { // só depende de t: nada de Math.random, Date.now ou soma entre quadros
     const n = Math.max(0, P.findIndex((x) => t < x.z)), p = P[n], u = (t - p.a) / (p.z - p.a), k = mix(u, suave(u), .5); M.zera();
     for (const o of [nos.muro, nos.piso, ...rampas]) o.visible = n === 0; nos.molde.visible = n > 0; nos.carroca.visible = n === 0; for (const o of rodas) o.visible = n === 0;
@@ -43,7 +45,7 @@ export async function criar(F, pasta) {
     // as pedras descem dos dois lados, de baixo para cima; a do meio espera a vez
     const fim = P[1].z - .35, dur = fim - K.monta; for (let i = 0; i < N; i++) { const o = pedras[i], par = Math.min(i, N - 1 - i), chave = i === MEIO, a0 = chave ? K.chave - .45 : K.monta - .25 + par / 6 * dur, q = n === 0 ? 1 : passo(t, a0, a0 + .45, (x) => x * x); o.visible = n === 0 || t >= a0; const ang = Math.PI * (i + .5) / N; if (chave) o.position.y += (1 - q) * 2.6; else { o.position.x -= Math.cos(ang) * (1 - q) * 1.5; o.position.y += (.35 + Math.sin(ang)) * (1 - q) * 1.5; } }
     nos.molde.position.y -= 1.75 * passo(t, K.solta, K.solta + 1.1); // o molde desce e o arco fica
-    const w = t * 1.7; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); na.setXYZ(i, .05 * Math.sin(x * 3.1 + z * 1.3 + w) + .03 * Math.sin(z * 5.7 - w * 1.4), 1, .06 * Math.cos(z * 2.3 + x * .8 - w) + .03 * Math.sin(x * 6.1 + w)); } na.needsUpdate = true;
+    const w = t * 1.7; for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); let nx = 0, nz = 0; for (const [a, b, f, v] of ONDAS) { const s = f * Math.cos(a * x + b * z + v * w + 1.7 * Math.sin(.6 * x - .37 * z + a)); nx += a * s; nz += b * s; } na.setXYZ(i, nx, 1, nz); } na.needsUpdate = true;
     const d = t - K.chave; po.limpa(); if (n === 2 && d > 0 && d < 1.2) for (const [an, v, y, s] of graos) po.poe(Math.cos(an) * v * .9 * sai(d), Y0 + 2.75 + y * .35 * d, Math.sin(an) * v * .7 * sai(d) + 1.1 * Math.sign(Math.sin(an)), .1 + s * d, 0, .22 * (1 - d / 1.2), y, d);
     const pos = V(...p.p[0]).lerp(V(...p.p[1]), k).toArray(); po.fecha(pos);
     return { pos, olha: V(...p.o[0]).lerp(V(...p.o[1]), k).toArray(), fov: p.f, abertura: p.ab, exposicao: 1.3, fimPlano: p.z - 1e-4, sobe: .06, perto: .1, longe: 400 };

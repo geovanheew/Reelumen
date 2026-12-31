@@ -2,6 +2,16 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.3.0 (31/12/2026)
+
+### Novo
+- **Logo do Reelumen**, no README e na marca do Free.
+
+### Mudou
+- A marca do Free agora é "by Reelumen", pequena, no canto direito de baixo, nos vídeos e nas fotos do estúdio 3D.
+- O encerramento do canal, que colava o mesmo vídeo no fim de todos, saiu. O vídeo termina na última cena.
+- A água do vídeo de exemplo não mostra mais um padrão xadrez.
+
 ## 1.2.0 (31/12/2026)
 
 ### Novo

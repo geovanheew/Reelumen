@@ -4,6 +4,7 @@
 //   projetos/<nome>/config.json    só o que este vídeo tem de diferente (ganha do geral)
 // tempo: quanto o desenho muda em relação ao padrão, medido por ferramentas/mede.mjs na placa de vídeo de cada PC (estudio/tempos.json). O campo tempo só vale onde não há medida.
 import fs from 'node:fs'; import path from 'node:path'; import { donoDe } from './canal.mjs';
+export const EXTRA = fs.existsSync(new URL('./final.mjs', import.meta.url)) ? await import('./final.mjs') : null; // extensão local, opcional: não vem no projeto
 const liga = (k, rot, padrao, sim, nao, tempo, mais = {}) => ({ k, tipo: 'liga', rot, padrao, sim, nao, tempo, ...mais });
 const IGUAL = 'Não muda o tempo';
 export const GRUPOS = [
@@ -29,7 +30,7 @@ export const GRUPOS = [
     liga('efeitos', 'Efeitos sonoros', true, 'Os sons da pasta sons/, sempre abaixo da voz.', 'Sem efeitos.', 'Não muda o tempo.'),
     liga('trilha', 'Trilha de fundo', true, 'A música de sons/trilha, bem baixa.', 'Sem música.', 'Não muda o tempo.') ] },
   { nome: 'Montagem', itens: [
-    liga('encerramento', 'Encerramento do canal', false, 'Cola no fim o vídeo que você criou em projetos/encerramento, ou em encerramento-<canal> se cada canal tiver o seu.', 'O vídeo termina na última cena.', 'Muda poucos segundos: ele já está pronto, só é colado.'),
+    ...(EXTRA?.itens(liga) ?? []),
     { k: 'compressao', tipo: 'escolha', rot: 'Compressão do vídeo final', padrao: 'normal', porque: 'Quanto o processador se esforça para o arquivo ficar pequeno. Em cena aberta, com capim e folhas, é ele que segura o desenho quando as amostras são 4 ou menos.', ops: [['normal', 'Caprichada', 'Arquivo menor para a mesma imagem.'], ['rapida', 'Rápida', 'Mesma qualidade aos olhos; o arquivo fica maior.']] },
     liga('reaproveitar', 'Reaproveitar cenas prontas', true, 'Cena que não mudou não é desenhada de novo.', 'Desenha tudo do zero, sempre.', 'Desligar deixa muito mais lento ao refazer um vídeo. No primeiro desenho não muda nada.'),
     { k: 'amostrasPrevia', tipo: 'escolha', rot: 'Amostras da prévia', padrao: 5, porque: 'Só para a prévia pequena, de 540 × 960. Não muda o vídeo final.', ops: [[8, '8', 'Prévia bonita.'], [5, '5', 'Boa para conferir as cenas.'], [2, '2', 'Serrilhada, boa para conferir o ritmo.'], [1, 'Desligado', 'A mais crua.']], tempo: 'Menos amostras, prévia mais rápida' } ] },

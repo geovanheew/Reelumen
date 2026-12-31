@@ -16,15 +16,16 @@ if (sem('borrao')) reelumen.fps = 1e9; // todas as amostras no mesmo instante
 if (sem('brilho')) reelumen.mFim.uniforms.br.value = 0; if (sem('vinheta')) reelumen.mFim.uniforms.vin.value = 0; if (sem('granulado')) reelumen.mFim.fragmentShader = reelumen.mFim.fragmentShader.replace('*.018', '*.0');
 const pasta = `/projetos/${q.get('projeto')}`, { criar } = await import(`${pasta}/filme.js`);
 const json = (n) => fetch(`${pasta}/${n}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-const [palavras, frases] = await Promise.all([json('palavras'), json('frases')]), fins = frases.map((f) => f.inicio), curtas = frases.filter((f) => f.frase.length <= 21), curta = (x) => curtas.some((f) => x >= f.inicio - .05 && x < f.fim);
-const filme = await criar(reelumen, pasta);
+let [palavras, frases] = await Promise.all([json('palavras'), json('frases')]);
+let filme = await criar(reelumen, pasta), extra = null; if (q.get('extra')) { extra = await (await import('/motor/final.js')).default(reelumen, { filme, palavras, frases, projeto: q.get('projeto'), dados: JSON.parse(q.get('extra')) }); ({ filme, palavras, frases } = extra); } // extensão local, opcional
+const fins = frases.map((f) => f.inicio), curtas = frases.filter((f) => f.frase.length <= 21), curta = (x) => curtas.some((f) => x >= f.inicio - .05 && x < f.fim);
 if (cfg.plantas !== undefined) reelumen.cena.traverse((o) => { if (o.isInstancedMesh && o.material.vertexColors) o.count = Math.floor(o.count * cfg.plantas / 100); });
 if (sem('foco')) { const f = filme.atualiza; filme.atualiza = (t) => ({ ...f.call(filme, t), abertura: 0 }); }
 const tela = document.getElementById('c'); tela.width = W; tela.height = H; const g = tela.getContext('2d'), E = Math.min(W, H) / 540;
 
 // legenda: blocos de até 3 palavras, quebrando em pontuação; a palavra falada acende
 const blocos = []; for (const p of palavras) { const b = blocos.at(-1), x = p.palavra; if (!b || fins.some((f) => f > b.p[0].inicio + .05 && p.inicio > f - .05) || b.fim || b.p.length >= (curta(b.p[0].inicio) ? 4 : 3) || (b.p.map((k) => k.palavra).join(' ') + x).length > 21) blocos.push({ p: [p] }); else b.p.push(p); if (/[.,:;?!]$/.test(x)) blocos.at(-1).fim = true; }
-blocos.forEach((b, i) => { b.a = b.p[0].inicio; b.z = Math.min(b.p.at(-1).fim + .25, blocos[i + 1]?.p[0].inicio ?? 1e9); if (i === blocos.length - 1) b.z = filme.duracao; });
+blocos.forEach((b, i) => { b.a = b.p[0].inicio; b.z = Math.min(b.p.at(-1).fim + .25, blocos[i + 1]?.p[0].inicio ?? 1e9); if (i === blocos.length - 1) b.z = filme.duracao; }); if (extra) { const b = blocos.findLast((k) => k.a < extra.corte - .05); if (b) b.z = extra.corte; }
 function legenda(g, t) {
   const b = blocos.find((k) => t >= k.a && t < k.z); if (!b) return; let tam = 37 * E; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   const ps = b.p.map((k) => k.palavra.replace(/[.,:;]$/, '').toUpperCase()); const F = () => { g.font = `800 ${tam}px "Segoe UI", Arial`; return ps.map((x) => g.measureText(x).width); };
@@ -32,9 +33,8 @@ function legenda(g, t) {
   const k = Math.min(1, (t - b.a) / .1), y = H * .775 + (1 - k) * 8 * E; let x = (W - tot()) / 2; g.globalAlpha = k; g.textAlign = 'left';
   ps.forEach((s, i) => { const viva = t >= b.p[i].inicio && t < (b.p[i + 1]?.inicio ?? b.z); g.strokeStyle = 'rgba(4,6,8,.85)'; g.lineWidth = tam * .2; g.strokeText(s, x, y); g.fillStyle = viva ? REELUMEN_COR : '#f7f5ef'; g.fillText(s, x, y); x += l[i] + esp(); }); g.globalAlpha = 1;
 }
-const MARCA = q.has('marca'); // plano grátis: assinatura pequena no canto, longe da legenda e dos botões das redes
-function marca(g) { g.save(); g.globalAlpha = .62; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = `700 ${16 * E}px "Segoe UI", Arial`; g.lineJoin = 'round'; g.lineWidth = 3 * E; g.strokeStyle = 'rgba(4,6,8,.7)'; g.strokeText('feito com Reelumen', 22 * E, H * .055); g.fillStyle = '#fff'; g.fillText('feito com Reelumen', 22 * E, H * .055); g.restore(); }
-const textos = (g, t, c) => { if (!sem('rotulos')) filme.grafismo?.(g, t, { W, H, E, cam: reelumen.cam, c }); if (!sem('legenda')) legenda(g, t); if (MARCA) marca(g); };
+const MARCA = q.has('marca') ? (await import('/motor/logo.js')).marca : null; // plano Free: "by REELUMEN" pequeno, no canto direito de baixo
+const textos = (g, t, c) => { if (!sem('rotulos')) filme.grafismo?.(g, t, { W, H, E, cam: reelumen.cam, c }); if (!sem('legenda')) legenda(g, t); if (MARCA && (q.get('marca') === 'todo' || (extra && t >= extra.corte))) MARCA(g, W, H, E); };
 function quadro(t, n) { filme.antes?.(t); const c = reelumen.quadro(filme, t, n); g.imageSmoothingQuality = 'high'; g.drawImage(reelumen.r.domElement, 0, 0, W, H); textos(g, t, c); }
 
 // entrega: dois workers e até 5 quadros a caminho; o servidor põe em ordem pelo número
@@ -48,7 +48,7 @@ const amostra = (t, n) => { reelumen.quadro(filme, t, n); gm.imageSmoothingQuali
 const diferenca = (a, b) => { const e = []; for (let i = 0; i < a.length; i += 4) e.push((Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3); e.sort((x, y) => x - y); return e[Math.floor(e.length * .985)]; };
 function escolhe(s) { let n = 6; const d = (s.i1 - s.i0) / fps, nota = []; for (const u of [.2, .75]) { if (n >= 16) break; const t = s.i0 / fps + d * u, ref = amostra(t, 24); for (;;) { const e = diferenca(ref, amostra(t, n)); nota.push(`${n}:${e.toFixed(1)}`); if (e <= num('tolera', 10) || n >= 16) break; n = n === 6 ? 8 : n === 8 ? 12 : 16; } } s.nota = nota.join(' '); return n; }
 
-const gl = reelumen.r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?', base = { gpu, eventos: filme.sons, duracao: filme.duracao };
+const gl = reelumen.r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?', base = { gpu, eventos: filme.sons, duracao: filme.duracao, ...(extra && { corte: extra.corte, falas: extra.falas, resumo: extra.resumo }) };
 // planos do filme: cada atualiza(t) devolve fimPlano
 const P = []; for (let t = 0; t < filme.duracao - 1e-6 && P.length < 400;) { const z = Math.min(filme.atualiza(t).fimPlano ?? Infinity, filme.duracao); P.push([t, z]); t = Math.max(z, t) + 2e-4; }
 if (q.get('mede')) { // ferramentas/mede.mjs. O tempo de um quadro é o maior entre a placa e o compressor, então mede os dois em separado: juntos, a medida balança 25%
