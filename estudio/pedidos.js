@@ -1,8 +1,8 @@
 // Telas de Novo vídeo e Configurações, e os botões de cada projeto na página Produção.
-import { el, botao, recado, copia, dica } from '/estudio/ui.js';
+import { el, botao, recado, copia, dica, nomeApp } from '/estudio/ui.js';
 export async function manda(rota, corpo) { const r = await fetch(rota, corpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}), j = await r.json().catch(() => ({ erro: 'O estúdio não respondeu' })); if (!r.ok) throw new Error(r.status === 404 ? 'O estúdio ligado é de uma versão antiga. Abra o ABRIR-ESTUDIO.bat de novo.' : j.erro ?? 'Não deu certo'); return j; }
 let fim = false; export const encerrado = () => fim;
-export const botaoEncerrar = () => { const b = botao('Encerrar o site', () => tenta(b, async () => { if (!confirm('Encerrar o site? Um vídeo que estiver sendo feito continua mesmo assim.')) return; await manda('/api/encerrar', {}); fim = true; document.title = 'Encerrado · Reelumen'; document.body.className = 'prod sem-canal'; document.querySelector('#centro').replaceChildren(el('div', { className: 'escolha' }, el('h2', {}, 'Site encerrado'), el('p', { className: 'sit' }, 'Pode fechar esta aba. Para voltar, abra o ABRIR-ESTUDIO.bat.'))); }), { className: 'leve' }); return b; };
+export const botaoEncerrar = () => { const b = botao('Encerrar o site', () => tenta(b, async () => { if (!confirm('Encerrar o site? Um vídeo que estiver sendo feito continua mesmo assim.')) return; await manda('/api/encerrar', {}); fim = true; document.title = 'Encerrado · ' + nomeApp(); document.body.className = 'prod sem-canal'; document.querySelector('#centro').replaceChildren(el('div', { className: 'escolha' }, el('h2', {}, 'Site encerrado'), el('p', { className: 'sit' }, 'Pode fechar esta aba. Para voltar, abra o ABRIR-ESTUDIO.bat.'))); }), { className: 'leve' }); return b; };
 export const tenta = async (b, f) => { b.disabled = true; try { await f(); } catch (e) { recado(e.message); } finally { b.disabled = false; } };
 
 // ---------- tempo ----------
@@ -17,6 +17,16 @@ function etiqueta(T, i, v, c, P, extra) {
 export const estimativa = (T, c, P, segundos) => { const q = porQuadro(T, c, P); if (!q) return null; const m = q * 30 * segundos / 60; return m < 1.5 ? `cerca de ${Math.round(m * 60 / 10) * 10} segundos` : `cerca de ${Math.round(m)} minutos`; };
 
 // ---------- configurações ----------
+/** cores do site: valem para este navegador, em todos os canais, e também no estúdio 3D */
+function blocoTema() {
+  const T = window.tema, e = el('section', { className: 'secao' }), pinta = () => { const t = T.le(), livre = el('input', { type: 'color', value: t.cor, 'aria-label': 'Outra cor de destaque' }), propria = !T.CORES.some(([, c]) => c === t.cor); livre.oninput = () => T.poe({ cor: livre.value }); livre.onchange = pinta;
+    const op = (nome, on, v) => botao('', () => { T.poe(v); pinta(); }, { 'aria-pressed': String(on), 'aria-label': nome }), cheio = (b, nome, cor) => { b.append(el('i', { style: `background:${cor}` }), nome); return b; };
+    e.replaceChildren(el('h2', {}, 'Cores do site'), dica('Mudam só a aparência do site, não os vídeos. Para acertar a luz no estúdio 3D, Grafite engana menos o olho.'),
+      el('div', { className: 'tema', role: 'group', 'aria-label': 'Fundo' }, Object.entries(T.FUNDOS).map(([id, f]) => cheio(op(f[0], t.fundo === id, { fundo: id }), f[0], f[2]))),
+      el('div', { className: 'tema', role: 'group', 'aria-label': 'Cor de destaque' }, T.CORES.map(([n, c]) => cheio(op(n, t.cor === c, { cor: c }), n, c)), el('label', {}, livre, propria ? 'Outra cor (em uso)' : 'Outra cor')),
+      t.fundo !== T.PADRAO.fundo || t.cor !== T.PADRAO.cor ? botao('Voltar às cores originais', () => { T.poe(T.PADRAO); pinta(); }, { className: 'leve' }) : ''); };
+  pinta(); return e;
+}
 export async function telaConfig(alvo, canal, projeto) {
   const de = projeto ? { projeto } : { canal: canal.id };
   let D; try { D = await manda('/api/config?' + new URLSearchParams(de)); } catch (e) { alvo.replaceChildren(el('p', { className: 'sit erro' }, e.message)); return; }
@@ -32,7 +42,7 @@ export async function telaConfig(alvo, canal, projeto) {
     corpo.replaceChildren(el('div', { className: 'estima' }, e ? el('p', {}, 'Desenhar 1 minuto de vídeo final deve levar ', el('b', {}, e), e === p ? '.' : ` (no padrão, ${p}).`) : null, dica(D.tempos ? `Tempos medidos neste PC em cenas de teste, num interior e, se houver mapas, ao ar livre. Ao lado de cada opção está a diferença em relação ao que está em uso. É uma estimativa: cena com muita fumaça ou muitas folhas demora mais.` : 'Os tempos deste PC ainda não foram medidos. Para medir, rode: node ferramentas/mede.mjs'), el('div', { className: 'botoes' }, PRONTOS.map(([n, v]) => botao(n, async () => { for (const k of Object.keys(PRONTOS[0][1])) if (!(k in v)) v[k] = null; try { const r = await manda('/api/config', { ...de, valores: v }); if (projeto) D.projeto = r; else D.geral = r; pinta(); recado(`Ajuste "${n}" aplicado`); } catch (x) { recado(x.message); } })))),
       ...D.grupos.filter((g) => !projeto || g.nome !== 'Site').map((g) => el('section', { className: 'secao' }, el('h2', {}, g.nome), g.itens.map(item)))); if (foco) corpo.querySelector(`input[name="${foco}"]:checked`)?.focus();
   }
-  alvo.replaceChildren(el('h2', { className: 'titulo' }, projeto ? `Configurações de ${projeto}` : 'Configurações'), el('p', { className: 'sit' }, projeto ? 'Só para este vídeo. O que você não mudar aqui segue o ajuste do canal.' : `Valem para todos os vídeos do canal ${canal.nome}, feitos pelo site ou pelo chat, a partir da próxima vez que um for desenhado. Mudar a imagem faz as cenas prontas serem desenhadas de novo.`), corpo); pinta();
+  alvo.replaceChildren(el('h2', { className: 'titulo' }, projeto ? `Configurações de ${projeto}` : 'Configurações'), el('p', { className: 'sit' }, projeto ? 'Só para este vídeo. O que você não mudar aqui segue o ajuste do canal.' : `Valem para todos os vídeos do canal ${canal.nome}, feitos pelo site ou pelo chat, a partir da próxima vez que um for desenhado. Mudar a imagem faz as cenas prontas serem desenhadas de novo.`), corpo, projeto ? '' : blocoTema()); pinta();
 }
 const PRONTOS = [['Padrão', { amostras: 8, resolucao: 100, sombras: 'normal', compressao: 'normal' }], ['Rápido', { amostras: 4, compressao: 'rapida' }], ['Rascunho', { amostras: 1, resolucao: 50, compressao: 'rapida' }], ['Máxima qualidade', { amostras: 16, sombras: 'alta' }]];
 

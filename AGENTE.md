@@ -7,7 +7,7 @@ Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa q
 
 1. Rode `node reelumen.mjs preparar`. Se algo aparecer como FALTA, ajude a instalar antes de seguir (`--instalar` resolve npm, pip e mapas).
 2. Rode `node reelumen.mjs canal`. Se disser "Tudo certo", o canal já existe: siga o que ele mostrou e vá para "Como fazer um vídeo". Se não, faça a **Primeira conversa**.
-3. Rode `node reelumen.mjs plano`. No grátis, o vídeo final sai em até 720p, com marca d'água e até 30 segundos: escreva o roteiro já dentro desse limite. Não tente contornar os limites; se o criador quiser mais, explique que o Pro é ativado com uma chave.
+3. Rode `node reelumen.mjs plano`. No Free, que é grátis, o vídeo final sai em até 720p, com marca d'água e até 30 segundos: escreva o roteiro já dentro desse limite. Não tente contornar os limites; se o criador quiser mais, explique que o Pro é ativado com uma chave.
 
 O criador pode ter vários canais: `node reelumen.mjs canais` lista todos. Se houver mais de um e o pedido não disser qual, pergunte. Crie o vídeo com `novo <projeto> --canal <id>`.
 
@@ -17,7 +17,7 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 
 **Bloco 1, o canal**
 - Qual é o nome do canal e sobre o que ele fala?
-- Para quem são os vídeos? Em que idioma? Quantos segundos costumam ter? (sugestão: 30 no grátis, 45 no Pro)
+- Para quem são os vídeos? Em que idioma? Quantos segundos costumam ter? (sugestão: 30 no Free, 45 no Pro)
 
 **Bloco 2, o tipo de vídeo** (`guias/TIPOS-DE-VIDEO.md`)
 - Construção, história, como funciona, comparação, curiosidades, ciência, "e se...?", produto ou livre?
@@ -196,6 +196,8 @@ Daí em diante, `previa` e `final` colam o encerramento sozinhos. O projeto `enc
 `ABRIR-ESTUDIO.bat` ou `node reelumen.mjs estudio` abre `http://127.0.0.1:7474`. `?modelo=/modelos/x.glb` e `?filme=nome` abrem direto. Recarrega sozinho quando muda um arquivo que a página usa.
 
 - Código: `ferramentas/estudio.mjs` (servidor) e `estudio/` (página). **Não** ponha nada do estúdio em `motor/`, porque isso refaz todos os planos prontos.
+- Limites do Free no estúdio 3D: em `ferramentas/planos.json`, dentro de `estudio3d`. O nome do app sempre leva o plano junto: `selo()` nas páginas, `nomeApp()` nos títulos e no terminal.
+- Cores: use as variáveis de `estilo.css` (`--painel`, `--texto`, `--ambar`...), nunca um valor fixo, porque o criador troca o tema em Configurações (`estudio/tema.js`). Confira a página em 1366 × 768.
 - `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.
 - A legenda de `estudio/filme.js` é cópia da de `motor/palco.js`: mudou uma, mude a outra.
 - **Produção ao vivo**: `novo`, `voz`, `quadros`, `previa` e `final` abrem sozinhos a página que mostra o andamento. Use sempre o `reelumen.mjs`; chamar `render.mjs` ou os `.py` direto deixa o criador sem ver nada.

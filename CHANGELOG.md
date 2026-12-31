@@ -2,6 +2,21 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.2.0 (31/12/2026)
+
+### Novo
+- **Free ou Pro ao lado do nome**, em verde ou vermelho, no site, no estúdio 3D, no título da aba e no terminal. O plano grátis passa a se chamar Reelumen Free.
+- **Cores do site** em Configurações: cinco fundos, sendo um claro, sete cores de destaque ou a cor que você quiser. Não muda os vídeos.
+- **Botão Sair.** O site agora lembra o canal em que você está e volta direto para ele, inclusive vindo do estúdio 3D. Só o botão Sair faz a escolha de canal voltar. O login do YouTube continua guardado.
+
+### Mudou
+- **Estúdio 3D no Free:** fotos em até 720p com marca d'água pequena, qualidade até "Bom" e até 3 luzes salvas. Vista explodida, corte e movimento de câmera ficam no Pro.
+- Menus, barras e listas cabem melhor em telas de 1366 × 768 e 1600 × 900, e em janelas estreitas.
+
+### Corrigido
+- Na página Voz, o preço de cada serviço aparecia espremido.
+- O estúdio 3D dizia que a luz foi salva mesmo quando não conseguia salvar.
+
 ## 1.1.0 (31/12/2026)
 
 ### Novo

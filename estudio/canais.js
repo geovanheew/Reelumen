@@ -1,8 +1,8 @@
 // Tela inicial (escolher ou adicionar canal), dados do canal e a ligação opcional com o YouTube.
-import { el, botao, recado, copia, dica } from '/estudio/ui.js'; import { manda, tenta, botaoEncerrar } from '/estudio/pedidos.js';
+import { el, botao, recado, copia, dica, selo } from '/estudio/ui.js'; import { manda, tenta, botaoEncerrar } from '/estudio/pedidos.js';
 export const foto = (c, cl = '') => (c.youtube?.foto ? el('img', { className: 'foto ' + cl, src: c.youtube.foto, alt: '', referrerPolicy: 'no-referrer' }) : el('span', { className: 'foto ' + cl, 'aria-hidden': 'true' }, [...c.nome][0].toUpperCase()));
 export function telaEscolha(alvo, L, entra, novo) {
-  alvo.replaceChildren(el('div', { className: 'escolha' }, el('h1', {}, 'Ree', el('b', {}, 'lumen')), el('h2', {}, L.length ? 'Escolha um canal' : 'Adicione o seu primeiro canal'), L.length ? null : el('p', { className: 'sit' }, 'Cada canal guarda os próprios vídeos, assuntos, voz e ajustes.'),
+  alvo.replaceChildren(el('div', { className: 'escolha' }, el('h1', {}, 'Ree', el('b', {}, 'lumen'), ' ', selo()), el('h2', {}, L.length ? 'Escolha um canal' : 'Adicione o seu primeiro canal'), L.length ? null : el('p', { className: 'sit' }, 'Cada canal guarda os próprios vídeos, assuntos, voz e ajustes.'),
     el('div', { className: 'cartoes' }, L.map((c) => el('button', { type: 'button', className: 'cartao', onclick: () => entra(c) }, foto(c, 'grande'), el('b', {}, c.nome), el('small', {}, `${c.videos} vídeo${c.videos === 1 ? '' : 's'}`), el('small', {}, c.youtube.conectado ? 'Ligado ao YouTube' : 'Sem YouTube'))), el('button', { type: 'button', className: 'cartao novo', onclick: novo }, el('span', { className: 'foto grande', 'aria-hidden': 'true' }, '+'), el('b', {}, 'Adicionar canal'))), el('div', { className: 'sair' }, botaoEncerrar())));
   alvo.querySelector('.cartao')?.focus({ preventScroll: true });
 }

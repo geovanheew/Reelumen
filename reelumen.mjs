@@ -28,8 +28,8 @@ YOUTUBE (opcional, passo a passo em guias/YOUTUBE.md)
 
 PLANO
 
-  plano               mostra se este PC está no grátis ou no Pro
-  ativar <chave>      ativa o Pro, sem precisar de internet   (desativar volta ao grátis)
+  plano               mostra se este PC está no Free ou no Pro
+  ativar <chave>      ativa o Pro, sem precisar de internet   (desativar volta ao Free)
 
 OPÇÕES
 

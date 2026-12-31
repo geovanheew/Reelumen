@@ -21,16 +21,20 @@ O Reelumen transforma um roteiro em vídeo vertical com cenas 3D, narração, le
 
 Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do tempo, lista, duelo, personagem ou problema e solução. Dá para misturar e mudar a cada vídeo.
 
-## Grátis ou Pro
+## Free ou Pro
 
-| | Grátis | Pro |
+| | Free | Pro |
 |---|---|---|
 | Resolução | até 720p | até 4K |
 | Marca d'água | pequena, no canto | não tem |
 | Duração | até 30 s por vídeo | sem limite |
+| Fotos do estúdio 3D | 720p, com marca | até 1080 × 1920, ou 2560 de largura |
+| Vista explodida, corte e movimento de câmera | não tem | tem |
+| Qualidade máxima no estúdio 3D | não tem | tem |
+| Luzes salvas | até 3 | sem limite |
 | Suporte | comunidade | prioridade |
 
-Todo o resto é igual: modelos, vozes, estúdio, vários canais e YouTube.
+Todo o resto é igual: modelos, vozes, vários canais, cores do site e YouTube. O nome do plano aparece ao lado de "Reelumen": **Free** em verde ou **Pro** em vermelho.
 
 **Tem uma chave?** Cole em **Plano**, no site, ou rode `node reelumen.mjs ativar SUA-CHAVE`. Ela é conferida no seu computador, sem internet, e continua valendo depois de cada atualização. Para conseguir a sua, fale com o autor pelo [GitHub](https://github.com/geovanheew).
 
@@ -64,7 +68,7 @@ Ele instala as bibliotecas, desenha os cenários e avisa se faltar alguma coisa.
 node reelumen.mjs final exemplo-10s
 ```
 
-O resultado, de uns 10 segundos, sai em `projetos/exemplo-10s/saida/video.mp4`. Numa placa de vídeo simples, de 2012, levou cerca de 1 minuto no plano grátis.
+O resultado, de uns 10 segundos, sai em `projetos/exemplo-10s/saida/video.mp4`. Numa placa de vídeo simples, de 2012, levou cerca de 1 minuto no Reelumen Free.
 
 **4. Abra a pasta na sua IA e diga:**
 
@@ -172,7 +176,7 @@ Cada quadro é desenhado várias vezes e a média vira a imagem. É daí que sae
 | `node reelumen.mjs preparar` | confere se está tudo instalado |
 | `node reelumen.mjs canais` | lista os seus canais |
 | `node reelumen.mjs canal id` | mostra a configuração de um canal |
-| `node reelumen.mjs plano` | mostra se está no grátis ou no Pro |
+| `node reelumen.mjs plano` | mostra se está no Free ou no Pro |
 | `node reelumen.mjs vozes edge` | lista as vozes de um serviço |
 | `node reelumen.mjs novo nome` | cria um vídeo |
 | `node reelumen.mjs voz nome` | grava a narração |
@@ -188,7 +192,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Preciso saber programar?** Não. A IA escreve as cenas; você diz o que quer ver.
 
-**Preciso pagar?** Não para usar o plano grátis. O Pro é opcional. A IA que você usa pode cobrar, e as vozes do ElevenLabs e do Azure também, se você escolher uma delas.
+**Preciso pagar?** Não para usar o Reelumen Free, que é grátis. O Pro é opcional. A IA que você usa pode cobrar, e as vozes do ElevenLabs e do Azure também, se você escolher uma delas.
 
 **Meu computador aguenta?** Quanto melhor a placa de vídeo, mais rápido. Em PC fraco, use o ajuste "Rápido" nas Configurações.
 
