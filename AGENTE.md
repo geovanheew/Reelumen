@@ -32,7 +32,7 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 - Construção, história, como funciona, comparação, curiosidades, ciência, "e se...?", produto ou livre?
 
 **Bloco 3, o tipo de roteiro** (`guias/TIPOS-DE-ROTEIRO.md`)
-- Passo a passo, problema e solução, mistério, linha do tempo, personagem, lista, duelo ou livre? Sugira o que combina com o bloco 2 e dê um exemplo de abertura com o tema dele.
+- Construção em cadeia, truque absurdo, segredo revelado, passo a passo, problema e solução, mistério, linha do tempo, personagem, lista, duelo ou livre? Sugira o que combina com o bloco 2 e dê um exemplo de abertura com o tema dele.
 - Que jeito de falar? Sério, divertido, curioso, dramático?
 
 **Bloco 4, a voz** (`guias/VOZES.md`)
@@ -64,13 +64,14 @@ Para mudar depois, basta ele pedir: edite só o campo e confira de novo.
 
 ```powershell
 node reelumen.mjs novo casa-de-pedra      # cria a pasta (--tipo e --roteiro mudam só este vídeo)
+node reelumen.mjs roteiro casa-de-pedra   # mede o texto e avisa o que está fraco
 node reelumen.mjs voz casa-de-pedra       # narracao.txt vira voz e tempos
 node reelumen.mjs quadros casa-de-pedra   # uma foto por cena, juntas em trabalho/folha.jpg
 node reelumen.mjs previa casa-de-pedra    # 540x960 com som -> saida/previa.mp4
 node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 ```
 
-1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Compare com a memória do canal. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
+1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um, mais as "Regras para todo roteiro". Siga a seção [Roteiro e fatos](#roteiro-e-fatos). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
 2. **Voz**: rode `pronuncia`, resolva as dúvidas e rode `voz`. Os tempos dela mandam nas cenas.
 3. **Objetos**: siga o [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
 4. **Filme**: em `filme.js`, use `tempos(pasta)`: `T.palavra('telhado')` dá o instante da palavra, `T.frase(2)` o da frase e `T.planos([...])` faz um plano por frase. Regravou a voz, tudo se ajusta.
@@ -173,6 +174,15 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 - Objeto comprido na horizontal não cabe em 9:16. Filme em três quartos ou na vertical.
 
 ## Roteiro e fatos
+
+Nesta ordem:
+
+1. Compare o tema com a memória do canal e pesquise os fatos.
+2. **Conte os problemas de verdade** que o tema tem. É isso que escolhe a receita e a duração (tabela em `guias/TIPOS-DE-ROTEIRO.md`). O padrão do canal não serve para este tema? Diga ao criador e sugira outra. A duração da receita vale mais que `segundos`, do canal; o limite do plano vale mais que as duas.
+3. Preencha **Aberturas** (três) e **Cadeia** no `STORYBOARD.md`. Só depois escreva a `narracao.txt`, uma frase por linha.
+4. Rode `node reelumen.mjs roteiro <projeto>` e corrija os avisos. Ele só conta palavras: pode errar, e as regras do canal valem mais que ele. Aviso que você decidiu não seguir, explique ao criador. Nunca encha o texto para calar um aviso.
+5. Ao mostrar o texto, mostre também as três aberturas, a duração e os avisos que sobraram.
+
 
 - Todo número e toda data têm fonte, anotada em `STORYBOARD.md` e em `POSTAGEM.md`. O que não foi confirmado não entra na voz.
 - Não copie roteiro, imagem ou personagem de outros canais. [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) mostra a técnica que vale aprender.

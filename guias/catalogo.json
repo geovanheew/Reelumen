@@ -11,8 +11,11 @@
     { "id": "livre", "nome": "Livre", "resumo": "Nenhum dos anteriores: o agente segue o que você descrever." }
   ],
   "roteiros": [
+    { "id": "cadeia", "nome": "Construção em cadeia", "resumo": "Cada conserto revela o próximo problema, até a obra ficar pronta. De 140 a 170 segundos.", "segundos": [140, 170], "falha": 28, "nomes": 6, "voce": 1.5, "ciclos": 9 },
+    { "id": "truque-absurdo", "nome": "Truque absurdo", "resumo": "Abre com uma imagem impossível, e cada solução estraga outra coisa. De 60 a 105 segundos.", "segundos": [60, 105], "falha": 14, "nomes": 1, "voce": 4, "ciclos": 4 },
+    { "id": "segredo", "nome": "Segredo revelado", "resumo": "Mostra fatos estranhos sem explicar e resolve um por um. De 25 a 60 segundos.", "segundos": [25, 60] },
     { "id": "passo-a-passo", "nome": "Passo a passo", "resumo": "Uma etapa por cena, na ordem em que acontece." },
-    { "id": "problema-e-solucao", "nome": "Problema e solução", "resumo": "Mostra o que dá errado e como foi resolvido." },
+    { "id": "problema-e-solucao", "nome": "Problema e solução", "resumo": "Mostra o que dá errado e como foi resolvido.", "falha": 25 },
     { "id": "misterio", "nome": "Mistério e revelação", "resumo": "Abre com uma pergunta e guarda a resposta para o fim." },
     { "id": "linha-do-tempo", "nome": "Linha do tempo", "resumo": "Datas ou momentos em sequência, com uma virada no meio." },
     { "id": "personagem", "nome": "Personagem", "resumo": "Acompanha alguém ou algo que quer uma coisa e encontra um obstáculo." },

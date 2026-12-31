@@ -2,6 +2,16 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.7.0 (31/12/2026)
+
+### Novo
+- **Três receitas de roteiro:** construção em cadeia, truque absurdo e segredo revelado, com tempos, estrutura e exemplo. Vieram do estudo de 74 Shorts de explicação com muitas views.
+- **Conferidor de roteiro.** `node reelumen.mjs roteiro <projeto>` mede o texto antes da voz: duração, trecho em que nada dá errado, peças sem nome, frase longa, começo repetido e abertura fraca. Só avisa, nunca impede a gravação.
+
+### Mudou
+- O guia de roteiros ganhou regras para todo vídeo: três aberturas para escolher uma, a falha antes da peça, o nome depois da explicação e uma última frase que vira a chave.
+- O `STORYBOARD.md` de projeto novo traz espaço para as três aberturas e a tabela da cadeia, com falha, conserto, nome e fonte.
+
 ## 1.6.0 (31/12/2026)
 
 ### Novo
