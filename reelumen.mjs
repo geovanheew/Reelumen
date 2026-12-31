@@ -8,6 +8,7 @@ const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs memoria [canal]     vídeos já feitos, para não repetir  (--titulo "..." --resumo "..." adiciona)
   node reelumen.mjs vozes [provedor]    lista as vozes: ${CAT.vozes.map((v) => v.id).join(', ')}
   node reelumen.mjs amostra             grava uma frase para ouvir     (--provedor edge --voz nome)
+  node reelumen.mjs pronuncia <projeto>  como a voz vai falar cada frase, sem gravar
   node reelumen.mjs mapas <bioma|tudo>  gera os cenários: semiarido, deserto, verde, neve
 
 UM VÍDEO: node reelumen.mjs <etapa> <projeto> [opções]
@@ -65,6 +66,7 @@ if (cmd === 'entrar') process.exit(roda('node', 'ferramentas/publicar.mjs', 'ent
 if (cmd === 'publicar' && projeto) process.exit(roda('node', 'ferramentas/publicar.mjs', projeto, ...resto));
 if (cmd === 'preparar') process.exit(roda('node', 'ferramentas/preparar.mjs', ...process.argv.slice(3)));
 if (cmd === 'vozes') { if (projeto && !acha('vozes', projeto)) sai(`Provedor desconhecido. Use: ${CAT.vozes.map((v) => v.id).join(', ')}`); if (projeto) process.exit(py('voz.py', '--listar', '--provedor', projeto, ...doCanal(op('canal') ?? ativo(raiz)))); for (const v of CAT.vozes) console.log(`${v.id.padEnd(12)} ${v.nome}\n${''.padEnd(12)} ${v.preco}${v.chave ? (temChave(v.id) ? '. Chave encontrada' : '. Precisa de chave no .env') : ''}. ${v.nota}\n`); process.exit(0); }
+if (cmd === 'pronuncia') { if (!projeto || !existe(P('narracao.txt'))) sai('Diga o projeto: node reelumen.mjs pronuncia <projeto>'); process.exit(py('voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), '--mostra')); }
 if (cmd === 'amostra') process.exit(py('voz.py', '--amostra', ...(op('canal') ? [] : doCanal(ativo(raiz))), ...process.argv.slice(3)));
 if (cmd === 'mapas') process.exit(projeto ? roda('python', path.join('mapas', 'relevo.py'), projeto) : (console.log('Qual? node reelumen.mjs mapas semiarido | deserto | verde | neve | tudo'), 2));
 if (cmd === 'lista') { for (const d of fs.readdirSync(path.join(raiz, 'projetos'), { withFileTypes: true })) if (d.isDirectory()) { const p = path.join(raiz, 'projetos', d.name), t = (f, n) => (existe(path.join(p, f)) ? n : '-').padEnd(9); console.log(d.name.padEnd(20), t('narracao.mp3', 'voz'), t('filme.js', 'filme'), t('saida/previa.mp4', 'prévia'), t('saida/video.mp4', 'VÍDEO')); } process.exit(0); }

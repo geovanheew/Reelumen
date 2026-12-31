@@ -71,7 +71,7 @@ node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 ```
 
 1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Compare com a memória do canal. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
-2. **Voz**: rode `voz`. Os tempos dela mandam nas cenas.
+2. **Voz**: rode `pronuncia`, resolva as dúvidas e rode `voz`. Os tempos dela mandam nas cenas.
 3. **Objetos**: siga o [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
 4. **Filme**: em `filme.js`, use `tempos(pasta)`: `T.palavra('telhado')` dá o instante da palavra, `T.frase(2)` o da frase e `T.planos([...])` faz um plano por frase. Regravou a voz, tudo se ajusta.
 5. **Quadros**: abra a folha **uma vez**, anote todos os defeitos, corrija todos e tire outra folha.
@@ -104,7 +104,7 @@ Conferir quadro a quadro faz o criador esperar horas. O limite é:
 
 ```
 reelumen.mjs          o único comando que você precisa
-canais/<id>/          canal.json, config.json e memoria.json de cada canal (só no PC do criador)
+canais/<id>/          canal.json, config.json, memoria.json e pronuncia.json de cada canal (só no PC do criador)
 LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
 guias/                tipos de vídeo, tipos de roteiro, vozes, benchmark
@@ -176,6 +176,19 @@ O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()
 
 - Todo número e toda data têm fonte, anotada em `STORYBOARD.md` e em `POSTAGEM.md`. O que não foi confirmado não entra na voz.
 - Não copie roteiro, imagem ou personagem de outros canais. [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) mostra a técnica que vale aprender.
+
+## Pronúncia: a voz nunca fala errado
+
+A legenda mostra o texto escrito; a voz recebe outro, com siglas, números, unidades e palavras de fora já escritos **como se fala** (`ferramentas/pronuncia.py`). `CNPJ` vira "cê êni pê jóta", `7,5 cm` vira "sete vírgula cinco centímetros". Escreva a narração do jeito normal, sem fonética.
+
+1. Antes de `voz`, rode `node reelumen.mjs pronuncia <projeto>` e **leia todas as linhas**: ele mostra o que muda, sem gravar.
+2. `PAREI ANTES DE GRAVAR` lista sigla ambígua, nome próprio e palavra de outra língua. Pesquise como se fala e escreva no dicionário. Nunca chute nem use `--aceita` para fugir do aviso.
+3. A ferramenta não adivinha tudo: palavra de fora com letras comuns, como "case", e nome no começo da frase passam sem aviso. Achou uma? Ponha no dicionário também.
+4. **Sílaba forte**: marque com acento (`lêizer`, `márketin`). Agudo abre o som, circunflexo fecha.
+5. Mesma escrita, sons diferentes (`sede`, `forma`, `molho`): use a expressão inteira, como `"a forma de concreto": "a fôrma de concreto"`.
+6. Troque a palavra estrangeira por uma em português quando o sentido for o mesmo. Você não ouve o áudio: diga ao criador quais palavras são novas, para ele conferir.
+
+Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo): `projetos/<nome>/pronuncia.json` vence `canais/<id>/pronuncia.json`, que vence `guias/pronuncia.json`, o geral. Palavra que volta em outros vídeos vai no do canal.
 
 ## Voz e som
 

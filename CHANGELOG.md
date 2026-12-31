@@ -2,6 +2,11 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.6.0 (31/12/2026)
+
+### Novo
+- **Corretor de pronúncia.** A voz recebe siglas, números, unidades, horas e números romanos escritos como se fala; a legenda continua com o texto normal. Palavra de outra língua, nome próprio ou sigla duvidosa param a gravação antes de sair errado, e a resposta fica guardada em `pronuncia.json`, do projeto, do canal ou geral. `node reelumen.mjs pronuncia <projeto>` mostra como cada frase vai ser falada.
+
 ## 1.5.0 (31/12/2026)
 
 ### Novo
