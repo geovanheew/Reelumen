@@ -26,7 +26,7 @@ const vigia = setInterval(() => { if (Date.now() - visto > 120e3) { console.erro
 const corpo = (q) => new Promise((r) => { const b = []; q.on('data', (x) => b.push(x)); q.on('end', () => r(Buffer.concat(b))); });
 const roda = async (a) => { const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...a], { windowsHide: true, stdio: ['ignore', 'inherit', 'inherit'] }); const [c] = await once(p, 'close'); if (c) throw new Error('ffmpeg falhou'); };
 const nomeParte = (k) => path.join(dirP, `${digitalNoCache[k]}.mp4`);
-async function fechaParte() { if (!ff) return; const p = ff, k = kff; ff = null; p.stdin.end(); if (p.exitCode === null) await once(p, 'close'); if (p.exitCode) throw new Error('ffmpeg falhou no plano ' + (k + 1)); await troca(nomeParte(k) + '.tmp', nomeParte(k)); }
+async function fechaParte() { if (!ff) return; const p = ff, k = kff; ff = null; p.stdin.end(); if (p.exitCode === null) await once(p, 'close'); if (p.exitCode) throw new Error('ffmpeg falhou no plano ' + (k + 1)); await troca(nomeParte(k) + '.tmp', nomeParte(k)); if (D?.planos[k]) { D.planos[k].fim = Date.now(); anota(true); } }
 async function troca(a, b) { for (let i = 0; ; i++) try { return fs.renameSync(a, b); } catch (e) { if (i > 40 || !/EBUSY|EPERM|EACCES/.test(e.code)) throw e; await new Promise((r) => setTimeout(r, 250)); } } // antivírus segura o arquivo recém-criado por um instante
 async function quadro(k, b) {
   if (k !== kff) { await fechaParte(); kff = k; ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', ...CODEC, '-f', 'mp4', nomeParte(k) + '.tmp'], { windowsHide: true, stdio: ['pipe', 'inherit', 'inherit'] }); ff.stdin.on('error', () => {}); }

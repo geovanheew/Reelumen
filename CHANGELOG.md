@@ -2,6 +2,24 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.8.0 (31/12/2026)
+
+### Novo
+- **O que está acontecendo.** A página do vídeo agora diz, em palavras simples, o que está sendo feito: a cena, a frase que a voz fala nela, o trecho do vídeo, o que cada etapa faz e o resultado dela. Embaixo, um histórico com a hora de tudo o que já foi feito.
+- **Pausar e continuar.** O botão Parar virou Pausar, e o vídeo interrompido mostra Continuar: as cenas prontas ficam guardadas, até com o PC desligado.
+- **ElevenLabs mais natural.** O modelo padrão agora é o `eleven_v4_turbo`, com mais expressão e metade do preço. As frases são gravadas em blocos, para a voz ter contexto, e o PC iguala volume e ritmo.
+- **Tom da voz.** `jeito` e `firmeza`, no canal, valem para todas as frases; `direcao.json`, no projeto, muda uma frase. A ferramenta avisa se alguma saiu sussurrada.
+- **Limpeza da voz.** Ronco grave, "s" forte e sopro entre as palavras saem sozinhos, e o corte entre as frases cai sempre no silêncio.
+- **Menos eco na voz do ElevenLabs.** Quando ela vem com som de sala, a cauda das palavras é abaixada no PC, sem gastar crédito.
+- **Volume da voz.** Nova opção nas Configurações, em Áudio. Muda só a mixagem, sem gravar de novo.
+- **Guia de som.** `guias/SOM.md` explica o tratamento, como ler o relatório e o que mudar quando algo soa errado.
+- **Trava de gasto.** `pronuncia` mostra quanto a gravação vai custar. `voz` avisa o custo e o saldo, e para se faltar crédito ou se o vídeo passar do limite.
+
+### Mudou
+- Os efeitos sonoros ficaram uns 5 dB mais altos, ainda abaixo da voz. O vídeo sai em -16 LUFS e começa mais baixo, subindo em 1,2 s, para não assustar quem abre.
+- O conferidor de roteiro reconhece mais jeitos de contar um problema, e a receita pede que a primeira frase seja a mais forte.
+- Todo áudio pago é guardado antes da montagem. Rodar `voz` de novo não cobra outra vez.
+
 ## 1.7.0 (31/12/2026)
 
 ### Novo
@@ -9,7 +27,7 @@ As novidades de cada versão, da mais nova para a mais antiga.
 - **Conferidor de roteiro.** `node reelumen.mjs roteiro <projeto>` mede o texto antes da voz: duração, trecho em que nada dá errado, peças sem nome, frase longa, começo repetido e abertura fraca. Só avisa, nunca impede a gravação.
 
 ### Mudou
-- O guia de roteiros ganhou regras para todo vídeo: três aberturas para escolher uma, a falha antes da peça, o nome depois da explicação e uma última frase que vira a chave.
+- O guia de roteiros ganhou regras para todo vídeo: três aberturas para escolher uma, uma primeira frase com perigo ou absurdo já acontecendo, a falha antes da peça, o nome depois da explicação e uma última frase que vira a chave.
 - O `STORYBOARD.md` de projeto novo traz espaço para as três aberturas e a tabela da cadeia, com falha, conserto, nome e fonte.
 
 ## 1.6.0 (31/12/2026)

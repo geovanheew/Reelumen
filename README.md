@@ -230,6 +230,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 | [guias/TIPOS-DE-VIDEO.md](guias/TIPOS-DE-VIDEO.md) | o que faz cada tipo de vídeo funcionar |
 | [guias/TIPOS-DE-ROTEIRO.md](guias/TIPOS-DE-ROTEIRO.md) | as formas de contar, com exemplos |
 | [guias/VOZES.md](guias/VOZES.md) | como configurar cada voz |
+| [guias/SOM.md](guias/SOM.md) | como o som é tratado e o que fazer com eco, voz alta ou efeito baixo |
 | [guias/YOUTUBE.md](guias/YOUTUBE.md) | como ligar o YouTube, com fotos |
 | [CHANGELOG.md](CHANGELOG.md) | o que mudou em cada versão |
 | [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) | o que os grandes canais 3D fazem bem |

@@ -29,13 +29,35 @@ As duas têm uma cota grátis. Preços e limites mudam: veja no site de cada uma
 2. Copie `.env.exemplo` como `.env` e preencha `ELEVENLABS_API_KEY`.
 3. Rode `node reelumen.mjs vozes elevenlabs` e copie o código da voz para `"voz"` no `canal.json` do canal, ou escolha no site.
 
-O modelo padrão é `eleven_multilingual_v2`; para trocar, use `"modelo"` dentro de `"voz"`. No plano grátis, as vozes da biblioteca pública não funcionam pela API. Confira também se o seu plano permite uso comercial.
+O modelo padrão é `eleven_v4_turbo`: tem a expressão do v4 e custa metade. Para trocar, use `"modelo"` dentro de `"voz"`. O preço por letra e o limite ficam em `guias/catalogo.json`.
+
+**Para sair bom de primeira**
+
+- As frases vão em blocos de três a cinco, num pedido só. Frase gravada sozinha perde o contexto e sai com entonação errada; o texto inteiro de uma vez faz a voz correr. A ferramenta separa as frases no PC, tira eco, ronco e sopro, iguala volume e ritmo e encurta silêncio grande.
+- `"jeito"`, dentro de `"voz"` no canal, é o tom de todas as frases, em inglês: `"upbeat"` (animado), `"warm"`, `"calm"`. Sem ele, a ferramenta pede `slowly`. `"firmeza"` vai de 0 a 1: mais alto mantém o mesmo tom do começo ao fim (o normal é 0.5).
+- `ritmo` limita a velocidade. Os modelos v3 e v4 não têm esse controle: a ferramenta só desacelera, no PC, a frase que passou do limite.
+- `projetos/<nome>/direcao.json` diz o jeito de falar de cada frase, em inglês e sem ser lido em voz alta: `{ "1": "serious storyteller", "3": "teasing" }`. Use em poucas frases: a primeira, a pergunta, a virada e a última. Soma com o `jeito` do canal; começando com `=`, vale sozinho: `"=calm"`. Cada letra da direção também é cobrada.
+- `conspiratorial`, `tense`, `ominous` e `whispers` fazem a voz sussurrar, em clima de suspense. Só use se o criador quiser isso. A ferramenta avisa quando uma frase saiu sussurrada.
+- Pontuação é pausa. Pergunta de uma palavra só pede direção: em "Duvida?", `teasing` faz a voz ler o verbo, e não "dúvida".
+
+**Para não gastar à toa**
+
+- `node reelumen.mjs pronuncia <projeto>` mostra quanto a gravação vai gastar, sem gravar.
+- Antes de gravar, a ferramenta diz o custo e o saldo do mês. Ela para se faltar crédito ou se o vídeo passar de `limite` (900 créditos, ou `"limite"` dentro de `"voz"` no canal). Só passa com `--gasta`, e só quando o criador pedir.
+- O áudio que chega é guardado inteiro em `trabalho/voz/`. Rodar `voz` de novo não cobra nada. Mudou uma frase, só o bloco dela é refeito.
+- Uma tomada por texto. Não grave várias versões para comparar, e não teste a ferramenta com pedido pago.
+
+No plano grátis, as vozes da biblioteca pública não funcionam pela API. Confira também se o seu plano permite uso comercial.
 
 **`azure`: Microsoft Azure Speech.** O caminho oficial para o Antonio e a Francisca. Crie um recurso "Speech" no Azure e preencha `AZURE_SPEECH_KEY` e `AZURE_SPEECH_REGION` no `.env`.
 
 ## Sobre as chaves
 
 A chave é uma senha. Ela mora só no `.env`, que não vai para o GitHub. Não cole a chave no chat da IA nem em `canal.json`. Se ela vazar, apague no site do serviço e crie outra.
+
+## Eco, volume e mixagem
+
+A voz está alta, com eco ou perto demais dos efeitos? Veja [SOM.md](SOM.md). Quase tudo se resolve sem gravar de novo.
 
 ## Legenda
 

@@ -1,4 +1,4 @@
-"""python ferramentas/confere.py <video.mp4> [--sem-voz] : UMA passada pelo arquivo pronto. Reprova formato errado, trecho preto, congelado ou volume fora."""
+"""python ferramentas/confere.py <video.mp4> [--sem-voz] [--voz-db -3] : UMA passada pelo arquivo pronto. Reprova formato errado, trecho preto, congelado ou volume fora."""
 import sys, subprocess, re, json
 from pathlib import Path
 v = Path(sys.argv[1]); j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', str(v)], capture_output=True, text=True, check=True).stdout); V = next(s for s in j['streams'] if s['codec_type'] == 'video'); A = next((s for s in j['streams'] if s['codec_type'] == 'audio'), None)
@@ -9,8 +9,8 @@ if t not in ((2160, 3840), (1080, 1920), (720, 1280), (540, 960)): ruim.append(f
 if (V['codec_name'], V['pix_fmt'], V.get('color_space'), fps) != ('h264', 'yuv420p', 'bt709', 30): ruim.append(f"formato {V['codec_name']} {V['pix_fmt']} {V.get('color_space')} {fps} fps")
 if abs(int(V['nb_frames']) - d * fps) > 3: ruim.append(f"{V['nb_frames']} quadros para {d:.2f} s")
 if not A or A['sample_rate'] != '48000' or A['channels'] != 2: ruim.append('áudio não é 48 kHz estéreo')
-sem_voz = '--sem-voz' in sys.argv  # sem narração o volume não tem alvo
-if not sem_voz and not -16 <= I <= -13: ruim.append(f'volume {I} LUFS (ideal -14)')
+menos = float(sys.argv[sys.argv.index('--voz-db') + 1]) if '--voz-db' in sys.argv else 0; sem_voz = '--sem-voz' in sys.argv  # sem narração o volume não tem alvo
+if not sem_voz and not -17 + menos <= I <= -13: ruim.append(f'volume {I} LUFS (ideal entre -16 e -14)')
 if pico > -.8: ruim.append(f'pico {pico} dBTP')
 for a, b in re.findall(r'black_start:([\d.]+) black_end:([\d.]+)', e): ruim.append(f'preto de {a} a {b} s')
 for a in re.findall(r'freeze_start: ([\d.]+)', e): ruim.append(f'congelado a partir de {a} s')

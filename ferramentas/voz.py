@@ -2,6 +2,7 @@
   --sem-voz              não grava nada: calcula os tempos pelo tamanho das palavras, para as cenas e a legenda
   --listar [--json]      mostra as vozes disponíveis no idioma do canal
   --mostra               só escreve como cada frase vai ser falada, sem gravar (siglas, números, palavras de fora)
+  --gasta                grava mesmo passando do limite de créditos do vídeo. Só quando o criador pedir
   --aceita               grava mesmo com palavra duvidosa. O normal é resolver em pronuncia.json
   --amostra ["frase"]    grava uma frase em amostras/, para ouvir antes de escolher (--reusa: não grava de novo se já existir)
 A voz vem de canais/<id>/canal.json; quem chama (reelumen.mjs e o site) diz qual é o canal. Cada provedor é uma função fala_*(texto, mp3) que devolve [[palavra, início, fim], ...].
@@ -10,10 +11,10 @@ import argparse, asyncio, hashlib, json, os, re, subprocess, sys, tempfile, urll
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parent)); import pronuncia as PR
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import pronuncia as PR, eleven as EL
 R = Path(__file__).resolve().parents[1]; CAT = {v['id']: v for v in json.loads((R / 'guias/catalogo.json').read_text('utf8'))['vozes']}
 a = argparse.ArgumentParser(); a.add_argument('filme', nargs='?'); a.add_argument('--canal'); a.add_argument('--json', action='store_true'); a.add_argument('--reusa', action='store_true'); a.add_argument('--provedor', choices=list(CAT)); a.add_argument('--voz'); a.add_argument('--modelo'); a.add_argument('--ritmo'); a.add_argument('--pausa', type=float); a.add_argument('--inicio', type=float, default=.12)
-a.add_argument('--mostra', action='store_true'); a.add_argument('--aceita', action='store_true'); a.add_argument('--sem-voz', action='store_true'); a.add_argument('--listar', action='store_true'); a.add_argument('--amostra', nargs='?', const='Esta é a voz do seu canal. Gostou do jeito que ela fala?'); o = a.parse_args()
+a.add_argument('--mostra', action='store_true'); a.add_argument('--aceita', action='store_true'); a.add_argument('--gasta', action='store_true'); a.add_argument('--sem-voz', action='store_true'); a.add_argument('--listar', action='store_true'); a.add_argument('--amostra', nargs='?', const='Esta é a voz do seu canal. Gostou do jeito que ela fala?'); o = a.parse_args()
 if o.canal and not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,40}', o.canal): sys.exit('canal inválido')
 try: canal = json.loads((R / 'canais' / o.canal / 'canal.json').read_text('utf-8-sig')) if o.canal else {}
 except FileNotFoundError: sys.exit(f'Não existe o canal {o.canal}')
@@ -24,7 +25,7 @@ mesmo = prov == C.get('provedor')  # trocou de provedor na linha de comando? a v
 VOZ = o.voz or (C.get('voz') if mesmo else None) or CAT[prov]['padrao']; MODELO = o.modelo or (C.get('modelo') if mesmo else None) or CAT[prov].get('modelo', '')
 ritmo = o.ritmo or C.get('ritmo') or '+6%'; pausa = o.pausa if o.pausa is not None else C.get('pausa', .48)
 if not re.fullmatch(r'[+-]\d{1,2}%', ritmo): sys.exit(f'ritmo inválido: {ritmo}. Use algo como +6% ou -5%')
-VEL = 1 + int(ritmo[:-1]) / 100
+VEL = 1 + int(ritmo[:-1]) / 100; EM_BLOCO = prov == 'elevenlabs' and EL.serve(MODELO); JEITO = C['jeito'] if 'jeito' in C else 'slowly' if VEL <= 1.08 else ''; FIRMEZA = float(C.get('firmeza', .5)); LIMITE = C.get('limite') or CAT[prov].get('limite') or 0; preco = lambda n: int(np.ceil(n * CAT[prov].get('letra', {}).get(MODELO, CAT[prov].get('letra', {}).get('', 1))))
 def pronuncia(frases, pasta=None):
     """[grupos falados de cada frase]. Palavra que a voz pode errar para tudo aqui, antes de gravar (ferramentas/pronuncia.py)"""
     if prov == 'minha-voz': return [[(1, k) for k in x.split()] for x in frases]
@@ -88,6 +89,7 @@ def fala_edge(tx, mp3):
 def fala_elevenlabs(tx, mp3):
     import base64
     if not VOZ: sys.exit('Escolha uma voz: node reelumen.mjs vozes elevenlabs')
+    if EM_BLOCO: cru = mp3.with_name(mp3.stem + '-inteiro.mp3'); em_bloco([tx], [EL.dirige(tx, base=JEITO)], cru); r = separa([tx], cru, [mp3])[0]; return r['palavras']
     j = json.loads(pede(f'https://api.elevenlabs.io/v1/text-to-speech/{urllib.parse.quote(VOZ, safe="")}/with-timestamps?output_format=mp3_44100_128', {'xi-api-key': chave('ELEVENLABS_API_KEY'), 'Content-Type': 'application/json'},
         json.dumps(dict(text=tx, model_id=MODELO, voice_settings=dict(speed=round(min(1.2, max(.7, VEL)), 2)))).encode()))
     mp3.write_bytes(base64.b64decode(j['audio_base64'])); al = j.get('alignment'); w = []
@@ -98,6 +100,14 @@ def fala_elevenlabs(tx, mp3):
         elif novo: w.append([c, x, y]); novo = False
         else: w[-1][0] += c; w[-1][2] = y
     return w or estima(tx, mp3)
+def em_bloco(falas, ditas, cru):
+    try: EL.grava(chave('ELEVENLABS_API_KEY'), VOZ, MODELO, IDIOMA.split('-')[0].lower(), '\n\n'.join(ditas), cru, FIRMEZA)
+    except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r requirements.txt')
+    except Exception as e: sys.exit(f'ElevenLabs não gravou ({type(e).__name__}: {str(e)[:260]}). Não vou tentar de novo sozinho, para não gastar crédito.')
+def separa(falas, cru, saidas):
+    W = EL.palavras(falas, json.loads(cru.with_suffix('.letras.json').read_text('utf8')))
+    if not W: w = estima(' '.join(falas), cru); W = []; [(W.append(w[:len(f.split())]), w.__delitem__(slice(0, len(f.split())))) for f in falas]  # veio sem tempos: calcula pelo som
+    return EL.separa(cru, W, saidas, VEL)
 def fala_azure(tx, mp3):
     reg = chave('AZURE_SPEECH_REGION')
     if not re.fullmatch(r'[a-z0-9]+', reg): sys.exit('AZURE_SPEECH_REGION deve ser só o nome da região, como brazilsouth')
@@ -168,20 +178,43 @@ if o.sem_voz:
     m = P / 'narracao.mp3'
     if m.exists(): (P / 'trabalho').mkdir(exist_ok=True); m.replace(P / 'trabalho' / 'narracao-anterior.mp3')  # gravação antiga tem outros tempos
     grava(frases, pal); print(f'{t - pausa:.2f}s sem voz'); [print(f['inicio'], f['fim'], f['frase']) for f in frases]; sys.exit()
-FG = pronuncia(L, P)
+FG = pronuncia(L, P); G = P / 'trabalho' / 'voz'; ident = lambda x: hashlib.sha1(json.dumps(x).encode()).hexdigest()[:16]
+if EM_BLOCO:  # direcao.json: {"3": "teasing"} é o jeito de falar a frase 3, em inglês; não é lido em voz alta
+    FALA = [PR.falado(g) for g in FG]; DIR = json.loads((P / 'direcao.json').read_text('utf-8-sig')) if (P / 'direcao.json').exists() else {}; DITA = [EL.dirige(f, str(DIR.get(str(i + 1), '')), JEITO) for i, f in enumerate(FALA)]
+    BL = [(i, j, G / f"bloco-{ident([VOZ, MODELO, IDIOMA, DITA[i:j]] + ([FIRMEZA] if FIRMEZA != .5 else []))}.mp3") for i, j in EL.blocos(FALA)]; falta = [b for b in BL if not (b[2].exists() and b[2].with_suffix('.letras.json').exists())]; CUSTO = preco(sum(len('\n\n'.join(DITA[i:j])) for i, j, _ in falta))
 if o.mostra:
+    if EM_BLOCO: print(f'Gravar agora gasta cerca de {CUSTO} créditos ({len(BL) - len(falta)} de {len(BL)} blocos já gravados).')
     for i, (tx, g) in enumerate(zip(L, FG)): f = PR.falado(g); print(f'{i + 1:3} {tx}' + (f'\n    fala: {f}' if f != ' '.join(tx.split()) else ''))
     sys.exit()
 if prov == 'minha-voz' and (falta := [i + 1 for i in range(len(L)) if not gravacao(i)]): sys.exit(f'Faltam gravações em projetos/{o.filme}/voz/ para as frases: {", ".join(map(str, falta))} (exemplo: {falta[0]}.wav)')
-G = P / 'trabalho' / 'voz'; G.mkdir(parents=True, exist_ok=True); A, W, novas = [], [], 0
-for i, tx in enumerate(PR.falado(g) for g in FG):  # aqui tx é o texto falado
+def no_site(texto):  # a página Produção mostra; falhar aqui nunca para a gravação
+    f = P / 'trabalho' / 'andamento.json'
+    if os.environ.get('REELUMEN_ANDAMENTO') != '1': return
+    try: j = json.loads(f.read_text('utf8')); j['detalhe'] = texto; n = f.with_suffix('.json.tmp'); n.write_text(json.dumps(j), 'utf8'); os.replace(n, f)
+    except (OSError, ValueError): pass
+G.mkdir(parents=True, exist_ok=True); A, W, novas, LIM = [], [], 0, {}
+if EM_BLOCO:
+    if not VOZ: sys.exit('Escolha uma voz: node reelumen.mjs vozes elevenlabs')
+    gj = G / 'gasto.json'; gasto = json.loads(gj.read_text('utf8')) if gj.exists() else 0
+    if falta:
+        s = EL.saldo(chave('ELEVENLABS_API_KEY')); print(f'Vai gastar cerca de {CUSTO} créditos ({MODELO}).' + (f' Restam {s[1] - s[0]} de {s[1]} neste mês.' if s else ''), flush=True)
+        if s and s[1] - s[0] < CUSTO: sys.exit('PAREI ANTES DE GASTAR: não há créditos para a narração inteira.')
+        if LIMITE and gasto + CUSTO > LIMITE and not o.gasta: sys.exit(f'PAREI ANTES DE GASTAR: este vídeo já usou cerca de {gasto} créditos e o limite é {LIMITE}. Pergunte ao criador; se ele aceitar, rode com --gasta.')
+    for q, (i, j, cru) in enumerate(falta): no_site(f'Gravando o bloco {q + 1} de {len(falta)}: frases {i + 1} a {j}, de {len(L)}.'); em_bloco(FALA[i:j], DITA[i:j], cru); gasto += preco(len('\n\n'.join(DITA[i:j]))); gj.write_text(str(gasto), 'utf8'); novas += j - i
+    no_site('Separando as frases, tirando eco e ruído e igualando o volume. Isto não gasta crédito.')
+    for i, j, cru in BL:
+        w = EL.palavras(FALA[i:j], json.loads(cru.with_suffix('.letras.json').read_text('utf8')))
+        for n in EL.sussurros(cru, w) if w else []: print(f'frase {i + n + 1}: saiu sussurrada. Ouça antes de mandar')
+        sai = [G / f'{cru.stem[6:]}-{k + 1}.wav' for k in range(i, j)]
+        for k, (f, r) in enumerate(zip(sai, separa(FALA[i:j], cru, sai))): A.append(f); W.append(r['palavras']); LIM[i + k] = (0, r['dura']); print(f"frase {i + k + 1}: {r['ritmo']} sílabas por segundo") if r['ritmo'] > 6.8 * VEL else 0
+for i, tx in enumerate([] if EM_BLOCO else (PR.falado(g) for g in FG)):  # aqui tx é o texto falado
     marca = [prov, VOZ, MODELO, ritmo, IDIOMA, tx] + ([hashlib.sha1(gravacao(i).read_bytes()).hexdigest()] if prov == 'minha-voz' else [])
-    m = G / (hashlib.sha1(json.dumps(marca).encode()).hexdigest()[:16] + '.mp3'); j = m.with_suffix('.json')
-    if not (m.exists() and j.exists()): w = grava_frase(tx, m, i); j.write_text(json.dumps(w), 'utf8'); novas += 1
+    m = G / (ident(marca) + '.mp3'); j = m.with_suffix('.json')
+    if not (m.exists() and j.exists()): no_site(f'Gravando a frase {i + 1} de {len(L)}.'); w = grava_frase(tx, m, i); j.write_text(json.dumps(w), 'utf8'); novas += 1
     A.append(m); W.append(json.loads(j.read_text('utf8')))
 W = [PR.tempos(tx, g, w) for tx, g, w in zip(L, FG, W)]; t = o.inicio; frases, pal, ent, fil = [], [], [], []
 for i, (tx, w) in enumerate(zip(L, W)):
-    a0, z0 = max(0, w[0][1] - .06), w[-1][2] + .16; d = z0 - a0; toks = tx.split(); ini = t
+    a0, z0 = LIM.get(i) or (max(0, w[0][1] - .06), w[-1][2] + .16); d = z0 - a0; toks = tx.split(); ini = t
     for k, (p, x, y) in enumerate(w): pal.append(dict(palavra=toks[k] if len(toks) == len(w) else p, inicio=round(t + x - a0, 3), fim=round(t + y - a0, 3)))
     if len(toks) != len(w): print('aviso: palavras diferentes', toks, [x[0] for x in w])
     frases.append(dict(indice=i + 1, frase=tx, inicio=round(ini, 3), fim=round(ini + d, 3))); ent += ['-i', str(A[i])]

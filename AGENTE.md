@@ -108,7 +108,7 @@ reelumen.mjs          o único comando que você precisa
 canais/<id>/          canal.json, config.json, memoria.json e pronuncia.json de cada canal (só no PC do criador)
 LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
-guias/                tipos de vídeo, tipos de roteiro, vozes, benchmark
+guias/                tipos de vídeo, tipos de roteiro, vozes, som, benchmark
 projetos/<nome>/      um vídeo por pasta
   video.json          tipo do vídeo e do roteiro
   narracao.txt  STORYBOARD.md  filme.js  POSTAGEM.md      o que se escreve
@@ -205,10 +205,11 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 - A voz vem do canal do vídeo, em `canais/<id>/canal.json`. O criador também troca em Voz, no site; não troque por conta própria.
 - `AVISO: ... está gravado com` quer dizer que a voz do canal mudou depois. Vídeo já aprovado não se regrava sem ele pedir.
 - Provedor por provedor: [guias/VOZES.md](guias/VOZES.md).
-- Voz paga gasta crédito por letra. Feche o texto antes de gravar. Frase igual é reaproveitada sozinha.
+- Voz paga gasta crédito por letra. Feche o texto antes, veja o custo com `pronuncia` e grave **uma tomada só**. Nunca grave versões para comparar nem use `--gasta` sem o criador pedir. No ElevenLabs, escreva `direcao.json` antes de gravar: [guias/VOZES.md](guias/VOZES.md).
 - Pausa entre frases perto de 0,48 s. Com muito menos, uma frase atropela a outra.
 - **Sons**: `sons/` começa vazia. Um efeito é chamado pelo nome do arquivo, `['impacto', instante, volume]`; o que não existe é ignorado, com aviso. A música é `sons/trilha.mp3` ou `projetos/<nome>/trilha.mp3`. Se o criador quiser sons, peça que ele coloque os dele, com direito de uso.
-- **A voz manda.** `som.py` nivela cada parte, limita os efeitos e os abaixa durante a fala. No relatório, a voz precisa ficar pelo menos 10 dB acima dos efeitos, também no pior trecho.
+- **A voz manda.** `som.py` nivela cada parte, limita os efeitos e os abaixa durante a fala. No relatório, a voz precisa ficar pelo menos 10 dB acima dos efeitos, também no pior trecho. Se o criador baixou o **Volume da voz**, esse número cai junto e está certo.
+- **Reclamou do som?** Eco, voz alta, efeito baixo, susto no começo: a tabela de [guias/SOM.md](guias/SOM.md) diz o que mudar. Quase tudo se resolve sem gravar de novo. Mande o antes e o depois no mesmo volume.
 
 ## Estúdio (site local)
 
@@ -220,7 +221,8 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 - `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.
 - A legenda de `estudio/filme.js` é cópia da de `motor/palco.js`: mudou uma, mude a outra.
 - **Produção ao vivo**: `novo`, `voz`, `quadros`, `previa` e `final` abrem sozinhos a página que mostra o andamento. Use sempre o `reelumen.mjs`; chamar `render.mjs` ou os `.py` direto deixa o criador sem ver nada.
-- Etapa nova no `reelumen.mjs`: chame `etapa('Nome')` e ponha o nome em `ETAPAS`.
+- Etapa nova no `reelumen.mjs`: chame `etapa('Nome')`, ponha o nome em `ETAPAS` e explique em uma frase simples o que ela faz em `estudio/agora.js` (`etapaDe`). `anda.nota('...')` guarda o resultado da etapa; é o que o criador lê no site.
+- **O criador pediu para pausar?** Encerre o comando. As cenas prontas ficam em `trabalho/partes-*`, e rodar o mesmo comando continua dali. Não mexa em `motor/` nem nos ajustes de imagem durante a pausa.
 - **Nada de janela preta na tela.** Todo `spawn` leva `windowsHide: true`; processo com `detached: true` que chama outros programas passa por `ferramentas/oculto.mjs`.
 - O servidor não pode manter arquivo aberto: o Windows impediria a troca de `saida/video.mp4`.
 - Para um teste seu sem abrir o navegador, use `REELUMEN_SEM_ESTUDIO=1`.

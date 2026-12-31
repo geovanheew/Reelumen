@@ -7,6 +7,7 @@ As três primeiras receitas, **construção em cadeia**, **truque absurdo** e **
 ## Regras para todo roteiro
 
 1. **Escreva 3 aberturas e escolha uma.** Anote as três no `STORYBOARD.md`. Vale um erro óbvio ("Se você fizer X..."), uma imagem que parece impossível ou um fato estranho sem explicação. Não vale cumprimento, apresentação do tema nem "você sabia".
+   **A primeira frase é a mais forte do roteiro:** até umas 10 palavras, com perigo ou absurdo já acontecendo. A segunda aumenta o risco, sem explicar. Só descreve o lugar ou o objeto? Reescreva. Há uma frase mais forte no meio do texto? Puxe para o começo.
 2. **A falha vem antes da peça.** Primeiro algo dá errado, depois entra a solução. Peça que não resolve nada sai do roteiro.
 3. **A falha é uma cena.** "O muro afunda torto e racha", nunca "há perda de estabilidade". Se não dá para filmar, reescreva.
 4. **O nome técnico vem depois** de a pessoa entender para que a peça serve.

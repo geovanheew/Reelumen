@@ -27,6 +27,7 @@ export const GRUPOS = [
     liga('rotulos', 'Rótulos e números', true, 'Nomes de peças e números.', 'Só a imagem.', IGUAL) ] },
   { nome: 'Áudio', itens: [
     liga('voz', 'Voz', true, 'Narração com a voz escolhida para o canal.', 'Ninguém narra. O tempo das cenas é calculado pelo tamanho das frases, e a legenda continua se estiver ligada.', 'Só economiza os segundos de gravar a voz.'),
+    { k: 'volumeVoz', tipo: 'escolha', rot: 'Volume da voz', padrao: 0, porque: 'Só na mixagem do vídeo: não grava a voz de novo. Os efeitos ficam como estão.', ops: [[0, 'Normal', 'A voz bem à frente de tudo.'], [-3, 'Um pouco mais baixa', 'Voz e efeitos mais próximos. O vídeo inteiro também fica mais baixo.'], [-6, 'Bem mais baixa', 'Em explosão, a fala pode ficar difícil de entender.']], tempo: 'Não muda o tempo' },
     liga('efeitos', 'Efeitos sonoros', true, 'Os sons da pasta sons/, sempre abaixo da voz.', 'Sem efeitos.', 'Não muda o tempo.'),
     liga('trilha', 'Trilha de fundo', true, 'A música de sons/trilha, bem baixa.', 'Sem música.', 'Não muda o tempo.') ] },
   { nome: 'Montagem', itens: [

@@ -54,7 +54,7 @@ export function gravaCanal(raiz, id, o) {
   if (!id) { id = livre(raiz, c.nome); const p = principal(raiz); fs.mkdirSync(D(raiz, id), { recursive: true }); poe(D(raiz, 'ativo.json'), { ativo: id, principal: p ?? id }); } poe(D(raiz, id, 'canal.json'), c); return canal(raiz, id);
 }
 export function gravaVoz(raiz, id, o) {
-  exige(raiz, id); const p = acha('vozes', o.provedor), c = guardado(raiz, id), v = { provedor: o.provedor, voz: String(o.voz || p?.padrao || ''), ritmo: o.ritmo ?? c.voz?.ritmo ?? '+6%', pausa: Number(o.pausa ?? c.voz?.pausa ?? .48), ...(p?.modelo ? { modelo: (c.voz?.provedor === p.id && c.voz.modelo) || p.modelo } : {}) };
+  exige(raiz, id); const p = acha('vozes', o.provedor), c = guardado(raiz, id), v = { provedor: o.provedor, voz: String(o.voz || p?.padrao || ''), ritmo: o.ritmo ?? c.voz?.ritmo ?? '+6%', pausa: Number(o.pausa ?? c.voz?.pausa ?? .48), ...(p?.modelo ? { modelo: (c.voz?.provedor === p.id && c.voz.modelo) || p.modelo } : {}), ...Object.fromEntries(['limite', 'jeito', 'firmeza'].filter((k) => c.voz?.[k] !== undefined).map((k) => [k, c.voz[k]])) };
   const falta = confereVoz(v); if (falta.length) throw erro(p && !v.voz ? 'Escolha uma voz' : 'Corrija ' + falta[0]); poe(D(raiz, id, 'canal.json'), { ...c, voz: v }); return canal(raiz, id);
 }
 export const donoDe = (raiz, projeto) => { const c = le(path.join(raiz, 'projetos', projeto, 'canal.json'))?.canal; return c && ID.test(c) && fs.existsSync(D(raiz, c, 'canal.json')) ? c : principal(raiz); };

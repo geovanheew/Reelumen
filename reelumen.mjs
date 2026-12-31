@@ -41,17 +41,20 @@ OPÇÕES
 let anda = null, motivo = ''; const etapa = (n) => anda?.etapa(n); // o que a página Produção mostra
 const sai = (m) => { motivo = m; console.error(m); process.exit(2); };
 const roda = (prog, ...a) => { const r = spawnSync(prog, a, { cwd: raiz, windowsHide: true, stdio: 'inherit', env: { ...process.env, PYTHONIOENCODING: 'utf8', REELUMEN_ANDAMENTO: anda ? '1' : '' } }); return r.status ?? 1; };
+// guarda o que o programa escreveu e conta o resultado na página Produção
+const conta = (f, frase, ...a) => { const r = spawnSync('python', [path.join('ferramentas', f), ...a], { cwd: raiz, windowsHide: true, stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf8' } }), t = r.stdout ?? ''; process.stdout.write(t); const n = frase(t); if (n) anda?.nota(n); return r.status ?? 1; };
+const num = (x) => String(Math.round(Number(x))), doSom = (t) => { const m = t.match(/efeitos em (-?[\d.]+) dB/); return m ? `A voz ficou ${num(m[1])} dB acima dos efeitos.` : ''; }, doTeste = (t) => { const v = t.match(/(-?[\d.]+) LUFS/), r = t.match(/REPROVADO: (.+)/); return r ? `Reprovado: ${r[1]}.` : `Aprovado.${v && C.voz ? ` Volume do vídeo: ${num(v[1])} LUFS.` : ''}`; };
 const py = (f, ...a) => roda('python', path.join('ferramentas', f), ...a), ou = (c, m) => { if (c) sai(`PAROU: ${m}`); };
 const render = (...a) => { let c = roda('node', 'ferramentas/render.mjs', projeto, ...a); if (c === 3) { console.log('Tentando mais uma vez de onde parou...'); c = roda('node', 'ferramentas/render.mjs', projeto, ...a.filter((x) => x !== '--tudo')); } ou(c, 'o desenho falhou'); };
 const antes = () => EXTRA?.prepara({ raiz, projeto, C, sai, py });
 function video(final) {
   if (C.voz && !existe(P('narracao.mp3'))) sai(`Falta a voz. Rode: node reelumen.mjs voz ${projeto}`); const o = C.voz && outraVoz(raiz, projeto); if (o) console.log(`AVISO: ${projeto} está gravado com ${o.gravada}, mas a voz do canal agora é ${o.escolhida}. Para trocar: node reelumen.mjs voz ${projeto}`);
-  antes(); const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), calado = !C.voz ? ['--sem-voz'] : [];
+  antes(); const sem = ['voz', 'efeitos', 'trilha'].filter((k) => !C[k]), calado = !C.voz ? ['--sem-voz'] : [], vol = C.voz && C.volumeVoz ? ['--voz-db', String(C.volumeVoz)] : [];
   const larg = final ? Math.min(C.tamanho, PL.resolucao) : 540, alt = larg * 16 / 9, t = `${larg}x${alt}`, nome = final ? 'video.mp4' : 'previa.mp4', rap = final ? '' : '-rapido'; fs.mkdirSync(P('saida'), { recursive: true });
   etapa('Desenhar'); render('--larg', String(larg), '--alt', String(alt), ...(final ? [] : ['--rapido', ...(resto.includes('--n') ? [] : ['--n', String(C.amostrasPrevia)])]), ...resto);
   const mudo = P('trabalho', `mudo-${t}${rap}.mp4`), pronto = P('trabalho', `pronto-${t}.mp4`);
-  etapa('Som'); ou(py('som.py', projeto, mudo, pronto, ...(sem.length ? ['--sem', sem.join(',')] : [])), 'o som falhou');
-  etapa('Teste'); const ruim = py('confere.py', pronto, ...calado); if (ruim) sai(`Reprovado. O arquivo ficou em ${path.relative(raiz, pronto)}; ${nome} não foi trocado.`);
+  etapa('Som'); ou(conta('som.py', doSom, projeto, mudo, pronto, ...(sem.length ? ['--sem', sem.join(',')] : []), ...vol), 'o som falhou');
+  etapa('Teste'); const ruim = conta('confere.py', doTeste, pronto, ...calado, ...vol); if (ruim) sai(`Reprovado. O arquivo ficou em ${path.relative(raiz, pronto)}; ${nome} não foi trocado.`);
   if (existe(P('saida', nome))) fs.copyFileSync(P('saida', nome), P('trabalho', 'anterior-' + nome)); // a versão de antes fica guardada
   for (let i = 0; ; i++) try { fs.renameSync(pronto, P('saida', nome)); break; } catch (e) { if (i > 20) sai(`Não consegui trocar saida/${nome}. Feche o vídeo se estiver aberto e copie de ${path.relative(raiz, pronto)}`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); } py('folha.py', P('saida', nome), P('trabalho', final ? 'folha-video.jpg' : 'folha-previa.jpg'));
   console.log(`PRONTO: projetos/${projeto}/saida/${nome} em ${((Date.now() - t0) / 60000).toFixed(1)} min`); if (final && !PL.pro && apoie()) console.log(`Gostou? Apoie o projeto: ${apoie()}`);
