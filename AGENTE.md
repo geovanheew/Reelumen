@@ -11,6 +11,15 @@ Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa q
 
 O criador pode ter vários canais: `node reelumen.mjs canais` lista todos. Se houver mais de um e o pedido não disser qual, pergunte. Crie o vídeo com `novo <projeto> --canal <id>`.
 
+## Memória do canal: não repetir vídeo
+
+`canais/<id>/memoria.json` guarda os vídeos já feitos, com título e resumo. O criador vê, adiciona e apaga na página **Memória** do site. `node reelumen.mjs canal` já mostra a lista.
+
+- **Antes de sugerir uma ideia ou escrever um roteiro, leia a memória e compare.** Não repita o assunto principal nem a mesma explicação com outro título. O mesmo objeto só vale com outra pergunta, e aí diga qual é a diferença.
+- O criador pediu um tema que já está na memória? Avise qual vídeo é parecido, sugira outro ângulo e espere ele decidir.
+- **Depois do vídeo final aprovado, adicione-o:** `node reelumen.mjs memoria <canal> --titulo "..." --resumo "o que o vídeo explica, em uma ou duas frases"`.
+- Só apague uma memória quando ele pedir.
+
 ## Primeira conversa: configurar o canal
 
 Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções com uma frase de explicação e sugira uma. Se o criador já disse alguma resposta, não pergunte de novo. "Não sei" ou "tanto faz" vale como: escolha a sugestão e diga qual foi. As opções e os códigos estão em `guias/catalogo.json`.
@@ -61,7 +70,7 @@ node reelumen.mjs previa casa-de-pedra    # 540x960 com som -> saida/previa.mp4
 node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 ```
 
-1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
+1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Compare com a memória do canal. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
 2. **Voz**: rode `voz`. Os tempos dela mandam nas cenas.
 3. **Objetos**: siga o [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
 4. **Filme**: em `filme.js`, use `tempos(pasta)`: `T.palavra('telhado')` dá o instante da palavra, `T.frase(2)` o da frase e `T.planos([...])` faz um plano por frase. Regravou a voz, tudo se ajusta.
@@ -95,7 +104,7 @@ Conferir quadro a quadro faz o criador esperar horas. O limite é:
 
 ```
 reelumen.mjs          o único comando que você precisa
-canais/<id>/          canal.json e config.json de cada canal (só no PC do criador)
+canais/<id>/          canal.json, config.json e memoria.json de cada canal (só no PC do criador)
 LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
 guias/                tipos de vídeo, tipos de roteiro, vozes, benchmark

@@ -77,13 +77,15 @@ const PERGUNTAS = [
   `Que tipo de vídeo?\n${CAT.tipos.map((t) => `     ${t.id.padEnd(20)}${t.resumo}`).join('\n')}`, `Que tipo de roteiro?\n${CAT.roteiros.map((t) => `     ${t.id.padEnd(20)}${t.resumo}`).join('\n')}`,
   `Que voz?\n${CAT.vozes.map((t) => `     ${t.id.padEnd(20)}${t.nome}. ${t.preco}.`).join('\n')}`, 'Que visual (realista, limpo, colorido...) e que cor de destaque?', 'O que nunca pode aparecer?'];
 /** o que o agente lê antes de sugerir temas: o canal e os vídeos que já existem nele, para não repetir */
-export function mostraCanal(raiz, id = ativo(raiz)) {
+export function mostraCanal(raiz, id = ativo(raiz), memorias = () => []) {
   const l = canais(raiz), c = l.find((x) => x.id === id);
   if (!c && l.length) { console.log(`Não existe o canal "${id}". Canais: ${l.map((x) => x.id).join(', ')}`); return 1; }
   if (!c) { console.log(`${fs.existsSync(path.join(raiz, 'canal.json')) ? 'canal.json tem erro de escrita: compare com canal.exemplo.json' : 'Nenhum canal ainda'}\n\nPara configurar, responda (a IA pergunta isto por você, seguindo o AGENTE.md, ou use Adicionar canal no site):\n`); PERGUNTAS.forEach((p, i) => console.log(`  ${i + 1}. ${p}`)); console.log('\nPara responder aqui mesmo no terminal: node reelumen.mjs canal --perguntar'); return 1; }
   const lista = (t, x) => (x.length ? `\n${t}\n${x.map((y) => '  - ' + y).join('\n')}\n` : ''), feitos = videosDe(raiz, id).map((n) => { let t = ''; try { t = fs.readFileSync(path.join(raiz, 'projetos', n, 'POSTAGEM.md'), 'utf8').match(/^## Título[ \t]*\r?\n+([^#\r\n].*)/m)?.[1]?.trim() ?? ''; } catch {} return `${n}${t ? `: ${t}` : ''}`; });
   console.log(`Canal:    ${c.nome} (${c.id})\nTema:     ${c.tema ?? '?'}\nTipo:     ${acha('tipos', c.tipo)?.nome ?? '?'}\nRoteiro:  ${acha('roteiros', c.roteiro)?.nome ?? '?'}\nVoz:      ${nomeVoz(c.voz)}${c.publico ? `\nPúblico:  ${c.publico}` : ''}${c.tom ? `\nTom:      ${c.tom}` : ''}${l.length > 1 ? `\nOutros:   ${l.filter((x) => x.id !== id).map((x) => `${x.nome} (${x.id})`).join(', ')}` : ''}`);
-  console.log(lista('Assuntos (toda ideia precisa caber em um deles):', c.assuntos) + lista('Regras:', c.regras) + lista('Vídeos que já existem (não repetir o tema):', feitos));
+  let mem = [], falhaMem = ''; try { mem = memorias(raiz, c.id).map((m) => `${m.titulo}: ${m.descricao ?? ''}`); } catch (e) { falhaMem = e.message; }
+  console.log(lista('Assuntos (toda ideia precisa caber em um deles):', c.assuntos) + lista('Regras:', c.regras) + lista('MEMÓRIA, vídeos já feitos (compare antes de sugerir ideia ou escrever roteiro; não repita o tema nem a explicação):', mem) + lista('Vídeos que já existem (não repetir o tema):', feitos));
+  if (falhaMem) { console.log(`Falta corrigir: ${falhaMem}`); return 1; }
   if (c.falta.length) { console.log(`Falta corrigir em canais/${c.id}/canal.json:\n` + c.falta.map((f) => '  - ' + f).join('\n')); return 1; }
   if (!temChave(c.voz.provedor)) { console.log(`Falta a chave da voz. Copie .env.exemplo como .env e preencha: ${acha('vozes', c.voz.provedor).chave.join(', ')}`); return 1; } console.log('Tudo certo.'); return 0;
 }

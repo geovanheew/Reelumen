@@ -2,6 +2,11 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.5.0 (31/12/2026)
+
+### Novo
+- **Memória do canal.** Guarda o título e um resumo de cada vídeo já feito. A IA compara antes de sugerir uma ideia ou escrever um roteiro, para não repetir. Você vê, adiciona e apaga na página **Memória** do site, ou com `node reelumen.mjs memoria`.
+
 ## 1.4.0 (31/12/2026)
 
 ### Novo

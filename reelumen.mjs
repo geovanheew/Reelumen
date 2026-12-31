@@ -1,10 +1,11 @@
 // REELUMEN: um comando por etapa. Ajuda: node reelumen.mjs
-import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas, EXTRA } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url'; import { Andamento, mostra } from './ferramentas/andamento.mjs'; import { config, diferencas, EXTRA } from './ferramentas/config.mjs'; import { plano, ativa, desativa, resumo, apoie } from './ferramentas/licenca.mjs'; import { memorias, poeMemoria } from './ferramentas/memoria.mjs'; import { CAT, acha, ativo, canais, canal as umCanal, donoDe, apoio, mostraCanal, outraVoz, pergunta, poeDono, temChave } from './ferramentas/canal.mjs';
 const raiz = path.dirname(fileURLToPath(import.meta.url)), [cmd, projeto, ...resto] = process.argv.slice(2), P = (...a) => path.join(raiz, 'projetos', projeto ?? '', ...a), existe = fs.existsSync, t0 = Date.now();
 const AJUDA = `PRIMEIRA VEZ
   node reelumen.mjs preparar            confere o que falta no PC      (--instalar baixa o que der)
   node reelumen.mjs canal [id]          mostra um canal e confere se está certo (--perguntar cria um pelo terminal)
   node reelumen.mjs canais              lista os canais
+  node reelumen.mjs memoria [canal]     vídeos já feitos, para não repetir  (--titulo "..." --resumo "..." adiciona)
   node reelumen.mjs vozes [provedor]    lista as vozes: ${CAT.vozes.map((v) => v.id).join(', ')}
   node reelumen.mjs amostra             grava uma frase para ouvir     (--provedor edge --voz nome)
   node reelumen.mjs mapas <bioma|tudo>  gera os cenários: semiarido, deserto, verde, neve
@@ -54,7 +55,8 @@ function video(final) {
   console.log(`PRONTO: projetos/${projeto}/saida/${nome} em ${((Date.now() - t0) / 60000).toFixed(1)} min`); if (final && !PL.pro && apoie()) console.log(`Gostou? Apoie o projeto: ${apoie()}`);
 }
 const doCanal = (id) => (id ? ['--canal', id] : []), op = (k) => { const i = process.argv.indexOf('--' + k); return i < 0 ? undefined : process.argv[i + 1]; };
-if (cmd === 'canal') process.exit(process.argv.includes('--perguntar') ? await pergunta(raiz) : mostraCanal(raiz, projeto));
+if (cmd === 'canal') process.exit(process.argv.includes('--perguntar') ? await pergunta(raiz) : mostraCanal(raiz, projeto, memorias));
+if (cmd === 'memoria') { const id = projeto && !projeto.startsWith('--') ? projeto : ativo(raiz); try { if (!id) sai('Nenhum canal ainda'); if (op('titulo')) poeMemoria(raiz, id, { titulo: op('titulo'), descricao: op('resumo') }); const l = memorias(raiz, id); console.log(l.length ? l.map((m) => `- ${m.titulo}\n    ${m.descricao}`).join('\n') : 'Memória vazia'); process.exit(0); } catch (e) { sai(e.message); } }
 if (cmd === 'plano') { const p = plano(); console.log(resumo(p)); if (p.aviso) console.log('A chave guardada não vale: ' + p.aviso); process.exit(0); }
 if (cmd === 'ativar') { try { console.log('Pronto. ' + resumo(ativa(process.argv.slice(3).join('')))); process.exit(0); } catch (e) { sai(e.message); } }
 if (cmd === 'desativar') { console.log(resumo(desativa())); process.exit(0); }

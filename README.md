@@ -122,7 +122,8 @@ Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. A primeira tela pergunta qual canal
 2. Escolha **Preencher à mão** ou **Entrar com o YouTube**, que já traz o nome e a foto.
 3. Diga os assuntos, o público, o tipo de vídeo e o que nunca pode aparecer. É isso que a IA lê antes de sugerir uma ideia.
 4. Em **Voz**, ouça e escolha quem narra.
-5. Em **Configurações**, troque qualidade por velocidade.
+5. Em **Memória**, anote os vídeos que você já fez, para a IA não repetir o tema.
+6. Em **Configurações**, troque qualidade por velocidade.
 
 Tem mais de um canal? Repita. Cada um guarda a própria voz, os próprios ajustes e os próprios vídeos.
 
