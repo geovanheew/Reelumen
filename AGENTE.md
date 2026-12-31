@@ -1,0 +1,228 @@
+# REELUMEN: guia do agente
+
+Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
+Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você.
+
+## Comece por aqui
+
+1. Rode `node reelumen.mjs preparar`. Se algo aparecer como FALTA, ajude a instalar antes de seguir (`--instalar` resolve npm, pip e mapas).
+2. Rode `node reelumen.mjs canal`. Se disser "Tudo certo", o canal já existe: leia `canal.json` e vá para "Como fazer um vídeo". Se não, faça a **Primeira conversa**.
+
+## Primeira conversa: configurar o canal
+
+Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções com uma frase de explicação e sugira uma. Se o criador já disse alguma resposta, não pergunte de novo. "Não sei" ou "tanto faz" vale como: escolha a sugestão e diga qual foi. As opções e os códigos estão em `guias/catalogo.json`.
+
+**Bloco 1, o canal**
+- Qual é o nome do canal e sobre o que ele fala?
+- Para quem são os vídeos? Em que idioma? Quantos segundos costumam ter? (sugestão: 45)
+
+**Bloco 2, o tipo de vídeo** (`guias/TIPOS-DE-VIDEO.md`)
+- Construção, história, como funciona, comparação, curiosidades, ciência, "e se...?", produto ou livre?
+
+**Bloco 3, o tipo de roteiro** (`guias/TIPOS-DE-ROTEIRO.md`)
+- Passo a passo, problema e solução, mistério, linha do tempo, personagem, lista, duelo ou livre? Sugira o que combina com o bloco 2 e dê um exemplo de abertura com o tema dele.
+- Que jeito de falar? Sério, divertido, curioso, dramático?
+
+**Bloco 4, a voz** (`guias/VOZES.md`)
+- Quer grátis ou paga?
+  - Grátis: **Antonio Neural** ou outra voz do Microsoft Edge (sugestão), **Piper**, que funciona sem internet, ou **a voz dele**, gravada frase a frase.
+  - Paga: **ElevenLabs** ou **Microsoft Azure**. As duas têm uma cota grátis.
+- Grave uma ou duas amostras para ele ouvir: `node reelumen.mjs amostra --provedor edge --voz pt-BR-AntonioNeural`. Os arquivos ficam em `amostras/`.
+- Escolheu uma paga? Peça que **ele** copie `.env.exemplo` como `.env` e preencha a chave. **Nunca peça a chave no chat, nunca abra nem mostre o `.env`.** Para saber se ela foi encontrada, rode `node reelumen.mjs canal`.
+
+**Bloco 5, o visual e o final**
+- Que aparência: realista, limpa e clara, colorida, escura e dramática? Alguma cor de destaque para a legenda?
+- Quer um convite no fim de todo vídeo? Qual frase?
+- Há algo que nunca pode aparecer?
+
+Escreva as respostas em `canal.json`, no formato de `canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
+
+| Campo | O que guarda |
+|---|---|
+| `nome`, `tema`, `publico`, `idioma`, `segundos`, `tom` | quem é o canal e como ele fala |
+| `tipo`, `roteiro` | o padrão de todo vídeo novo (códigos do catálogo) |
+| `visual.estilo`, `visual.cor` | aparência das cenas; cor da palavra falada e dos rótulos |
+| `voz` | `provedor`, `voz`, `ritmo`, `pausa` e, no ElevenLabs, `modelo` |
+| `encerramento` | a frase do convite final; vazio = nenhum |
+| `regras` | lista do que sempre ou nunca fazer. **Siga todas, em todo vídeo** |
+
+Para mudar depois, basta ele pedir: edite só o campo e confira de novo.
+
+## Como fazer um vídeo (sempre nesta ordem)
+
+```powershell
+node reelumen.mjs novo casa-de-pedra      # cria a pasta (--tipo e --roteiro mudam só este vídeo)
+node reelumen.mjs voz casa-de-pedra       # narracao.txt vira voz e tempos
+node reelumen.mjs quadros casa-de-pedra   # uma foto por cena, juntas em trabalho/folha.jpg
+node reelumen.mjs previa casa-de-pedra    # 540x960 com som -> saida/previa.mp4
+node reelumen.mjs final casa-de-pedra     # 1080x1920 pronto -> saida/video.mp4
+```
+
+1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um. Pesquise os fatos. Preencha `STORYBOARD.md` e `narracao.txt` (uma frase por linha). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
+2. **Voz**: rode `voz`. Os tempos dela mandam nas cenas.
+3. **Objetos**: siga o [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
+4. **Filme**: em `filme.js`, use `tempos(pasta)`: `T.palavra('telhado')` dá o instante da palavra, `T.frase(2)` o da frase e `T.planos([...])` faz um plano por frase. Regravou a voz, tudo se ajusta.
+5. **Quadros**: abra a folha **uma vez**, anote todos os defeitos, corrija todos e tire outra folha.
+6. **Prévia**: mostre ao criador e espere o ok.
+7. **Final**: só depois do ok. O comando já põe o som e faz o teste técnico.
+
+`modelo-de-projeto/filme.js` é um exemplo completo e pequeno: leia antes de escrever o primeiro filme. Ele e a `narracao.txt` que vêm no projeto novo são só exemplo; troque tudo.
+
+## Orçamento de conferência
+
+Conferir quadro a quadro faz o criador esperar horas. O limite é:
+
+- **2 folhas** de quadros antes da prévia. Uma terceira só se a segunda ainda mostrou defeito grave.
+- **1 folha** da prévia (`trabalho/folha-previa.jpg`) e **1** do final (`trabalho/folha-video.jpg`); as duas saem sozinhas.
+- Cena rápida (queda, impacto, encaixe): no máximo 3 quadros seguidos em tamanho real, com `--ts`.
+- **Nunca** abra quadro por quadro. `confere.py` passa uma vez pelo arquivo pronto e acha preto, congelado, formato e volume.
+- Defeito num plano não justifica conferir os outros de novo: só ele é refeito.
+
+**Prazo:** comece o desenho, espere os quadros por segundo estabilizarem (2 ou 3 leituras parecidas) e só então diga quanto falta. Não use o tempo de outro vídeo.
+
+## Por que é rápido
+
+- **Só refaz o que mudou.** Cada plano tem uma impressão digital (posições, luzes, câmera, textos). Se ela não mudou, o arquivo pronto é reaproveitado. Mexer em `motor/` ou num modelo usado refaz tudo.
+- **Amostras: quem escolhe é o criador, no site** (padrão 8; pode ser 16, 4, 2, desligado ou `auto`). Não passe `--n` por conta própria. Se um interior sair com sombra repetida na parede, avise e sugira 16 ou automático só para aquele vídeo.
+- **Caiu no meio?** Rode o mesmo comando: continua do plano em que parou.
+- A digital não enxerga valor escondido dentro de shader nem textura pintada em canvas pelo filme. Mudou isso e não apareceu? Use `--tudo`.
+- Não rode dois desenhos ao mesmo tempo: a placa é uma só. Menos planta e fumaça na tela = mais rápido.
+
+## Pastas
+
+```
+reelumen.mjs          o único comando que você precisa
+canal.json            a configuração do canal (só no PC do criador)
+.env                  chaves das vozes pagas (só no PC do criador; não abra)
+guias/                tipos de vídeo, tipos de roteiro, vozes, benchmark
+projetos/<nome>/      um vídeo por pasta
+  video.json          tipo do vídeo e do roteiro
+  narracao.txt  STORYBOARD.md  filme.js  POSTAGEM.md      o que se escreve
+  narracao.mp3  palavras.json  frases.json                feito por "voz"
+  voz/  modelos/  trilha.mp3                              opcionais: gravações dele, modelo e música só deste vídeo
+  saida/video.mp4                                         O VÍDEO PRONTO
+  trabalho/                                               partes, fotos e folhas (dá para gerar de novo)
+modelo-de-projeto/    o que "novo" copia
+modelos/              modelos 3D que servem para vários vídeos (começa vazia)
+mapas/                cenários ao ar livre, gerados por mapas/relevo.py
+sons/                 efeitos e música do criador (começa vazia)
+estudio/              site local
+motor/                renderizador, mapas, plantas, textos
+ferramentas/          peças que o reelumen.mjs chama
+```
+
+Nada de arquivo solto na raiz. `node reelumen.mjs limpa <projeto>` esvazia o que dá para gerar de novo. Ao refazer um vídeo, a versão de antes fica em `trabalho/anterior-video.mp4`.
+
+- `motor/reelumen.js`: renderizador, luzes, fogo e fumaça (`Nuvem`), faíscas (`Faiscas`), curvas de tempo (`suave`, `passo`, `sai`, `mola`)
+- `motor/tempo.js`: instantes tirados da voz
+- `motor/relevo.js`: mapa grande, visto do alto ou de longe · `motor/campo.js`: chão na altura dos olhos
+- `motor/climas.js`: horários e biomas · `motor/plantas.js`: arbusto, árvore, pinheiro
+- `motor/grafismo.js`: `rotulo` (nome com linha até a peça), `numero` (número grande) e `mira` (quatro cantos que se fecham num ponto)
+
+## Mapas
+
+Biomas: `semiarido`, `deserto`, `verde`, `neve`. Horários: `entardecer`, `dia`, `nublado`, `noite` (na noite, suba `exposicao` para perto de 2).
+
+- Os arquivos são gerados no PC: `node reelumen.mjs mapas verde` (pouco mais de 1 minuto) ou `mapas tudo`. Se faltar um, o desenho para e diz qual comando rodar.
+- `relevo(F, { bioma, hora, morros, planos, moitas, arvores })`: vista aérea ou objeto a mais de 10 m. A cada quadro, chame `R.luz()` e `R.ceu.position.copy(pos)`. Use `longe: 3400`.
+- `campo(F, planos, { bioma, hora, arvores })`: câmera baixa. A cada quadro, chame `R.usa([0], t)`.
+- `R.alt(x, z)` dá a altura do chão. Câmera e objeto sempre acima dela.
+- Plantas não podem nascer entre a câmera e o objeto: o raio de dentro de `moitas` tem de ser maior que a distância da câmera. Exemplo: `ferramentas/cenas-de-teste/mapa.js`.
+- Varie o cenário entre vídeos: o canal não pode parecer sempre o mesmo lugar.
+- Bioma novo: uma linha em `mapas/relevo.py`, outra em `motor/climas.js`, e gere.
+
+## Como a imagem é feita
+
+Cada quadro é a média de várias amostras. Em cada uma mudam o subpixel, o instante, o ponto da lente e a direção das luzes. Disso saem:
+
+| Efeito | De onde vem |
+|---|---|
+| Bordas limpas | subpixel |
+| Borrão de movimento | tempo (meio quadro, obturador de 180°) |
+| Profundidade de campo | ponto da lente (`abertura`) |
+| Sombra macia | sol tratado como disco |
+| Cantos que escurecem de verdade | luz de céu com sombra, uma direção por amostra |
+
+O mesmo `t` gera sempre o mesmo quadro. **Nunca use `Math.random()`, `Date.now()` ou estado acumulado** em `atualiza(t)`: além de tremer, quebra o reaproveitamento dos planos. Para sorteio, use `acaso(semente)`. `atualiza` precisa devolver `fimPlano`.
+
+## Regras de imagem
+
+- O primeiro quadro já tem ação.
+- A peça de que se fala ocupa a maior parte da largura do quadro.
+- Um movimento de câmera por plano, em um sentido só. Sem vai e volta.
+- Nada aparece montado antes de ser montado.
+- Corte de peça é face de cor sólida, nunca transparência fantasma.
+- Sem contorno brilhante, grade no chão ou horizonte vazio.
+- No máximo um número grande **ou** um rótulo com linha por assunto. O rótulo some antes de a peça sair do quadro.
+- Metal escuro precisa de contraluz ou reflexo; não deixe preto sobre preto.
+- Cenas seguidas da mesma ação olham para o mesmo lado.
+- Movimento com peso: queda acelera, coisa grande demora a parar. Engrenagem gira no próprio eixo, na razão dos dentes.
+- Objeto comprido na horizontal não cabe em 9:16. Filme em três quartos ou na vertical.
+
+## Roteiro e fatos
+
+- Todo número e toda data têm fonte, anotada em `STORYBOARD.md` e em `POSTAGEM.md`. O que não foi confirmado não entra na voz.
+- O roteiro termina a ideia antes do convite final.
+- Não copie roteiro, imagem ou personagem de outros canais. [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) mostra a técnica que vale aprender.
+
+## Voz e som
+
+- A voz vem de `canal.json`. Provedor por provedor: [guias/VOZES.md](guias/VOZES.md).
+- Voz paga gasta crédito por letra. Feche o texto antes de gravar. Frase igual é reaproveitada sozinha.
+- Pausa entre frases perto de 0,48 s. Com muito menos, uma frase atropela a outra.
+- **Sons**: `sons/` começa vazia. Um efeito é chamado pelo nome do arquivo, `['impacto', instante, volume]`; o que não existe é ignorado, com aviso. A música é `sons/trilha.mp3` ou `projetos/<nome>/trilha.mp3`. Se o criador quiser sons, peça que ele coloque os dele, com direito de uso.
+- **A voz manda.** `som.py` nivela cada parte, limita os efeitos e os abaixa durante a fala. No relatório, a voz precisa ficar pelo menos 10 dB acima dos efeitos, também no pior trecho.
+
+## Encerramento do canal (opcional)
+
+Se `canal.json` tem `encerramento`, ofereça fazê-lo uma vez:
+
+1. `node reelumen.mjs novo encerramento`, com a frase em `narracao.txt` e cenas que mostrem o estilo do canal. Uns 8 segundos.
+2. `voz`, `previa` e `final` do projeto `encerramento`.
+3. Ligue em Configurações, "Encerramento do canal", ou escreva `{ "encerramento": true }` em `estudio/config.json`.
+
+Daí em diante, `previa` e `final` colam o encerramento sozinhos. Não escreva outro convite no roteiro.
+
+## Estúdio (site local)
+
+`ABRIR-ESTUDIO.bat` ou `node reelumen.mjs estudio` abre `http://127.0.0.1:7474`. `?modelo=/modelos/x.glb` e `?filme=nome` abrem direto. Recarrega sozinho quando muda um arquivo que a página usa.
+
+- Código: `ferramentas/estudio.mjs` (servidor) e `estudio/` (página). **Não** ponha nada do estúdio em `motor/`, porque isso refaz todos os planos prontos.
+- `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.
+- A legenda de `estudio/filme.js` é cópia da de `motor/palco.js`: mudou uma, mude a outra.
+- **Produção ao vivo**: `novo`, `voz`, `quadros`, `previa` e `final` abrem sozinhos a página que mostra o andamento. Use sempre o `reelumen.mjs`; chamar `render.mjs` ou os `.py` direto deixa o criador sem ver nada.
+- Etapa nova no `reelumen.mjs`: chame `etapa('Nome')` e ponha o nome em `ETAPAS`.
+- **Nada de janela preta na tela.** Todo `spawn` leva `windowsHide: true`; processo com `detached: true` que chama outros programas passa por `ferramentas/oculto.mjs`.
+- O servidor não pode manter arquivo aberto: o Windows impediria a troca de `saida/video.mp4`.
+- Para um teste seu sem abrir o navegador, use `REELUMEN_SEM_ESTUDIO=1`.
+- Não deixe um filme tocando no estúdio durante `previa` ou `final`.
+
+## Configurações e pedidos do site
+
+O criador ajusta os vídeos em `/estudio/producao.html?ver=config`. **Vale também para o que ele pede no chat**: `reelumen.mjs` lê sozinho e escreve "Configurações em uso: ...". Não desfaça um ajuste dele; se um deles estragar a cena, diga.
+
+- `estudio/config.json`: vale para todos. `projetos/<nome>/config.json`: só o que aquele vídeo tem de diferente. A lista, os padrões e os textos moram em `ferramentas/config.mjs`.
+- Pedidos no chat como "sem voz", "sem legenda" ou "com 4 amostras" viram `config.json` do projeto, por exemplo `{ "voz": false, "amostras": 4 }`.
+- **Sem voz** (`voz: false`): escreva `narracao.txt` do mesmo jeito e rode `voz`. Ele não grava nada, só calcula os tempos. **Sem áudio nenhum**: também `efeitos` e `trilha` em `false`.
+- **PEDIDO.md** na pasta do projeto é o que o criador escreveu no site. É a palavra dele: siga, e não apague. O `STORYBOARD.md` é seu.
+- Quem foi chamado pelo site para na prévia. O final é o criador que aprova, no botão.
+- `node ferramentas/mede.mjs` (alguns minutos, placa livre) mede este PC e faz o site mostrar quanto tempo cada opção economiza. Ofereça uma vez.
+- Opção nova: uma linha em `GRUPOS` (`config.mjs`), quem obedece (`palco.js`, `render.mjs`, `reelumen.mjs`) e os textos dizendo o que muda.
+
+## Antes de entregar
+
+- `final` disse `APROVADO no teste técnico`
+- `trabalho/folha-video.jpg` aberta e olhada uma vez
+- `POSTAGEM.md` preenchido: título, descrição, fontes e tags
+- diga ao criador o que não foi conferido
+
+## Erros comuns
+
+- Dois materiais com o mesmo `onBeforeCompile` e valores diferentes usam o mesmo shader. Defina `customProgramCacheKey`.
+- O reflexo do ambiente ilumina o interior sem sombra. Por isso ele é reduzido em `motor/reelumen.js`; quem ilumina é a luz de céu.
+- Luz sem sombra atravessa parede. Toda luz direcional daqui projeta sombra.
+- `F.foco` e `F.raio` dizem onde a sombra é calculada. Sombra cortada ou borrada? Ajuste os dois ao tamanho da cena.
+- Tremor de câmera forte borra faíscas de lado. Mantenha até 0,06.
+- Texto sobre peça clara some; prefira área escura.
+- Fumaça de dia precisa de `fumo.tom(...)` claro; em interior, escuro.
+- Não use `canvas.toBlob` na página: ele espera "tempo ocioso" e atrasa cada quadro em 1 segundo.

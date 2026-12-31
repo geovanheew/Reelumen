@@ -1,0 +1,14 @@
+{
+  "nome": "Nome do Canal",
+  "tema": "como as coisas são construídas",
+  "publico": "curiosos de 15 a 35 anos",
+  "idioma": "pt-BR",
+  "tipo": "construcao",
+  "roteiro": "passo-a-passo",
+  "segundos": 45,
+  "tom": "direto e curioso, com frases curtas",
+  "visual": { "estilo": "realista, luz de fim de tarde", "cor": "#ffc23d" },
+  "voz": { "provedor": "edge", "voz": "pt-BR-AntonioNeural", "ritmo": "+6%", "pausa": 0.48 },
+  "encerramento": "",
+  "regras": ["Todo número falado precisa ter fonte."]
+}

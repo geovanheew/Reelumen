@@ -1,0 +1,24 @@
+node_modules/
+__pycache__/
+*.pyc
+
+# segredos e o que é só seu
+.env
+.env.*
+!.env.exemplo
+canal.json
+estudio/config.json
+estudio/luzes.json
+estudio/tempos.json
+amostras/
+vozes/
+
+# seus vídeos, modelos, mapas e sons ficam no seu PC
+projetos/*
+!projetos/LEIA-ME.md
+modelos/*
+!modelos/LEIA-ME.md
+mapas/*
+!mapas/relevo.py
+sons/*
+!sons/LEIA-ME.md

@@ -1,0 +1,71 @@
+// PEDIDOS feitos pelo site: criar projeto a partir de um storyboard, chamar o Claude e rodar as etapas do reelumen.mjs.
+// O texto do criador vai sempre para arquivo (PEDIDO.md), nunca para a linha de comando.
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn, spawnSync, execFileSync } from 'node:child_process';
+import { vivo, leJson } from './andamento.mjs'; import { grava } from './config.mjs'; import { CAT, acha } from './canal.mjs';
+export const NOME = /^[a-z0-9][a-z0-9-]{0,48}$/, OCULTO = 'ferramentas/oculto.mjs', CMDS = ['voz', 'quadros', 'previa', 'final'];
+const existe = fs.existsSync, em = (raiz, p, ...a) => path.join(raiz, 'projetos', p, ...a), erro = (m) => Object.assign(new Error(m), { status: 400 });
+const checa = (raiz, p) => { if (!NOME.test(p ?? '') || !existe(em(raiz, p))) throw erro('Projeto não encontrado'); };
+function ambiente() { // o servidor pode ter nascido dentro de uma conversa do Claude: não repassa as credenciais nem as marcas dela
+  const e = { ...process.env }, dentro = !!e.CLAUDECODE; for (const k of Object.keys(e)) if (/^CLAUDE/i.test(k) || (dentro && /^ANTHROPIC/i.test(k))) delete e[k]; return e;
+}
+
+// ---------- Claude de linha de comando ----------
+let achado, visto = 0;
+export function claude() { // devolve [programa, ...argumentos] ou null
+  if (Date.now() - visto < 20e3) return achado; visto = Date.now(); achado = null; const t = [];
+  if (process.env.REELUMEN_CLAUDE) t.push(process.env.REELUMEN_CLAUDE); t.push(path.join(os.homedir(), '.local', 'bin', 'claude.exe'));
+  try { t.push(...execFileSync('where', ['claude'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).split(/\r?\n/).filter(Boolean)); } catch {}
+  for (const f of t) { if (/\.(exe)$/i.test(f) && existe(f)) return (achado = [f]); if (/\.m?js$/i.test(f) && existe(f)) return (achado = [process.execPath, f]); if (/\.cmd$/i.test(f)) { const b = path.join(path.dirname(f), 'node_modules', '@anthropic-ai', 'claude-code'); for (const x of [path.join(b, 'bin', 'claude.exe'), path.join(b, 'cli.js')]) if (existe(x)) return (achado = x.endsWith('.js') ? [process.execPath, x] : [x]); } }
+  return null;
+}
+// O agente do site edita a pasta do reelumen e roda só estes comandos (os scripts de modelos/ são os que ele escreve para criar peças). "final" fica de fora: quem aprova é o criador, no botão.
+const SHELL = ['node reelumen.mjs voz *', 'node reelumen.mjs quadros *', 'node reelumen.mjs previa *', 'node reelumen.mjs lista', 'node reelumen.mjs canal', 'node reelumen.mjs mapas *', 'python ferramentas/modelo.py *', 'python ferramentas/folha.py *', 'python modelos/*'];
+// Ler e editar não entram na lista de propósito: o modo acceptEdits já libera isso só dentro desta pasta; pôr "Edit" aqui liberaria o PC inteiro.
+const PODE = [...SHELL.flatMap((c) => [`Bash(${c})`, `PowerShell(${c})`])].join(',');
+export const frase = (p) => `Leia o AGENTE.md do reelumen e faça o vídeo do projeto "${p}". O meu pedido está em projetos/${p}/PEDIDO.md. A pasta já existe, não rode "novo".`;
+const RESTO = ' Respeite o config.json do projeto. Vá até a prévia e pare: o vídeo final eu aprovo pelo site. No fim, diga em poucas linhas o que fez e o que não conferiu.';
+
+const lidos = new Map(); // o registro do agente pode ter muitos MB: lê só o que chegou desde a última vez
+export function agente(raiz, p) {
+  const a = leJson(em(raiz, p, 'trabalho', 'agente.json')); if (!a) return null; const f = em(raiz, p, 'trabalho', 'agente.jsonl'); let m = lidos.get(f); if (!m || m.inicio !== a.inicio) lidos.set(f, m = { inicio: a.inicio, pos: 0, resto: '', falas: [], sessao: a.sessao ?? null, fim: null });
+  try { const h = fs.openSync(f, 'r'); try { const n = fs.fstatSync(h).size - m.pos; if (n > 0) { const b = Buffer.alloc(n); fs.readSync(h, b, 0, n, m.pos); m.pos += n; const l = Buffer.concat([m.sobra ?? Buffer.alloc(0), b]), k = l.lastIndexOf(10); m.sobra = l.subarray(k + 1); for (const x of l.subarray(0, k + 1).toString('utf8').split('\n')) if (x.trim()) entende(m, x); } } finally { fs.closeSync(h); } } catch {}
+  if (m.sessao && m.sessao !== a.sessao) { a.sessao = m.sessao; try { fs.writeFileSync(em(raiz, p, 'trabalho', 'agente.json'), JSON.stringify(a)); } catch {} }
+  const estado = a.parado ? 'parado' : m.fim ? (m.fim.erro ? 'erro' : 'pronto') : vivo(a.pid) ? 'rodando' : 'erro'; return { estado, inicio: a.inicio, sessao: !!a.sessao, falas: m.falas.slice(-14), resumo: m.fim?.texto ?? (estado === 'erro' ? 'O Claude fechou antes de terminar.' : null) };
+}
+function entende(m, linha) {
+  let o; try { o = JSON.parse(linha); } catch { if (linha.length < 400) m.falas.push({ tipo: 'nota', texto: linha }); return; } if (o.session_id) m.sessao = o.session_id;
+  if (o.type === 'assistant') for (const c of o.message?.content ?? []) { if (c.type === 'text' && c.text.trim()) m.falas.push({ tipo: 'fala', texto: c.text.trim().slice(0, 1200) }); if (c.type === 'tool_use') { const i = c.input ?? {}, alvo = i.command ?? i.file_path ?? i.pattern ?? ''; m.falas.push({ tipo: 'acao', texto: `${{ Edit: 'Editando', Write: 'Escrevendo', Read: 'Lendo', Bash: 'Rodando', PowerShell: 'Rodando', Glob: 'Procurando', Grep: 'Procurando' }[c.name] ?? c.name} ${String(alvo).slice(0, 160)}` }); } }
+  if (o.type === 'result') m.fim = { erro: !!o.is_error || (o.subtype && o.subtype !== 'success'), texto: String(o.result ?? o.subtype ?? '').slice(0, 4000) }; if (m.falas.length > 200) m.falas.splice(0, 100);
+}
+export const ocupado = (raiz) => fs.readdirSync(path.join(raiz, 'projetos'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).find((p) => { const a = leJson(em(raiz, p, 'trabalho', 'andamento.json')); return a?.estado === 'rodando' && vivo(a.pid); });
+
+function chama(raiz, p, texto, sessao) {
+  const c = claude(); if (!c) throw erro('O Claude de linha de comando não está instalado'); if (agente(raiz, p)?.estado === 'rodando') throw erro('O Claude já está trabalhando neste vídeo');
+  fs.mkdirSync(em(raiz, p, 'trabalho'), { recursive: true }); const f = fs.openSync(em(raiz, p, 'trabalho', 'agente.jsonl'), 'w');
+  const filho = spawn(process.execPath, [OCULTO, ...c, '-p', texto, '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', '--allowedTools', PODE, ...(sessao ? ['--resume', sessao] : [])], { cwd: raiz, detached: true, windowsHide: true, stdio: ['ignore', f, f], env: { ...ambiente(), BASH_DEFAULT_TIMEOUT_MS: '3600000', BASH_MAX_TIMEOUT_MS: '3600000' } });
+  filho.on('error', () => {}); filho.unref(); fs.closeSync(f); if (!filho.pid) throw erro('Não consegui abrir o Claude'); fs.writeFileSync(em(raiz, p, 'trabalho', 'agente.json'), JSON.stringify({ pid: filho.pid, inicio: Date.now(), sessao: sessao ?? null }));
+}
+export function cria(raiz, { nome, tipo, estrutura, roteiro, narracao, config, comClaude }) {
+  if (!NOME.test(nome ?? '')) throw erro('Nome: só letras minúsculas sem acento, números e hífen'); if (existe(em(raiz, nome))) throw erro(`Já existe um vídeo chamado ${nome}`); roteiro = String(roteiro ?? '').trim(); narracao = String(narracao ?? '').trim(); if (!roteiro && !narracao) throw erro('Escreva o storyboard ou a narração');
+  if (tipo && !acha('tipos', tipo)) throw erro(`Tipo de vídeo desconhecido. Use: ${CAT.tipos.map((x) => x.id).join(', ')}`); if (estrutura && !acha('roteiros', estrutura)) throw erro(`Tipo de roteiro desconhecido. Use: ${CAT.roteiros.map((x) => x.id).join(', ')}`);
+  const r = spawnSync(process.execPath, ['reelumen.mjs', 'novo', nome, ...(tipo ? ['--tipo', tipo] : []), ...(estrutura ? ['--roteiro', estrutura] : [])], { cwd: raiz, encoding: 'utf8', windowsHide: true, env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); if (r.status) throw erro((r.stderr || r.stdout || 'não consegui criar a pasta').trim());
+  const v = leJson(em(raiz, nome, 'video.json')), c = grava(raiz, nome, config), falas = narracao.split(/\r?\n/).map((x) => x.trim()).filter(Boolean); if (falas.length) fs.writeFileSync(em(raiz, nome, 'narracao.txt'), falas.join('\n') + '\n');
+  const som = c.voz === false ? (c.efeitos === false && c.trilha === false ? 'Vídeo sem áudio nenhum. As frases de narracao.txt ainda marcam o tempo das cenas.' : 'Vídeo sem voz: só efeitos e trilha. As frases de narracao.txt ainda marcam o tempo das cenas.') : 'Vídeo com narração.';
+  fs.writeFileSync(em(raiz, nome, 'PEDIDO.md'), `# Pedido do criador: ${nome}\n\nEnviado pelo site em ${new Date().toLocaleString('pt-BR')}.\n\n**Tipo de vídeo:** ${acha('tipos', v.tipo).nome}\n**Tipo de roteiro:** ${acha('roteiros', v.roteiro).nome}\n**Áudio:** ${som}\n**Narração:** ${falas.length ? 'o criador escreveu; já está em narracao.txt. Não mude o texto sem pedir.' : 'escreva a partir do storyboard, em narracao.txt (o que está lá é só o exemplo do modelo).'}\n\n## Storyboard\n\n${roteiro || '(não enviado: monte as cenas a partir da narração)'}\n`);
+  if (comClaude) chama(raiz, nome, frase(nome) + RESTO); return { nome, frase: frase(nome) };
+}
+export function pede(raiz, p, texto) {
+  checa(raiz, p); texto = String(texto ?? '').trim(); const f = em(raiz, p, 'PEDIDO.md'), tinha = existe(f), a = leJson(em(raiz, p, 'trabalho', 'agente.json'));
+  if (texto) { if (agente(raiz, p)?.estado === 'rodando') throw erro('Espere o Claude terminar ou pare o trabalho dele antes'); fs.appendFileSync(f, `${tinha ? '' : `# Pedido do criador: ${p}\n`}\n## Ajuste de ${new Date().toLocaleString('pt-BR')}\n\n${texto}\n`); }
+  const t = texto ? `Pedi um ajuste no vídeo do projeto "${p}": leia o último "Ajuste" em projetos/${p}/PEDIDO.md e siga o AGENTE.md.` : tinha ? frase(p) : null; if (!t) throw erro('Escreva o que você quer mudar');
+  if (claude()) { chama(raiz, p, t + RESTO, texto ? a?.sessao : null); return { ok: true }; } return { frase: t };
+}
+export function roda(raiz, p, cmd) {
+  checa(raiz, p); if (!CMDS.includes(cmd)) throw erro('Etapa desconhecida'); const o = ocupado(raiz); if (o) throw erro(`A placa já está ocupada com ${o}. Espere terminar.`);
+  fs.mkdirSync(em(raiz, p, 'trabalho'), { recursive: true }); const f = fs.openSync(em(raiz, p, 'trabalho', 'comando.log'), 'w'), filho = spawn(process.execPath, [OCULTO, process.execPath, 'reelumen.mjs', cmd, p], { cwd: raiz, detached: true, windowsHide: true, stdio: ['ignore', f, f], env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); filho.on('error', () => {}); filho.unref(); fs.closeSync(f); return { ok: true };
+}
+export function para(raiz, p, oque) {
+  checa(raiz, p); const f = em(raiz, p, 'trabalho', oque === 'agente' ? 'agente.json' : 'andamento.json'), a = leJson(f); if (!a?.pid || !vivo(a.pid)) return { ok: true };
+  const nome = spawnSync('tasklist', ['/FI', `PID eq ${a.pid}`, '/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true }).stdout ?? ''; if (!/^"(node|claude)\.exe"/i.test(nome.trim())) throw erro('Esse processo não é mais do reelumen'); // o Windows reaproveita números de processo
+  if (oque === 'agente') fs.writeFileSync(f, JSON.stringify({ ...a, parado: true })); spawnSync('taskkill', ['/PID', String(a.pid), '/T', '/F'], { windowsHide: true }); return { ok: true };
+}

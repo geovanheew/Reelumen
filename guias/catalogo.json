@@ -1,0 +1,30 @@
+{
+  "tipos": [
+    { "id": "construcao", "nome": "Construção", "resumo": "Algo é montado peça por peça até ficar pronto: casa, ponte, máquina, cidade." },
+    { "id": "historia", "nome": "História", "resumo": "Um acontecimento contado em cenas, com começo, virada e fim." },
+    { "id": "como-funciona", "nome": "Como funciona", "resumo": "Abre um objeto e mostra o mecanismo trabalhando." },
+    { "id": "comparacao", "nome": "Comparação", "resumo": "Duas ou mais coisas lado a lado: tamanho, força, velocidade, preço." },
+    { "id": "curiosidades", "nome": "Curiosidades", "resumo": "Fatos surpreendentes, um por cena, sempre com imagem." },
+    { "id": "ciencia", "nome": "Ciência e natureza", "resumo": "O que o olho não vê: corpo humano, planeta, espaço, física." },
+    { "id": "e-se", "nome": "E se...?", "resumo": "Uma situação imaginada, com consequências explicadas." },
+    { "id": "produto", "nome": "Produto", "resumo": "Apresenta um objeto real ou uma ideia de produto e o problema que ele resolve." },
+    { "id": "livre", "nome": "Livre", "resumo": "Nenhum dos anteriores: o agente segue o que você descrever." }
+  ],
+  "roteiros": [
+    { "id": "passo-a-passo", "nome": "Passo a passo", "resumo": "Uma etapa por cena, na ordem em que acontece." },
+    { "id": "problema-e-solucao", "nome": "Problema e solução", "resumo": "Mostra o que dá errado e como foi resolvido." },
+    { "id": "misterio", "nome": "Mistério e revelação", "resumo": "Abre com uma pergunta e guarda a resposta para o fim." },
+    { "id": "linha-do-tempo", "nome": "Linha do tempo", "resumo": "Datas ou momentos em sequência, com uma virada no meio." },
+    { "id": "personagem", "nome": "Personagem", "resumo": "Acompanha alguém ou algo que quer uma coisa e encontra um obstáculo." },
+    { "id": "lista", "nome": "Lista", "resumo": "De 3 a 5 itens, do mais simples ao mais impressionante." },
+    { "id": "duelo", "nome": "Duelo", "resumo": "Dois lados disputam critério por critério até o resultado." },
+    { "id": "livre", "nome": "Livre", "resumo": "Sem fórmula: a ordem vem do seu pedido." }
+  ],
+  "vozes": [
+    { "id": "edge", "nome": "Vozes do Microsoft Edge (Antonio, Francisca e outras)", "preco": "Grátis, sem cadastro", "internet": true, "padrao": "pt-BR-AntonioNeural", "nota": "Usa o serviço de leitura do navegador Edge por uma biblioteca não oficial. Dá o tempo exato de cada palavra." },
+    { "id": "piper", "nome": "Piper", "preco": "Grátis, sem cadastro", "internet": false, "padrao": "pt_BR-faber-medium", "nota": "Roda no seu PC, sem internet depois de baixar a voz. Mais simples. Cada voz tem licença própria: confira antes de monetizar." },
+    { "id": "minha-voz", "nome": "Minha própria voz", "preco": "Grátis", "internet": false, "padrao": "gravacao", "nota": "Você grava um arquivo por frase e a ferramenta encaixa as cenas." },
+    { "id": "elevenlabs", "nome": "ElevenLabs", "preco": "Pago, com cota grátis pequena", "internet": true, "padrao": "", "chave": ["ELEVENLABS_API_KEY"], "modelo": "eleven_multilingual_v2", "nota": "A mais expressiva e com opção de clonar a sua voz. Gasta créditos por letra. Confira no site deles se o seu plano permite uso comercial." },
+    { "id": "azure", "nome": "Microsoft Azure Speech (Antonio oficial)", "preco": "Pago, com cota grátis por mês", "internet": true, "padrao": "pt-BR-AntonioNeural", "chave": ["AZURE_SPEECH_KEY", "AZURE_SPEECH_REGION"], "nota": "As mesmas vozes neurais da Microsoft, pelo serviço oficial, com contrato e suporte." }
+  ]
+}
