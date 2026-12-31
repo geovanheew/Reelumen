@@ -3,7 +3,7 @@
   python ferramentas/modelo.py decide "motor com interior" ["prédio ao fundo" ...]
   python ferramentas/modelo.py compila <nome>     modelos/<nome>.sculta ou .py -> modelos/<nome>.glb
   python ferramentas/modelo.py confere <arq.glb>
-As regras e as exceções estão em WORKFLOW-MODELOS.md."""
+As regras e as exceções estão em guias/WORKFLOW-MODELOS.md."""
 import json, re, struct, subprocess, sys, unicodedata
 from pathlib import Path
 import numpy as np

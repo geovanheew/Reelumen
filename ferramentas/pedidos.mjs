@@ -1,7 +1,7 @@
 // PEDIDOS feitos pelo site: criar projeto a partir de um storyboard, chamar o Claude e rodar as etapas do reelumen.mjs.
 // O texto do criador vai sempre para arquivo (PEDIDO.md), nunca para a linha de comando.
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { vivo, leJson } from './andamento.mjs'; import { grava } from './config.mjs'; import { exige, donoDe, CAT, acha, MOTORES } from './canal.mjs'; import { gravaPostagem } from './postagem.mjs';
+import { vivo, leJson } from './andamento.mjs'; import { grava } from './config.mjs'; import { exige, donoDe, CAT, acha, MOTORES } from './canal.mjs'; import { gravaPostagem } from './postagem.mjs'; import { leCenas } from './cenas.mjs';
 export const NOME = /^[a-z0-9][a-z0-9-]{0,48}$/, OCULTO = 'ferramentas/oculto.mjs', CMDS = ['voz', 'quadros', 'previa', 'final', 'ensaio', 'textos'];
 const existe = fs.existsSync, em = (raiz, p, ...a) => path.join(raiz, 'projetos', p, ...a), erro = (m) => Object.assign(new Error(m), { status: 400 });
 const checa = (raiz, p) => { if (!NOME.test(p ?? '') || !existe(em(raiz, p))) throw erro('Projeto não encontrado'); };
@@ -54,6 +54,17 @@ export function cria(raiz, { nome, tipo, estrutura, motor, roteiro, narracao, co
   const som = c.voz === false ? (c.efeitos === false && c.trilha === false ? 'Vídeo sem áudio nenhum. As frases de narracao.txt ainda marcam o tempo das cenas.' : 'Vídeo sem voz: só efeitos e trilha. As frases de narracao.txt ainda marcam o tempo das cenas.') : 'Vídeo com narração.';
   fs.writeFileSync(em(raiz, nome, 'PEDIDO.md'), `# Pedido do criador: ${nome}\n\nEnviado pelo site em ${new Date().toLocaleString('pt-BR')}.\n\n**Canal:** ${dono.nome} (assuntos e regras: node reelumen.mjs canal ${dono.id})\n**Tipo de vídeo:** ${acha('tipos', v.tipo).nome}\n**Tipo de roteiro:** ${acha('roteiros', v.roteiro).nome}\n**Motor:** ${MOTORES[v.motor ?? 'three']}${v.motor && v.motor !== 'three' ? ' (a cena é escrita em filme.py, seguindo guias/BLENDER.md)' : ''}\n**Áudio:** ${som}\n**Narração:** ${falas.length ? 'o criador escreveu; já está em narracao.txt. Não mude o texto sem pedir.' : 'escreva a partir do storyboard, em narracao.txt (o que está lá é só o exemplo do modelo).'}\n\n## Storyboard\n\n${roteiro || '(não enviado: monte as cenas a partir da narração)'}\n`);
   if (comClaude) chama(raiz, nome, frase(nome) + RESTO); return { nome, frase: frase(nome) };
+}
+/** vídeo em que o criador monta as cenas no site; o agente só escreve e grava a voz */
+export function criaCenas(raiz, { nome, canal }) {
+  exige(raiz, canal); if (!NOME.test(nome ?? '')) throw erro('Nome: só letras minúsculas sem acento, números e hífen'); if (existe(em(raiz, nome))) throw erro(`Já existe um vídeo chamado ${nome}`);
+  const r = spawnSync(process.execPath, ['reelumen.mjs', 'novo', nome, '--canal', canal, '--motor', 'three', '--cenas'], { cwd: raiz, encoding: 'utf8', windowsHide: true, env: { ...ambiente(), REELUMEN_SEM_ESTUDIO: '1' } }); if (r.status) throw erro((r.stderr || r.stdout || 'não consegui criar a pasta').trim()); return { nome };
+}
+export const fraseDubla = (p) => `As cenas do projeto "${p}" já estão prontas: eu montei no site. Falta só a dublagem. Siga a seção "Dublar cenas prontas" do AGENTE.md. Meu pedido está em projetos/${p}/PEDIDO.md.`;
+export function dubla(raiz, p, texto, chamador = claude()) {
+  checa(raiz, p); const { dados, falas } = leCenas(raiz, p); if (agente(raiz, p)?.estado === 'rodando') throw erro('O Claude já está trabalhando neste vídeo'); texto = String(texto ?? '').trim().slice(0, 5000); const f = em(raiz, p, 'PEDIDO.md'), n = dados.cenas.reduce((s, c) => s + c.frases, 0);
+  fs.appendFileSync(f, `${existe(f) ? '' : `# Pedido do criador: ${p}\n`}\n## Dublagem, pedida em ${new Date().toLocaleString('pt-BR')}\n\nAs ${dados.cenas.length} cenas estão prontas: não mude cenas.json nem filme.js. Escreva narracao.txt com ${n} ${n === 1 ? 'linha' : 'linhas'}, na ordem do STORYBOARD.md${falas ? `. ${falas} ${falas === 1 ? 'cena já tem' : 'cenas já têm'} a fala que eu escrevi: mantenha essas frases como estão` : ''}.\n${texto ? `\nO que eu quero na narração:\n\n${texto}\n` : ''}`);
+  if (!chamador) return { frase: fraseDubla(p) }; chama(raiz, p, fraseDubla(p) + ' Pare depois de escrever e conferir o texto: eu leio no site e mando gravar a voz.', null); return { ok: true };
 }
 export function pede(raiz, p, texto) {
   checa(raiz, p); texto = String(texto ?? '').trim(); const f = em(raiz, p, 'PEDIDO.md'), tinha = existe(f), a = leJson(em(raiz, p, 'trabalho', 'agente.json'));

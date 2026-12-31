@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Cenas · Reelumen</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M8 1l6 3.5v7L8 15l-6-3.5v-7z' fill='%23ffc23d'/></svg>">
+<script src="/estudio/tema.js"></script><link rel="stylesheet" href="/estudio/estilo.css"><link rel="stylesheet" href="/estudio/cenas.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","reelumen":"/motor/reelumen.js"}}</script>
+<body class="cenas">
+<aside id="esq" aria-label="Cenas e objetos">
+  <section id="s-cenas"><div class="cabl"><header><h2>Cenas <small id="n-cenas"></small></h2><span id="mais-cena"></span></header></div><ol id="cenas"></ol></section>
+  <section id="s-objs"><div class="cabl"><header><h2>Objetos da cena <small id="n-objs"></small></h2><span id="mais-obj"></span></header></div><div id="objs"></div></section>
+</aside>
+<main>
+  <div id="barra"></div>
+  <div id="palco"><div id="quadro"><canvas id="texto"></canvas></div><div id="aviso" role="status" hidden></div><div id="estado"></div></div>
+  <div id="tempo" hidden></div>
+</main>
+<aside id="dir" aria-label="Ajustes"><nav id="abas" role="tablist"></nav><div id="painel"></div></aside>
+<dialog id="janela"></dialog><div id="recado" role="status"></div>
+<script type="module" src="/estudio/cenas.js"></script>
+</body></html>

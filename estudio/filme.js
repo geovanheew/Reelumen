@@ -1,5 +1,7 @@
 // Toca projetos/<nome>/filme.js ao vivo, com voz, efeitos e legenda, sem gerar vídeo.
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+/** muda o tamanho da imagem do motor sem tocar em motor/reelumen.js */
+export function resolucao(F, w, h) { w = Math.max(16, Math.round(w)); h = Math.max(16, Math.round(h)); if (F.W === w && F.H === h) return; F.W = w; F.H = h; F.r.setSize(w, h, false); F.rtA.setSize(w, h); F.rtS.setSize(w, h); F.rtB.forEach((p, i) => p.forEach((r) => r.setSize(Math.ceil(w / 2 ** (i + 1)), Math.ceil(h / 2 ** (i + 1))))); F.mFim.uniforms.res.value.set(w, h); F.cam.aspect = w / h; }
 export async function abreFilme(F, nome) {
   globalThis.REELUMEN_COR = (await json('/api/sons')).cor; const pasta = `/projetos/${nome}`, { criar } = await import(`${pasta}/filme.js`), [palavras, frases] = await Promise.all([json(`${pasta}/palavras.json`), json(`${pasta}/frases.json`)]);
   const filme = await criar(F, pasta), planos = [];
@@ -20,7 +22,7 @@ function legendas(palavras, frases, duracao) {
 }
 // Mistura aproximada de ferramentas/som.py: voz na frente, efeitos e trilha sempre abaixo dela.
 const db = (g) => 10 ** (g / 20);
-class Som {
+export class Som {
   constructor(eventos, pasta) { this.ev = eventos; this.pasta = pasta; this.projeto = pasta.split('/').pop(); this.vivos = []; this.volume = 1; }
   async prepara() {
     return (this.pronto ??= (async () => {

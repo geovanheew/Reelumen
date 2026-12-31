@@ -21,6 +21,43 @@ O Reelumen transforma um roteiro em vídeo vertical com cenas 3D, narração, le
 
 Você também escolhe o **jeito de contar**: passo a passo, mistério, linha do tempo, lista, duelo, personagem ou problema e solução. Dá para misturar e mudar a cada vídeo.
 
+## Escolha o motor: Three.js ou Blender Cycles
+
+**O mesmo roteiro, a mesma voz, dois motores.** Quer velocidade? Vá de Three.js. Quer cara de cinema, com o metal refletindo as lâmpadas e o vidro pegando o pôr do sol? Vá de **Blender Cycles com ray tracing**. Você escolhe a cada vídeo.
+
+| Sobre o mar | No galpão |
+|---|---|
+| ![Míssil sobre o mar: Three.js à esquerda, Blender Cycles com ray tracing à direita](guias/imagens/motores-mar.jpg) | ![Míssil num galpão: Three.js à esquerda, Blender Cycles com ray tracing à direita](guias/imagens/motores-galpao.jpg) |
+
+<sub>O resultado do seu vídeo depende da cena, dos modelos e das luzes.</sub>
+
+| | ⚡ Three.js | 🎬 Blender Cycles + ray tracing |
+|---|---|---|
+| **Ideal para** | postar sempre, com pouca espera | a cena que faz a pessoa parar de rolar a tela |
+| **Imagem** | limpa e direta | luz, sombra, vidro e metal calculados raio por raio |
+| **Velocidade** | rápido até em placa simples | mais lento, porque segue o caminho da luz |
+| **Onde desenha** | no seu PC ou no Google Colab | no Google Colab ou na placa NVIDIA do seu PC |
+
+Os dois funcionam no Free e no Pro.
+
+### Dois jeitos de ligar o ray tracing
+
+**☁️ No Google Colab: seu PC pode ser fraco.** Uma placa forte do Google faz o trabalho pesado, e você nem precisa instalar o Blender. O Colab é pago à parte, direto ao Google. Prepare uma vez com [guias/COLAB.md](guias/COLAB.md) e crie o vídeo:
+
+```powershell
+node reelumen.mjs novo nome-do-video --motor cycles
+```
+
+**🖥️ Na placa do seu PC: sem pagar nuvem.** Serve placa NVIDIA de 2014 em diante. Se for uma RTX, o Cycles usa os núcleos de ray tracing dela. Instale o Blender uma vez, como mostra [guias/BLENDER.md](guias/BLENDER.md#blender-no-pc-opcional), e crie o vídeo:
+
+```powershell
+node reelumen.mjs novo nome-do-video --motor cycles --onde pc
+```
+
+No PC, o vídeo sai a 30 quadros por segundo. No Colab, sai a 60 e com um acabamento que tira o tremido.
+
+**Não sabe qual escolher?** Comece com o Three.js. Se mudar de ideia, o roteiro e a voz ficam: só as cenas são refeitas.
+
 ## Free ou Pro
 
 | | Free | Pro |
@@ -167,12 +204,26 @@ Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. O site abre no seu navegador e só 
 - **Canais:** troque de canal ou adicione outro.
 - **Produção:** acompanhe o vídeo sendo desenhado, com barra de progresso e tempo restante.
 - **Novo vídeo:** escreva ou envie o storyboard, escolha o tipo e crie.
+- **Cenas:** monte o vídeo com o mouse e deixe só a voz com a IA. Veja [abaixo](#monte-as-cenas-a-ia-dubla).
 - **Modelos e luz:** gire, corte e desmonte objetos 3D; teste sol, noite, neblina e neve.
 - **Voz:** ouça e escolha a voz de cada canal.
 - **Publicar e Analytics:** com o YouTube ligado, envie, agende e veja os números.
 - **Configurações:** troque qualidade por velocidade. Cada opção explica o que muda na imagem e no tempo.
 
 A janela preta fica aberta enquanto o site funciona. Para desligar, feche a janela ou clique em **Encerrar o site**.
+
+### Monte as cenas, a IA dubla
+
+![Editor de cenas com um vídeo aberto](guias/imagens/cenas.jpg)
+
+Na página **Cenas**, você faz as imagens sem escrever código:
+
+1. **Ponha objetos:** modelos seus ou formas simples. Arraste as setas para mover, girar e mudar o tamanho.
+2. **Faça mexer:** diga onde cada objeto começa e onde termina. Ele também pode cair, girar, sumir ou se desmontar.
+3. **Escolha a câmera:** use um movimento pronto ou gire até achar o ângulo.
+4. **Mande dublar:** a IA escreve uma fala para cada cena, mostra para você aprovar e grava a voz. As cenas se ajustam ao tempo da fala.
+
+O que aparece no editor é o mesmo que sai no vídeo.
 
 ## Como funciona por dentro
 
@@ -196,16 +247,6 @@ node reelumen.mjs final nome-do-video --onde colab
 ```
 
 Na placa L4, um vídeo em 1080p saiu a cerca de 20 quadros por segundo, contra 4 numa placa simples de 2012. O Colab é pago, à parte, direto ao Google, e a máquina é desligada sozinha no fim. Passo a passo: [guias/COLAB.md](guias/COLAB.md).
-
-## Quer ray tracing? Use o Blender (opcional)
-
-O motor normal é o Three.js. Para vidro, metal e luz como os de verdade, crie o vídeo com o **Blender Cycles**. A voz, a legenda, o som e o teste continuam os mesmos.
-
-```powershell
-node reelumen.mjs novo nome-do-video --motor cycles
-```
-
-Ele desenha no Google Colab, e você não precisa instalar o Blender. Veja [guias/BLENDER.md](guias/BLENDER.md).
 
 ## Comandos
 
@@ -259,7 +300,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 | [guias/YOUTUBE.md](guias/YOUTUBE.md) | como ligar o YouTube, com fotos |
 | [CHANGELOG.md](CHANGELOG.md) | o que mudou em cada versão |
 | [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) | o que os grandes canais 3D fazem bem |
-| [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md) | como os objetos 3D são criados |
+| [guias/WORKFLOW-MODELOS.md](guias/WORKFLOW-MODELOS.md) | como os objetos 3D são criados |
 
 ## Licença
 

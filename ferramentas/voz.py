@@ -6,7 +6,7 @@
   --voz-do-canal         esquece a voz escolhida só para este vídeo e volta para a do canal
   --gasta                grava mesmo passando do limite de créditos do vídeo. Só quando o criador pedir
   --aceita               grava mesmo com palavra duvidosa. O normal é resolver em pronuncia.json
-  --amostra ["frase"]    grava uma frase em amostras/, para ouvir antes de escolher (--reusa: não grava de novo se já existir).
+  --amostra ["frase"]    grava uma frase em sons/amostras/, para ouvir antes de escolher (--reusa: não grava de novo se já existir).
                          No ElevenLabs, sem dizer a frase, toca a amostra pronta do site deles, sem gravar nada
 projetos/<nome>/direcao.json: { "3": "teasing" } é o jeito da frase 3; "jeito", "firmeza", "ritmo" e "pausa" valem para o vídeo inteiro e ganham do canal.
 A voz vem de canais/<id>/canal.json; quem chama (reelumen.mjs e o site) diz qual é o canal. Cada provedor é uma função fala_*(texto, mp3) que devolve [[palavra, início, fim], ...].
@@ -89,7 +89,7 @@ def estima(tx, mp3):
 # ---------- provedores ----------
 def fala_edge(tx, mp3):
     try: import edge_tts
-    except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r requirements.txt')
+    except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r ferramentas/requirements.txt')
     au, w = b'', []
     async def vai():
         nonlocal au
@@ -115,7 +115,7 @@ def fala_elevenlabs(tx, mp3):
     return w or estima(tx, mp3)
 def em_bloco(ditas, cru, caiu=lambda e: None):
     try: EL.grava(chave('ELEVENLABS_API_KEY'), VOZ, MODELO, IDIOMA.split('-')[0].lower(), '\n\n'.join(ditas), cru, FIRMEZA)
-    except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r requirements.txt')
+    except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r ferramentas/requirements.txt')
     except EL.Caiu as e: mais = caiu(e); sys.exit(f'ElevenLabs não gravou ({e}). Não vou tentar de novo sozinho, para não gastar crédito.' + (f' {mais}' if mais else ''))
 def separa(falas, cru, saidas):
     W = EL.palavras(falas, json.loads(cru.with_suffix('.letras.json').read_text('utf8')))
@@ -150,7 +150,7 @@ def vozes():
     l = IDIOMA.split('-')[0].lower()
     if prov == 'edge':
         try: import edge_tts; todas = asyncio.run(edge_tts.list_voices())
-        except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r requirements.txt')
+        except ImportError: sys.exit('Falta a biblioteca da voz. Rode: python -m pip install -r ferramentas/requirements.txt')
         except Exception as e: sys.exit(f'O Edge não respondeu ({type(e).__name__}). Confira a internet.')
         return [[v['ShortName'], 'voz de homem' if v['Gender'] == 'Male' else 'voz de mulher'] for v in todas if v['Locale'].lower().startswith(l)]
     if prov == 'elevenlabs':
@@ -181,12 +181,12 @@ def amostra_pronta(f):
 if o.amostra:
     if prov == 'elevenlabs' and o.amostra == PADRAO:
         if not VOZ: sys.exit('Escolha uma voz: node reelumen.mjs vozes elevenlabs')
-        d = R / 'amostras'; d.mkdir(exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'elevenlabs-{VOZ}-pronta') + '.mp3')
+        d = R / 'sons/amostras'; d.mkdir(parents=True, exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'elevenlabs-{VOZ}-pronta') + '.mp3')
         if not amostra_pronta(f): sys.exit('Esta voz não tem amostra pronta para ouvir de graça.')
         print(f'Ouça: {f.relative_to(R).as_posix()}'); sys.exit()
     if prov == 'elevenlabs': print(f'Gravar esta amostra gasta cerca de {preco(len(EL.dirige(o.amostra, base=JEITO) if EM_BLOCO else o.amostra))} créditos.', flush=True)
     if prov == 'minha-voz': sys.exit('Com a sua própria voz não há amostra: é só gravar.')
-    d = R / 'amostras'; d.mkdir(exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'{prov}-{VOZ}-{ritmo}') + '.mp3'); o.reusa and f.exists() or grava_frase(PR.falado(pronuncia([o.amostra])[0]), f); print(f'Ouça: {f.relative_to(R).as_posix()}'); sys.exit()
+    d = R / 'sons/amostras'; d.mkdir(parents=True, exist_ok=True); f = d / (re.sub(r'[^\w-]', '_', f'{prov}-{VOZ}-{ritmo}') + '.mp3'); o.reusa and f.exists() or grava_frase(PR.falado(pronuncia([o.amostra])[0]), f); print(f'Ouça: {f.relative_to(R).as_posix()}'); sys.exit()
 
 # ---------- narração do projeto ----------
 if not o.filme: a.error('diga o projeto')

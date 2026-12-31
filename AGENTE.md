@@ -1,6 +1,6 @@
 # REELUMEN: guia do agente
 
-**Versão desta pasta: 1.9.5** (31/12/2026). O número oficial é o `version` de `package.json`: se os dois forem diferentes, vale o de lá, e corrija esta linha. As novidades de cada versão estão no `CHANGELOG.md`.
+**Versão desta pasta: 2.0.0** (31/12/2026). O número oficial é o `version` de `package.json`: se os dois forem diferentes, vale o de lá, e corrija esta linha. As novidades de cada versão estão no `CHANGELOG.md`.
 
 Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário ou, se ele quiser, no Google Colab. O Blender, com ray tracing, é um segundo motor opcional. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
 Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você. Se existir `LOCAL.md` na raiz, leia também: são regras só deste PC e valem mais que as daqui.
@@ -41,14 +41,14 @@ Pergunte em blocos curtos, um por vez, em linguagem simples. Mostre as opções 
 - Quer grátis ou paga?
   - Grátis: **Antonio Neural** ou outra voz do Microsoft Edge (sugestão), **Piper**, que funciona sem internet, ou **a voz dele**, gravada frase a frase.
   - Paga: **ElevenLabs** ou **Microsoft Azure**. As duas têm uma cota grátis.
-- Grave uma ou duas amostras para ele ouvir: `node reelumen.mjs amostra --provedor edge --voz pt-BR-AntonioNeural`. Os arquivos ficam em `amostras/`.
+- Grave uma ou duas amostras para ele ouvir: `node reelumen.mjs amostra --provedor edge --voz pt-BR-AntonioNeural`. Os arquivos ficam em `sons/amostras/`.
 - Escolheu uma paga? Peça que **ele** copie `.env.exemplo` como `.env` e preencha a chave. **Nunca peça a chave no chat, nunca abra nem mostre o `.env`.** Para saber se ela foi encontrada, rode `node reelumen.mjs canal`.
 
 **Bloco 5, o visual e o final**
 - Que aparência: realista, limpa e clara, colorida, escura e dramática? Alguma cor de destaque para a legenda?
 - Há algo que nunca pode aparecer?
 
-Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem acento, como `minha-oficina`), no formato de `canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
+Escreva as respostas em `canais/<id>/canal.json` (id curto, em minúsculas e sem acento, como `minha-oficina`), no formato de `guias/canal.exemplo.json`, e rode `node reelumen.mjs canal` para conferir. Mostre o resumo ao criador e ofereça fazer o primeiro vídeo.
 
 | Campo | O que guarda |
 |---|---|
@@ -96,13 +96,28 @@ node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 
 1. **Roteiro**: leia em `video.json` o tipo do vídeo e o do roteiro e, nos guias, só a seção de cada um, mais as "Regras para todo roteiro". Siga a seção [Roteiro e fatos](#roteiro-e-fatos). Se o criador quiser aprovar o texto, mostre antes da voz; com voz paga, mostre sempre.
 2. **Voz**: rode `pronuncia`, resolva as dúvidas e rode `voz`. Os tempos dela mandam nas cenas.
-3. **Objetos**: siga o [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
+3. **Objetos**: siga o [guias/WORKFLOW-MODELOS.md](guias/WORKFLOW-MODELOS.md). Veja antes o que já existe em `modelos/`. Formas simples podem nascer no próprio `filme.js`.
 4. **Filme**: em `filme.js`, use `tempos(pasta)`: `T.palavra('telhado')` dá o instante da palavra, `T.frase(2)` o da frase e `T.planos([...])` faz um plano por frase. Regravou a voz, tudo se ajusta.
 5. **Quadros**: abra a folha **uma vez**, anote todos os defeitos, corrija todos e tire outra folha.
 6. **Prévia**: mostre ao criador e espere o ok.
 7. **Final**: só depois do ok. O comando já põe o som e faz o teste técnico.
 
 `modelo-de-projeto/filme.js` é um exemplo completo e pequeno: leia antes de escrever o primeiro filme. Ele e a `narracao.txt` que vêm no projeto novo são só exemplo; troque tudo.
+
+## Dublar cenas prontas
+
+O criador pode montar as cenas no site, na página **Cenas**. Esses vídeos têm `cenas.json`, e o `filme.js` deles tem uma linha só. **As imagens são dele: não mude `cenas.json` nem `filme.js`, a não ser que ele peça.** Seu trabalho é a voz.
+
+1. Leia `PEDIDO.md` e `STORYBOARD.md`. O storyboard é escrito pelo editor: diz o que se vê em cada cena, quantas **frases** ela pede e o recado do criador.
+2. Escreva `narracao.txt` com uma frase por linha, na ordem das cenas, no total exato que o storyboard pede. A frase precisa combinar com o que está na tela. Onde já existe fala do criador, mantenha igual.
+3. Rode `roteiro` e `pronuncia`. **Mostre o texto e espere o ok** antes de `voz`.
+4. Rode `voz`, mande o áudio e espere o ok. As cenas se esticam ou encolhem sozinhas para caber na fala.
+5. Rode `quadros` e siga dali como em qualquer vídeo: prévia, ok, final.
+
+- Erro "As cenas pedem 5 frases e a voz gravada tem 4": falta ou sobra linha em `narracao.txt`.
+- Sem `frases.json` e com `voz: false`, o vídeo sai mudo, com a duração que o criador marcou em cada cena.
+- **Ele pediu para você mudar uma cena?** Mexa só no campo pedido de `cenas.json`. Lugares são em metros a partir do chão; `de` é o começo e `ate` é o fim; `quando` e `aparece` vão de 0 a 1 dentro da cena. O editor aberto recarrega sozinho.
+- Criar pelo terminal: `node reelumen.mjs novo nome --cenas`. O editor só usa o Three.js.
 
 ## Orçamento de conferência
 
@@ -131,10 +146,11 @@ reelumen.mjs          o único comando que você precisa
 canais/<id>/          canal.json, config.json, memoria.json e pronuncia.json de cada canal (só no PC do criador)
 LOCAL.md              regras só deste PC (opcional, não vai para o GitHub)
 .env                  chaves das vozes pagas (só no PC do criador; não abra)
-guias/                tipos de vídeo, tipos de roteiro, vozes, som, Colab, Blender, benchmark
+guias/                tipos de vídeo, tipos de roteiro, vozes, som, modelos 3D, Colab, Blender, benchmark e canal.exemplo.json
 projetos/<nome>/      um vídeo por pasta
   video.json          tipo do vídeo e do roteiro; motor, se não for o Three.js
   narracao.txt  STORYBOARD.md  filme.js  POSTAGEM.md      o que se escreve (no Blender, filme.py)
+  cenas.json                                              só nos vídeos montados na página Cenas
   narracao.mp3  palavras.json  frases.json                feito por "voz"
   voz/  modelos/  trilha.mp3                              opcionais: gravações dele, modelo e música só deste vídeo
   saida/video.mp4                                         O VÍDEO PRONTO
@@ -142,19 +158,20 @@ projetos/<nome>/      um vídeo por pasta
 modelo-de-projeto/    o que "novo" copia
 modelos/              modelos 3D que servem para vários vídeos (começa vazia)
 mapas/                cenários ao ar livre, gerados por mapas/relevo.py
-sons/                 efeitos e música do criador (começa vazia)
+sons/                 efeitos e música do criador (começa vazia); amostras/ guarda os testes de voz
 estudio/              site local
 motor/                renderizador, mapas, plantas, textos
 motores/blender/      o segundo motor, com ray tracing
-ferramentas/          peças que o reelumen.mjs chama
+ferramentas/          peças que o reelumen.mjs chama e as listas de bibliotecas do Python (requirements)
 ```
 
-Nada de arquivo solto na raiz. `node reelumen.mjs limpa <projeto>` esvazia o que dá para gerar de novo. Ao refazer um vídeo, a versão de antes fica em `trabalho/anterior-video.mp4`.
+Nada de arquivo solto na raiz: guia novo vai em `guias/`. `node reelumen.mjs limpa <projeto>` esvazia o que dá para gerar de novo. Ao refazer um vídeo, a versão de antes fica em `trabalho/anterior-video.mp4`.
 
 - `motor/reelumen.js`: renderizador, luzes, fogo e fumaça (`Nuvem`), faíscas (`Faiscas`), curvas de tempo (`suave`, `passo`, `sai`, `mola`)
 - `motor/tempo.js`: instantes tirados da voz
 - `motor/relevo.js`: mapa grande, visto do alto ou de longe · `motor/campo.js`: chão na altura dos olhos
 - `motor/climas.js`: horários e biomas · `motor/plantas.js`: arbusto, árvore, pinheiro
+- `motor/lugar.js`: estúdio liso, relevo ou campo com a luz pronta · `motor/cenas.js`: toca o `cenas.json` no site e no vídeo
 - `motor/grafismo.js`: `rotulo` (nome com linha até a peça), `numero` (número grande) e `mira` (quatro cantos que se fecham num ponto)
 
 ## Mapas
@@ -243,9 +260,10 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 
 ## Estúdio (site local)
 
-`ABRIR-ESTUDIO.bat` ou `node reelumen.mjs estudio` abre `http://127.0.0.1:7474`. `?modelo=/modelos/x.glb` e `?filme=nome` abrem direto. Recarrega sozinho quando muda um arquivo que a página usa.
+`ABRIR-ESTUDIO.bat` ou `node reelumen.mjs estudio` abre `http://127.0.0.1:7474`. Tem três páginas, com a mesma barra no topo: **Produção** (`producao.html`), **Estúdio 3D** (`index.html`; `?modelo=/modelos/x.glb` e `?filme=nome` abrem direto) e **Cenas** (`cenas.html?projeto=nome`), onde o criador monta o vídeo. Recarrega sozinho quando muda um arquivo que a página usa.
 
-- Código: `ferramentas/estudio.mjs` (servidor) e `estudio/` (página). **Não** ponha nada do estúdio em `motor/`, porque isso refaz todos os planos prontos.
+- Código: `ferramentas/estudio.mjs` (servidor) e `estudio/` (página). **Não** mude arquivos de `motor/` por causa do site, porque isso refaz as cenas prontas de todo vídeo que usa aquele arquivo. `motor/lugar.js` e `motor/cenas.js` só pesam nos vídeos montados na página Cenas.
+- Barra do topo, ícones, busca e campos ficam em `estudio/ui.js`: use os que existem antes de criar outro. `ferramentas/cenas.mjs` confere e grava o `cenas.json`; campo novo precisa entrar em `confere()`, senão some ao salvar.
 - Limites do Free no estúdio 3D: em `ferramentas/planos.json`, dentro de `estudio3d`. O nome do app sempre leva o plano junto: `selo()` nas páginas, `nomeApp()` nos títulos e no terminal.
 - Cores: use as variáveis de `estilo.css` (`--painel`, `--texto`, `--ambar`...), nunca um valor fixo, porque o criador troca o tema em Configurações (`estudio/tema.js`). Confira a página em 1366 × 768.
 - `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.

@@ -29,7 +29,7 @@ A L4 pede um plano pago do Colab ou unidades compradas. Na medição, ela gastou
 ## Preparar, uma vez só
 
 ```powershell
-python -m pip install -r requirements-colab.txt
+python -m pip install -r ferramentas/requirements-colab.txt
 ```
 
 ```powershell

@@ -66,7 +66,7 @@ const srv = http.createServer(async (q, s) => {
   if (q.method === 'POST') { try { s.end(await rotas[u.pathname]?.(await corpo(q), u.searchParams)); if (u.pathname === '/fim') fim(0); } catch (e) { console.error('ERRO', e.message); s.writeHead(500).end(); fim(1); } return; }
   const f = path.join(raiz, decodeURIComponent(u.pathname)), mapa = /^\/mapas\/(\w+)_/.exec(u.pathname); if (mapa && !fs.existsSync(f)) { console.error(`Falta o mapa "${mapa[1]}". Rode: node reelumen.mjs mapas ${mapa[1]}`); s.writeHead(404).end(); fim(1); return; }
   if (!podeEntregar(raiz, f)) { s.writeHead(404).end(); if (/\.(m?js|glb)$/.test(u.pathname)) { const rel = decodeURIComponent(u.pathname).slice(1); console.error(rel.startsWith('node_modules/') ? 'ERRO: falta o Three.js. Rode: npm install' : `ERRO: o filme pede um arquivo que não existe: ${rel}`); fim(1); } return; }
-  const dados = fs.readFileSync(f), rel = path.relative(raiz, f).replaceAll('\\', '/'); entregues.add(rel); if (!/(filme\.js|palavras\.json|frases\.json|palco\.js|final\.js|grava\.js|digital\.js|index\.html)$/.test(rel)) usados.set(rel, createHash('sha1').update(dados).digest('hex'));
+  const dados = fs.readFileSync(f), rel = path.relative(raiz, f).replaceAll('\\', '/'); entregues.add(rel); if (!/(filme\.js|cenas\.json|palavras\.json|frases\.json|palco\.js|final\.js|grava\.js|digital\.js|index\.html)$/.test(rel)) usados.set(rel, createHash('sha1').update(dados).digest('hex'));
   s.writeHead(200, { 'Content-Type': mime[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(dados);
 }).listen(0, '127.0.0.1', () => {
   if (ts) for (const f of fs.readdirSync(dirQ)) if (/^q_.*\.jpg$/.test(f)) fs.rmSync(path.join(dirQ, f));

@@ -1,5 +1,5 @@
 // CANAIS: quem é cada canal, que vídeo ele faz, que roteiro segue e que voz usa. Ficam em canais/, que não vai para o GitHub.
-//   canais/<id>/canal.json      nome, tema, tipo, roteiro, voz... (o formato está em canal.exemplo.json)
+//   canais/<id>/canal.json      nome, tema, tipo, roteiro, voz... (o formato está em guias/canal.exemplo.json)
 //   canais/<id>/config.json     os ajustes de vídeo daquele canal
 //   canais/ativo.json           o último canal aberto e o principal (o primeiro criado)
 //   projetos/<nome>/canal.json  de quem é o vídeo; sem esse arquivo, é do canal principal
@@ -23,7 +23,7 @@ function confere(c) {
   const falta = [], v = c.voz ?? {}; if (!texto(c.nome)) falta.push('"nome": o nome do canal'); if (!texto(c.tema)) falta.push('"tema": o assunto do canal');
   if (!acha('tipos', c.tipo)) falta.push(`"tipo": use um destes: ${ids('tipos')}`); if (!acha('roteiros', c.roteiro)) falta.push(`"roteiro": use um destes: ${ids('roteiros')}`);
   if (c.segundos !== undefined && !(c.segundos >= 5 && c.segundos <= 600)) falta.push('"segundos": um número de 5 a 600');
-  for (const k of ['assuntos', 'regras']) if (c[k] !== undefined && !Array.isArray(c[k])) falta.push(`"${k}": uma lista, como em canal.exemplo.json`);
+  for (const k of ['assuntos', 'regras']) if (c[k] !== undefined && !Array.isArray(c[k])) falta.push(`"${k}": uma lista, como em guias/canal.exemplo.json`);
   if (c.motor !== undefined && !MOTORES[c.motor]) falta.push(`"motor": use um destes: ${Object.keys(MOTORES).join(', ')}`);
   if (c.horario !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(c.horario)) falta.push('"horario": uma hora como 18:00');
   if (c.visual?.cor && !/^#[0-9a-f]{6}$/i.test(c.visual.cor)) falta.push('"visual.cor": uma cor como #ffc23d'); falta.push(...confereVoz(v)); return falta;
@@ -38,7 +38,7 @@ function migra(raiz) { // a primeira versão tinha um canal só, em canal.json n
 export function canais(raiz) {
   migra(raiz); if (!fs.existsSync(D(raiz))) return []; const p = marca(raiz).principal;
   return fs.readdirSync(D(raiz), { withFileTypes: true }).filter((x) => x.isDirectory() && ID.test(x.name) && fs.existsSync(D(raiz, x.name, 'canal.json'))).map((x) => {
-    let c, falta; try { c = JSON.parse(fs.readFileSync(D(raiz, x.name, 'canal.json'), 'utf8').replace(/^\uFEFF/, '')); if (!c || typeof c !== 'object' || Array.isArray(c)) throw new Error('precisa ser um objeto, como em canal.exemplo.json'); falta = confere(c); } catch (e) { c = {}; falta = [`canal.json tem erro de escrita: ${e.message}`]; }
+    let c, falta; try { c = JSON.parse(fs.readFileSync(D(raiz, x.name, 'canal.json'), 'utf8').replace(/^\uFEFF/, '')); if (!c || typeof c !== 'object' || Array.isArray(c)) throw new Error('precisa ser um objeto, como em guias/canal.exemplo.json'); falta = confere(c); } catch (e) { c = {}; falta = [`canal.json tem erro de escrita: ${e.message}`]; }
     return { ...c, id: x.name, nome: texto(c.nome) ? c.nome : x.name, assuntos: linhas(Array.isArray(c.assuntos) ? c.assuntos : []), regras: linhas(Array.isArray(c.regras) ? c.regras : []), horario: /^([01]\d|2[0-3]):[0-5]\d$/.test(c.horario) ? c.horario : '18:00', falta };
   }).sort((a, b) => (b.id === p) - (a.id === p) || a.nome.localeCompare(b.nome));
 }
@@ -84,7 +84,7 @@ const PERGUNTAS = [
 export function mostraCanal(raiz, id = ativo(raiz), memorias = () => []) {
   const l = canais(raiz), c = l.find((x) => x.id === id);
   if (!c && l.length) { console.log(`Não existe o canal "${id}". Canais: ${l.map((x) => x.id).join(', ')}`); return 1; }
-  if (!c) { console.log(`${fs.existsSync(path.join(raiz, 'canal.json')) ? 'canal.json tem erro de escrita: compare com canal.exemplo.json' : 'Nenhum canal ainda'}\n\nPara configurar, responda (a IA pergunta isto por você, seguindo o AGENTE.md, ou use Adicionar canal no site):\n`); PERGUNTAS.forEach((p, i) => console.log(`  ${i + 1}. ${p}`)); console.log('\nPara responder aqui mesmo no terminal: node reelumen.mjs canal --perguntar'); return 1; }
+  if (!c) { console.log(`${fs.existsSync(path.join(raiz, 'canal.json')) ? 'canal.json tem erro de escrita: compare com guias/canal.exemplo.json' : 'Nenhum canal ainda'}\n\nPara configurar, responda (a IA pergunta isto por você, seguindo o AGENTE.md, ou use Adicionar canal no site):\n`); PERGUNTAS.forEach((p, i) => console.log(`  ${i + 1}. ${p}`)); console.log('\nPara responder aqui mesmo no terminal: node reelumen.mjs canal --perguntar'); return 1; }
   const lista = (t, x) => (x.length ? `\n${t}\n${x.map((y) => '  - ' + y).join('\n')}\n` : ''), feitos = videosDe(raiz, id).map((n) => { let t = ''; try { t = fs.readFileSync(path.join(raiz, 'projetos', n, 'POSTAGEM.md'), 'utf8').match(/^## Título[ \t]*\r?\n+([^#\r\n].*)/m)?.[1]?.trim() ?? ''; } catch {} return `${n}${t ? `: ${t}` : ''}`; });
   console.log(`Canal:    ${c.nome} (${c.id})\nTema:     ${c.tema ?? '?'}\nTipo:     ${acha('tipos', c.tipo)?.nome ?? '?'}\nRoteiro:  ${acha('roteiros', c.roteiro)?.nome ?? '?'}\nVoz:      ${nomeVoz(c.voz)}${c.publico ? `\nPúblico:  ${c.publico}` : ''}${c.tom ? `\nTom:      ${c.tom}` : ''}${l.length > 1 ? `\nOutros:   ${l.filter((x) => x.id !== id).map((x) => `${x.nome} (${x.id})`).join(', ')}` : ''}`);
   let mem = [], falhaMem = ''; try { mem = memorias(raiz, c.id).map((m) => `${m.titulo}: ${m.descricao ?? ''}`); } catch (e) { falhaMem = e.message; }

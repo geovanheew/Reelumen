@@ -28,7 +28,7 @@ def fontes(textos):
     Só sobem as que o próprio dono da fonte deixa usar por um tempo em outro computador (OS/2 fsType 0 ou 8), e somem com a máquina"""
     if os.name != 'nt': return [], []
     try: import winreg; from fontTools.ttLib import TTFont
-    except ImportError: diz('AVISO: sem a biblioteca fonttools, as letras saem com outra fonte. Rode: python -m pip install -r requirements-colab.txt'); return [], []
+    except ImportError: diz('AVISO: sem a biblioteca fonttools, as letras saem com outra fonte. Rode: python -m pip install -r ferramentas/requirements-colab.txt'); return [], []
     k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'); reg = [winreg.EnumValue(k, i)[:2] for i in range(winreg.QueryInfoKey(k)[1])]
     usos = ' '.join(re.findall(r'px[^`;\n]{0,80}', textos)); fina = re.search(r'\b[123]00 \S*px', textos); sim, nao = [], []; base = lambda n: re.sub(r'( (Thin|Light|Semilight|Regular|Medium|Semibold|Bold|Black|Italic|Oblique|Narrow|Condensed))* \((TrueType|OpenType)\)$', '', n)
     for nome, arq in reg:

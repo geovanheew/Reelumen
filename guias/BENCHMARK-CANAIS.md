@@ -10,7 +10,7 @@ São observações de quem assistiu, não números medidos. Aproveite a **técni
 |---|---|---|
 | **1. Assunto e roteiro** | Identidade clara. Cada frase explica um mecanismo ou fato, sem enrolação. Imagem e número fortes no segundo zero. | O `canal.json` do canal e os guias de tipo. Um fato novo a cada 3 ou 4 segundos. |
 | **2. Close e câmera lenta** | Mostram o objeto inteiro, cortam para a peça de perto e desaceleram enquanto ela trabalha; depois voltam ao plano aberto. | Alterne planos abertos e closes em `T.planos([...])`. Para câmera lenta, faça a peça andar menos por segundo naquele plano. |
-| **3. Objeto convincente** | Silhueta reconhecível na hora, quinas chanfradas, furos, parafusos, canos com espessura, peças que se tocam. | `WORKFLOW-MODELOS.md`. Nada flutuando, nada com quina perfeita. |
+| **3. Objeto convincente** | Silhueta reconhecível na hora, quinas chanfradas, furos, parafusos, canos com espessura, peças que se tocam. | [WORKFLOW-MODELOS.md](WORKFLOW-MODELOS.md). Nada flutuando, nada com quina perfeita. |
 | **4. Material** | Metal riscado, borracha fosca, tinta gasta nas quinas, sujeira leve. | Texturas de `ferramentas/malha.py` (tinta, metal, liso) e aspereza diferente em cada material. |
 | **5. Física** | Peso, inércia, quique, mola, engrenagens que se acoplam. | Curvas `suave`, `sai` e `mola` de `motor/reelumen.js`. Queda acelera; peça pesada demora a parar. |
 | **6. Luz e ritmo** | Profundidade, contraluz, sombra de contato, tela quase sem texto, cortes de 2 a 3,5 segundos. | Sol, céu e contraluz do motor. No máximo um rótulo por assunto. |

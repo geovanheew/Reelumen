@@ -2,6 +2,32 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 2.0.0 (31/12/2026)
+
+### Novo
+- **Editor de cenas.** Na página **Cenas**, você monta o vídeo com o mouse e o agente só faz a dublagem. Dá para:
+  - pôr modelos e formas simples, mover, girar e mudar o tamanho arrastando as setas;
+  - fazer um objeto ir do começo ao fim da cena, cair, girar sem parar, aparecer, sumir ou separar as peças;
+  - escolher um movimento de câmera pronto (aproximar, afastar, dar a volta, subir, deslizar) ou marcar o começo e o fim na mão;
+  - escolher o lugar, o horário e a luz, do vídeo todo ou de uma cena só;
+  - pôr textos presos aos objetos e sons;
+  - criar uma cena que continua de onde a anterior parou, trocar a ordem, desfazer e refazer. Tudo é salvo sozinho.
+- **Mandar dublar.** O agente recebe um resumo do que aparece em cada cena, escreve as falas que faltam e grava a voz depois do seu ok. As cenas se ajustam ao tempo da fala.
+- `node reelumen.mjs novo nome --cenas` cria um vídeo para montar no editor.
+- Mudou uma cena no editor? Só ela é desenhada de novo.
+- **Busca de modelos e filmes** no Estúdio 3D. As teclas `/` e `Ctrl K` levam direto a ela.
+
+### Mudou
+- **Site com visual novo.** Barra igual em todas as páginas, com o andamento do vídeo que está sendo feito; ícones; menu numa coluna; peças com botão de olho para esconder; campos e barras redesenhados. As cores escolhidas em Configurações continuam valendo.
+- **Faixa de cenas legível.** Em vídeo com muitas cenas, os quadrinhos agora quebram em linhas, com o número sempre inteiro.
+- Com um vídeo sendo desenhado, o Estúdio 3D usa menos a placa e não atrapalha.
+- No cenário "Estúdio", a luz de trás não projeta mais uma segunda sombra no piso, que parecia mancha.
+- O `README.md` compara Three.js e Blender Cycles, com duas imagens, e mostra os dois jeitos de usar ray tracing: no Google Colab ou numa placa NVIDIA do próprio PC.
+- **Pasta principal mais limpa.** O guia de modelos e o `canal.exemplo.json` foram para `guias/`, as listas de bibliotecas do Python para `ferramentas/` e os testes de voz para `sons/amostras/`. O `ABRIR-ESTUDIO.bat` continua no mesmo lugar.
+
+### Corrigido
+- Escrever na busca podia travar ou perder letras enquanto a imagem 3D era refinada. Agora o desenho espera você terminar.
+
 ## 1.9.5 (31/12/2026)
 
 ### Mudou
