@@ -2,6 +2,11 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## 1.9.5 (31/12/2026)
+
+### Mudou
+- O `AGENTE.md` diz no topo qual é a versão da pasta. Assim, a IA sabe em qual versão está trabalhando.
+
 ## 1.9.0 (31/12/2026)
 
 ### Novo

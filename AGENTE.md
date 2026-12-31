@@ -1,5 +1,7 @@
 # REELUMEN: guia do agente
 
+**Versão desta pasta: 1.9.5** (31/12/2026). O número oficial é o `version` de `package.json`: se os dois forem diferentes, vale o de lá, e corrija esta linha. As novidades de cada versão estão no `CHANGELOG.md`.
+
 Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário ou, se ele quiser, no Google Colab. O Blender, com ray tracing, é um segundo motor opcional. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
 Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você. Se existir `LOCAL.md` na raiz, leia também: são regras só deste PC e valem mais que as daqui.
 
