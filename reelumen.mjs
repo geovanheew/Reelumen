@@ -29,6 +29,8 @@ YOUTUBE (opcional, passo a passo em guias/YOUTUBE.md)
 
   entrar [canal]      login no navegador, uma vez por canal
   publicar <projeto>  mostra a postagem; com --enviar, manda ao YouTube  (--quando "02/01 18:00" agenda, --agora publica já)
+  entrar-tiktok [canal]  login do TikTok no navegador, uma vez por canal
+  tiktok <projeto>    mostra o que iria; com --enviar, manda como rascunho para o aplicativo do TikTok
 
 BLENDER, com ray tracing (opcional, passo a passo em guias/BLENDER.md)
 
@@ -88,6 +90,8 @@ if (cmd === 'desativar') { console.log(resumo(desativa())); process.exit(0); }
 if (cmd === 'canais') { for (const c of canais(raiz)) console.log(c.id.padEnd(24), c.nome, c.id === ativo(raiz) ? '(aberto por último)' : ''); process.exit(0); }
 if (cmd === 'entrar') process.exit(roda('node', 'ferramentas/youtube/publicar.mjs', 'entrar', ...(projeto ? [projeto] : [])));
 if (cmd === 'publicar' && projeto) process.exit(roda('node', 'ferramentas/youtube/publicar.mjs', projeto, ...resto));
+if (cmd === 'entrar-tiktok') process.exit(roda('node', 'ferramentas/tiktok/publicar.mjs', 'entrar', ...(projeto ? [projeto] : [])));
+if (cmd === 'tiktok' && projeto) process.exit(roda('node', 'ferramentas/tiktok/publicar.mjs', projeto, ...resto));
 if (cmd === 'preparar') process.exit(roda('node', 'ferramentas/preparar.mjs', ...process.argv.slice(3)));
 if (cmd === 'vozes') { if (projeto && !acha('vozes', projeto)) sai(`Provedor desconhecido. Use: ${CAT.vozes.map((v) => v.id).join(', ')}`); if (projeto) process.exit(py('audio/voz.py', '--listar', '--provedor', projeto, ...doCanal(op('canal') ?? ativo(raiz)))); for (const v of CAT.vozes) console.log(`${v.id.padEnd(12)} ${v.nome}\n${''.padEnd(12)} ${v.preco}${v.chave ? (temChave(v.id) ? '. Chave encontrada' : '. Precisa de chave no .env') : ''}. ${v.nota}\n`); process.exit(0); }
 if (cmd === 'pronuncia') { if (!projeto || !existe(P('narracao.txt'))) sai('Diga o projeto: node reelumen.mjs pronuncia <projeto>'); process.exit(py('audio/voz.py', projeto, ...doCanal(donoDe(raiz, projeto)), '--mostra', ...resto)); }

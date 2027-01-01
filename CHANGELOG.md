@@ -5,6 +5,17 @@ O que mudou em cada versão, da mais nova para a mais antiga.
 - **Você usa o Reelumen?** Leia a versão nova antes de atualizar. Se ela pedir algum cuidado, ele está em "Ao atualizar".
 - **Você é uma IA?** O número em `package.json` diz em que versão está esta pasta. Leia daqui tudo o que for mais novo do que você conhece. Mudou o motor, um comando ou o site? Anote em "Próxima versão", com palavras simples: **Novo**, **Mais rápido**, **Mudou**, **Corrigido** ou **Ao atualizar**.
 
+## Próxima versão
+
+### Novo
+- **TikTok no site.** Cada canal pode ter uma conta do YouTube e uma do TikTok, cada uma com o próprio ícone, login e botão de desligar. Dá para começar um canal entrando com o TikTok.
+- **Mandar para o TikTok.** Na página do vídeo pronto, um clique manda o arquivo como rascunho para o aplicativo, e o site mostra a legenda para copiar. Quem posta é você. No terminal: `node reelumen.mjs tiktok nome`.
+- Se o painel do TikTok não aceitar o endereço do seu PC, o login pode voltar por uma página `https` (`TIKTOK_VOLTA` no `.env`).
+- Guia novo: [guias/TIKTOK.md](guias/TIKTOK.md). A chave do aplicativo fica no `.env`, em `TIKTOK_ACCOUNT01_KEY` e `TIKTOK_ACCOUNT01_SECRET`.
+
+### Mudou
+- A página "Canal e YouTube" agora se chama **Canal e contas**.
+
 ## 2.1.0 (01/01/2027)
 
 Pastas em ordem e vídeo do Blender mais rápido no Google Colab.

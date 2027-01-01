@@ -15,7 +15,7 @@
   const le = () => { try { const t = { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE)) }; return { fundo: Object.hasOwn(FUNDOS, t.fundo) ? t.fundo : PADRAO.fundo, cor: /^#[0-9a-f]{6}$/i.test(t.cor) ? t.cor : PADRAO.cor }; } catch { return { ...PADRAO }; } };
   const aplica = () => {
     const t = le(), [, escuro, fundo, painel, campo, linha, texto, fraco] = FUNDOS[t.fundo], d = legivel(t.cor, painel, escuro), s = document.documentElement.style, preto = [23, 24, 26];
-    for (const [k, v] of Object.entries({ fundo, painel, campo, linha, texto, fraco, ambar: `rgb(${d})`, sobre: contraste(d, preto) >= 4.5 ? '#17181a' : '#ffffff', ...(escuro ? { erro: '#ff8b78', bom: '#8fd19a', verde: '#4fd07a', vermelho: '#ff6a5a' } : { erro: '#b3261e', bom: '#1d6b34', verde: '#17803d', vermelho: '#c62828' }) })) s.setProperty('--' + k, v);
+    for (const [k, v] of Object.entries({ fundo, painel, campo, linha, texto, fraco, ambar: `rgb(${d})`, sobre: contraste(d, preto) >= 4.5 ? '#17181a' : '#ffffff', ...(escuro ? { erro: '#ff8b78', bom: '#8fd19a', verde: '#4fd07a', vermelho: '#ff6a5a', ciano: '#4fd3d6' } : { erro: '#b3261e', bom: '#1d6b34', verde: '#17803d', vermelho: '#c62828', ciano: '#0b6e73' }) })) s.setProperty('--' + k, v);
     s.colorScheme = escuro ? 'dark' : 'light';
   };
   window.tema = { FUNDOS, CORES, PADRAO, le, poe(v) { try { localStorage.setItem(CHAVE, JSON.stringify({ ...le(), ...v })); } catch {} aplica(); } };

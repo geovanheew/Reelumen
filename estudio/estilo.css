@@ -1,5 +1,5 @@
 /* Interface em cinza neutro de propósito: cor em volta da cena engana o olho na hora de julgar a luz. */
-:root{--fundo:#17181a;--painel:#202224;--campo:#2b2d30;--linha:#35383b;--texto:#e9e7e1;--fraco:#a3a29c;--ambar:#ffc23d;--corte:#e0503a;--sobre:#17181a;--erro:#ff8b78;--bom:#8fd19a;--verde:#4fd07a;--vermelho:#ff6a5a;--borda:color-mix(in srgb,var(--texto) 25%,var(--painel));--realce:color-mix(in srgb,var(--texto) 5%,var(--painel));--texto2:color-mix(in srgb,var(--texto) 87%,var(--painel));--feito:color-mix(in srgb,var(--ambar) 48%,var(--painel));--titulo:Bahnschrift,"Segoe UI",sans-serif;color-scheme:dark}
+:root{--fundo:#17181a;--painel:#202224;--campo:#2b2d30;--linha:#35383b;--texto:#e9e7e1;--fraco:#a3a29c;--ambar:#ffc23d;--corte:#e0503a;--sobre:#17181a;--erro:#ff8b78;--bom:#8fd19a;--verde:#4fd07a;--vermelho:#ff6a5a;--ciano:#4fd3d6;--borda:color-mix(in srgb,var(--texto) 25%,var(--painel));--realce:color-mix(in srgb,var(--texto) 5%,var(--painel));--texto2:color-mix(in srgb,var(--texto) 87%,var(--painel));--feito:color-mix(in srgb,var(--ambar) 48%,var(--painel));--titulo:Bahnschrift,"Segoe UI",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:grid;grid-template:46px minmax(0,1fr)/264px minmax(0,1fr) 316px;background:var(--fundo);color:var(--texto);font:14px/1.4 "Segoe UI",sans-serif;overflow:hidden}
@@ -27,6 +27,7 @@ input[type=color]{width:40px;height:26px;padding:2px;border:0;border-radius:6px;
 *{scrollbar-width:thin;scrollbar-color:var(--borda) transparent}
 .ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ci{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.ci.so{padding:5px 7px}
+.rede{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:13px;color:var(--texto2)}.rede>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rede.youtube .ic{color:var(--vermelho)}.rede.tiktok .ic{color:var(--ciano)}.rede.falta,.rede.falta .ic{color:var(--fraco)}h2 .rede{font:inherit;color:inherit;gap:8px}
 .vaza{flex:1}
 
 /* barra de cima */

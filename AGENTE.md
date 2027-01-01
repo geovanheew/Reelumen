@@ -169,6 +169,7 @@ ferramentas/          peças que o reelumen.mjs chama
   modelagem/          modelos 3D (modelo.py, malha.py, sculta/) e mapas (relevo.py)
   colab/              conversa com o Google Colab
   youtube/            login, envio e texto da postagem
+  tiktok/             login e envio de rascunho
   novo-projeto/       o que "novo" copia
   preparar.mjs  requirements.txt                          confere e instala o que o PC precisa
 ```
@@ -310,6 +311,19 @@ node reelumen.mjs publicar casa-de-pedra --quando "02/01 18:00" --enviar   # env
 - Título, descrição e tags saem do `POSTAGEM.md`. Sem `--quando` nem `--agora`, o vídeo fica privado.
 - `projetos/<nome>/publicado.json` guarda o link e impede envio repetido. Não apague; `--de-novo` só se ele pedir outra cópia.
 - **O login é sempre dele**, no site ou com `node reelumen.mjs entrar <canal>`. As chaves ficam em `~/.reelumen`, fora do projeto: nunca abra, mostre, copie nem peça no chat. Isso inclui a chave do Pro.
+
+## Mandar para o TikTok (opcional)
+
+É outra conta, ligada à parte: [guias/TIKTOK.md](guias/TIKTOK.md). O vídeo chega como **rascunho** no aplicativo do criador, que cola a legenda e posta. Não prometa postar direto nem agendar: a API não deixa.
+
+```powershell
+node reelumen.mjs tiktok casa-de-pedra            # só mostra, não envia nada
+node reelumen.mjs tiktok casa-de-pedra --enviar   # manda o rascunho
+```
+
+- **`--enviar` só com o ok do criador para aquele vídeo no TikTok.** O ok do YouTube não vale aqui.
+- `projetos/<nome>/publicado-tiktok.json` impede envio repetido. Não apague.
+- A chave do aplicativo fica no `.env` e o login em `~/.reelumen`: nunca abra, mostre nem peça no chat. **O login é sempre dele.**
 
 ## Mudou a ferramenta?
 

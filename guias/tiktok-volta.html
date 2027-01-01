@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- Volta do login do TikTok. O painel do TikTok pode exigir um endereço https; esta página só repassa a resposta para o Reelumen, que está esperando neste mesmo computador. Não guarda nem manda nada para outro lugar. -->
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Reelumen: login do TikTok</title>
+<body style="background:#17181a;color:#e9e7e1;font:18px Segoe UI,sans-serif;display:grid;place-content:center;height:90vh;margin:0;text-align:center">
+<p id="t">Esta página só funciona durante o login do TikTok, aberto pelo site do Reelumen.</p><a id="a" hidden style="color:#ffc23d">Continuar no Reelumen</a>
+<script>
+const veio = new URLSearchParams(location.search), vai = new URLSearchParams();
+for (const k of ['code', 'state', 'scopes', 'error', 'error_description']) if (veio.has(k)) vai.set(k, veio.get(k));
+if (vai.has('state') && (vai.has('code') || vai.has('error'))) { const u = 'http://127.0.0.1:3455/callback/?' + vai; t.textContent = 'Voltando para o Reelumen...'; a.href = u; a.hidden = false; location.replace(u); }
+</script>

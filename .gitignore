@@ -13,6 +13,7 @@ client_secret*.json
 cliente.json
 login.json
 publicado.json
+publicado-tiktok.json
 estudio/config.json
 estudio/luzes.json
 estudio/tempos.json

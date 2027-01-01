@@ -156,7 +156,7 @@ O vídeo aparece em `projetos/minha-casa/saida/video.mp4`.
 Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. A primeira tela pergunta qual canal usar.
 
 1. Clique em **Adicionar canal**.
-2. Escolha **Preencher à mão** ou **Entrar com o YouTube**, que já traz o nome e a foto.
+2. Escolha **Preencher à mão** ou entre com o **YouTube** ou o **TikTok**, que já trazem o nome e a foto.
 3. Diga os assuntos, o público, o tipo de vídeo e o que nunca pode aparecer. É isso que a IA lê antes de sugerir uma ideia.
 4. Em **Voz**, ouça e escolha quem narra.
 5. Em **Memória**, anote os vídeos que você já fez, para a IA não repetir o tema.
@@ -176,6 +176,16 @@ Com o YouTube ligado, o site envia, agenda e mostra o Analytics. Resumo:
 ![Onde adicionar o usuário de teste no Google Cloud](guias/imagens/youtube-4-publico.png)
 
 **O passo a passo completo, com uma foto por tela, está em [guias/YOUTUBE.md](guias/YOUTUBE.md).** O JSON e o login ficam fora desta pasta e nunca vão para o GitHub.
+
+## Ligue o TikTok (opcional)
+
+Cada canal pode ter as duas contas, e o site mostra qual é qual. Com o TikTok ligado, um clique manda o vídeo como **rascunho** para o aplicativo; você cola a legenda e posta.
+
+1. Crie um aplicativo em [developers.tiktok.com](https://developers.tiktok.com/), com **Login Kit** e **Content Posting API**.
+2. Escreva a **Client key** e o **Client secret** no arquivo `.env`.
+3. No site, em **Canal e contas**, clique em **Entrar com o TikTok**.
+
+**O passo a passo está em [guias/TIKTOK.md](guias/TIKTOK.md).**
 
 ## A voz é você quem escolhe
 
@@ -207,7 +217,7 @@ Dê dois cliques em **`ABRIR-ESTUDIO.bat`**. O site abre no seu navegador e só 
 - **Cenas:** monte o vídeo com o mouse e deixe só a voz com a IA. Veja [abaixo](#monte-as-cenas-a-ia-dubla).
 - **Modelos e luz:** gire, corte e desmonte objetos 3D; teste sol, noite, neblina e neve.
 - **Voz:** ouça e escolha a voz de cada canal.
-- **Publicar e Analytics:** com o YouTube ligado, envie, agende e veja os números.
+- **Publicar e Analytics:** com o YouTube ligado, envie, agende e veja os números. Com o TikTok, mande o rascunho.
 - **Configurações:** troque qualidade por velocidade. Cada opção explica o que muda na imagem e no tempo.
 
 A janela preta fica aberta enquanto o site funciona. Para desligar, feche a janela ou clique em **Encerrar o site**.
@@ -265,6 +275,7 @@ Na placa L4, um vídeo em 1080p saiu a cerca de 20 quadros por segundo, contra 4
 | `node reelumen.mjs situacao` | mostra se há máquina do Colab ligada |
 | `node reelumen.mjs desligar` | desliga a máquina do Colab |
 | `node reelumen.mjs publicar nome` | mostra a postagem; com `--enviar`, manda ao YouTube |
+| `node reelumen.mjs tiktok nome` | mostra o que iria; com `--enviar`, manda o rascunho ao TikTok |
 | `node reelumen.mjs lista` | mostra seus vídeos |
 
 Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
@@ -281,7 +292,7 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Vem com modelos, músicas ou efeitos?** Não. A IA cria os objetos de cada vídeo, e os sons são os que você colocar em `sons/`. Sem eles, o vídeo sai só com a voz.
 
-**Minhas chaves e meus vídeos vão para o GitHub?** Não. Canais, `.env`, vídeos, modelos e sons estão no `.gitignore`. O login do YouTube e a chave do Pro ficam fora da pasta.
+**Minhas chaves e meus vídeos vão para o GitHub?** Não. Canais, `.env`, vídeos, modelos e sons estão no `.gitignore`. Os logins do YouTube e do TikTok e a chave do Pro ficam fora da pasta.
 
 **Como atualizo sem perder nada?** Rode `git pull` na pasta e depois `node reelumen.mjs preparar --instalar`. Seus canais, vídeos, modelos e chaves não são tocados. O site estava aberto? Feche e abra de novo. As novidades de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
 
@@ -314,6 +325,7 @@ Você só precisa de dois arquivos: `ABRIR-ESTUDIO.bat`, que abre o site, e `AGE
 | [guias/BLENDER.md](guias/BLENDER.md) | como fazer um vídeo com ray tracing, no Blender |
 | [guias/RELATORIO-ELEVENLABS.md](guias/RELATORIO-ELEVENLABS.md) | quanto custa a voz do ElevenLabs e como gastar menos |
 | [guias/YOUTUBE.md](guias/YOUTUBE.md) | como ligar o YouTube, com fotos |
+| [guias/TIKTOK.md](guias/TIKTOK.md) | como ligar o TikTok e mandar rascunhos |
 | [CHANGELOG.md](CHANGELOG.md) | o que mudou em cada versão |
 | [guias/BENCHMARK-CANAIS.md](guias/BENCHMARK-CANAIS.md) | o que os grandes canais 3D fazem bem |
 | [guias/WORKFLOW-MODELOS.md](guias/WORKFLOW-MODELOS.md) | como os objetos 3D são criados |

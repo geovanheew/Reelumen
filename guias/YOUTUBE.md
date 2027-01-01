@@ -57,7 +57,7 @@ Em [Clientes](https://console.cloud.google.com/auth/clients), crie um cliente do
 ## Parte 2: o login do canal
 
 1. Abra o site com `ABRIR-ESTUDIO.bat`.
-2. Clique em **Adicionar canal**, ou abra um canal que já existe, em **Canal**.
+2. Clique em **Adicionar canal**, ou abra um canal que já existe, em **Canal e contas**.
 3. Envie o arquivo JSON. Só na primeira vez; ele vale para todos os canais.
 4. Clique em **Entrar com o YouTube**, escolha a conta e o canal.
 5. Se aparecer "O Google não verificou este app", vá em **Avançado** e **Acessar**: o app é o seu.
