@@ -26,9 +26,11 @@ export function estado(id) { const l = le(arq(id)), E = espera.get(id); return {
 export function adota(id) { const l = le(arq(NOVO)); if (!l) throw erro('O login do TikTok se perdeu. Entre de novo.'); grava(arq(id), l); esquece(NOVO); }
 function esquece(id) { espera.get(id)?.fecha?.(); fs.rmSync(arq(id), { force: true }); chaves.delete(id); espera.delete(id); }
 /** tira o login deste PC e avisa o TikTok, para a permissão não ficar sobrando lá */
-export async function desliga(id) { const l = le(arq(id)); try { if (l) { const a = app(l.app), t = await acesso(id); await fetch(API + 'oauth/revoke/', { method: 'POST', body: new URLSearchParams({ client_key: a.client_key, client_secret: a.client_secret, token: t }), signal: AbortSignal.timeout(8e3) }); } } catch {} esquece(id); }
+export async function desliga(id) { const l = le(arq(id)); try { if (l) { const a = app(l.app), t = await acesso(id); await fetch(API + 'oauth/revoke/', { ...formulario({ client_key: a.client_key, client_secret: a.client_secret, token: t }), signal: AbortSignal.timeout(8e3) }); } } catch {} esquece(id); }
+/** o corpo vai como texto de propósito: passando URLSearchParams, o fetch acrescenta "charset=UTF-8" ao cabeçalho, e o TikTok recusa com "parameters are malformed" */
+const formulario = (o) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
 async function troca(a, dados) {
-  let r; try { r = await fetch(API + 'oauth/token/', { method: 'POST', body: new URLSearchParams({ client_key: a.client_key, client_secret: a.client_secret, ...dados }), signal: AbortSignal.timeout(20e3) }); } catch { throw erro('Não consegui falar com o TikTok. Confira a internet.'); } const j = await r.json().catch(() => ({})); if (r.ok && j.access_token) return j;
+  let r; try { r = await fetch(API + 'oauth/token/', { ...formulario({ client_key: a.client_key, client_secret: a.client_secret, ...dados }), signal: AbortSignal.timeout(20e3) }); } catch { throw erro('Não consegui falar com o TikTok. Confira a internet.'); } const j = await r.json().catch(() => ({})); if (r.ok && j.access_token) return j;
   if (j.error === 'invalid_grant') throw erro('O login do TikTok venceu ou foi retirado. Entre de novo em Canal e contas.'); if (/invalid_client|client_key/i.test(`${j.error} ${j.error_description}`)) throw erro(`O TikTok não reconheceu o aplicativo. Confira TIKTOK_ACCOUNT${a.n}_KEY e TIKTOK_ACCOUNT${a.n}_SECRET no .env.`); throw erro(`O TikTok recusou o login: ${j.error ?? r.status} ${j.error_description ?? ''}`.trim());
 }
 /** chave de acesso de uma conta. Ela dura pouco; a de renovar muda a cada uso, então a nova é guardada na hora */

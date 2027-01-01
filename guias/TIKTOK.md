@@ -12,7 +12,7 @@ São duas partes: a **chave do aplicativo**, uma vez só, e o **login**, uma vez
 
 1. Entre em [developers.tiktok.com](https://developers.tiktok.com/), clique na sua foto, em **Manage apps** e em **Connect an app**.
 2. Ao lado do nome do aplicativo, troque **Production** por **Sandbox** e clique em **Create Sandbox**. É o modo de teste, e é nele que você vai usar.
-3. Em **Platforms**, marque só **Desktop**. Com **Web** marcado, o TikTok também exige um endereço de volta de site. Nos campos de site, termos e privacidade, ponha links de páginas que existem, como as do seu projeto no GitHub.
+3. Em **Platforms**, marque **Desktop**. Nos campos de site, termos e privacidade, ponha links de páginas que existem, como as do seu projeto no GitHub.
 4. Em **Add products**, adicione **Login Kit** e **Content Posting API**.
 5. No **Login Kit**, em **Redirect URI**, na aba **Desktop**, cadastre estes dois endereços, um por linha, com **Add a URI**:
 
@@ -27,17 +27,17 @@ São duas partes: a **chave do aplicativo**, uma vez só, e o **login**, uma vez
 7. Em **Sandbox settings**, **Target users**, clique em **Add account** e entre com a conta do TikTok que vai receber os vídeos. Cabem até 10. Pode levar até uma hora para valer.
 8. Clique em **Apply changes**.
 
-A documentação não diz com clareza se o envio de rascunho funciona no Sandbox antes de o TikTok aprovar o aplicativo. Se o login reclamar de `video.upload`, é por aí.
+O rascunho funciona no Sandbox, sem esperar o TikTok aprovar o aplicativo (testado em janeiro de 2027).
 
 As telas mudam de vez em quando. Os passos oficiais estão em [criar um aplicativo](https://developers.tiktok.com/doc/getting-started-create-an-app) e [criar um Sandbox](https://developers.tiktok.com/doc/add-a-sandbox).
 
 ### O painel não aceita o `127.0.0.1`?
 
-Se o aviso "localhost is not supported" não sair nem com tudo na aba Desktop, use uma página `https` que repassa o login para o seu PC. Ela já vem no projeto, em `guias/tiktok-volta.html`, e não guarda nada.
+Em alguns painéis, o aviso "localhost is not supported" não deixa salvar nem com o endereço na aba certa. Nesse caso, use uma página `https` que repassa o login para o seu PC. Ela já vem no projeto, em `guias/tiktok-volta.html`, e não guarda nada.
 
 1. No seu repositório do GitHub, abra **Settings**, **Pages**, escolha **Deploy from a branch**, a branch `main` e a pasta `/ (root)`, e salve.
 2. Espere uns minutos e abra `https://SEU-USUARIO.github.io/SEU-REPOSITORIO/guias/tiktok-volta.html`. Precisa aparecer um aviso do Reelumen.
-3. No painel do TikTok, marque **Web** em **Platforms** e cadastre esse endereço na aba **Web** do Login Kit. Salve com **Apply changes**.
+3. No painel do TikTok, marque **Web** e **Desktop** em **Platforms**. No Login Kit, ponha esse endereço na aba **Web** e `http://127.0.0.1:3455/callback/` na aba **Desktop**. Preencha as duas, porque o painel confere as duas. Salve com **Apply changes**.
 4. No `.env`, acrescente `TIKTOK_VOLTA=` com o mesmo endereço e feche e abra o site.
 
 ## Parte 2: a chave no `.env`
@@ -94,7 +94,7 @@ O login fica em `C:\Users\<você>\.reelumen\tiktok`, **fora** da pasta do projet
 | "parece ser o Client secret" | os valores estão trocados, ou falta um: a Client key vai em `_KEY` e o Client secret vai em `_SECRET` |
 | "não reconheceu o aplicativo" | copie de novo os dois valores, com **Sandbox** selecionado |
 | erro de `redirect_uri` na tela do TikTok | confira os endereços do passo 5, com a barra no final, e se o **Apply changes** terminou sem erro. Campo obrigatório vazio ou errado impede de salvar |
-| "localhost is not supported" ao salvar no painel | o endereço está na aba **Web** do Login Kit. Apague dela, desmarque **Web** em **Platforms** e deixe só na aba **Desktop** |
+| "localhost is not supported" ou "host should be {localhost}" ao salvar no painel | o painel confere as abas **Web** e **Desktop** ao mesmo tempo. Marque as duas em **Platforms** e ponha em cada uma o endereço que ela aceita: na Web o `https` da sua página, na Desktop o `http://127.0.0.1:3455/callback/` |
 | a conta não consegue entrar | falta em **Target users**, ou ainda não passou uma hora |
 | "Faltou a permissão de enviar vídeo" | confira `video.upload` em **Scopes**, clique em **Apply changes** e entre de novo |
 | "até 5 rascunhos" | poste ou apague rascunhos no aplicativo |

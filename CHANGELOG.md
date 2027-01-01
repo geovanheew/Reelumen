@@ -16,6 +16,9 @@ O que mudou em cada versão, da mais nova para a mais antiga.
 ### Mudou
 - A página "Canal e YouTube" agora se chama **Canal e contas**.
 
+### Corrigido
+- O login do TikTok parava na última etapa com "The request parameters are malformed". Baixou a versão anterior? Atualize e feche e abra o site.
+
 ## 2.1.0 (01/01/2027)
 
 Pastas em ordem e vídeo do Blender mais rápido no Google Colab.
