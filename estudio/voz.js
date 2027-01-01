@@ -1,4 +1,4 @@
-// VOZ do canal: escolher o serviço, ouvir e salvar. As opções vêm de guias/catalogo.json; quem lista e grava é ferramentas/voz.py.
+// VOZ do canal: escolher o serviço, ouvir e salvar. As opções vêm de guias/catalogo.json; quem lista e grava é ferramentas/audio/voz.py.
 import { el, botao, recado, dica } from '/estudio/ui.js'; import { manda, tenta } from '/estudio/pedidos.js';
 let tocando;
 export function telaVoz(alvo, canal, { catalogo, chaves, feito }) {

@@ -28,11 +28,11 @@ Decida **por objeto, não por vídeo**. Trator na fazenda são dois: o trator em
 ## Passo a passo
 
 1. Liste os objetos do roteiro e rode a decisão, um texto por objeto, com o objeto principal primeiro:
-   `python ferramentas/modelo.py decide "motor com interior" "prédio ao fundo"`
+   `python ferramentas/modelagem/modelo.py decide "motor com interior" "prédio ao fundo"`
 2. A ferramenta lê palavras, não entende o roteiro. Se ela disser `INCERTO` ou contrariar a tabela, vale a tabela.
 3. Procure em `modelos/` algo para reaproveitar.
 4. Escreva **um** arquivo: `modelos/<nome>.sculta` ou `modelos/<nome>.py`. Não faça o mesmo objeto nos dois métodos.
-5. Compile e confira: `python ferramentas/modelo.py compila <nome>` gera `modelos/<nome>.glb`.
+5. Compile e confira: `python ferramentas/modelagem/modelo.py compila <nome>` gera `modelos/<nome>.glb`.
    - Sculta: malha aberta ou `inst` sem `name=` reprova.
    - Python: bordas abertas são só aviso; olhe a peça citada nas fotos.
 6. Tire fotos com `node reelumen.mjs quadros <projeto> --ts 1,2` e **olhe**. Peça sumida, duplicada ou escondida não aparece no teste de malha.
@@ -42,7 +42,7 @@ Sculta recusou a mesma peça 3 vezes, mesmo mudando a ordem dos cortes? Faça **
 
 ## Python
 
-`ferramentas/malha.py` tem as formas (`caixa`, `cil`, `tubo`, `torno`, `capsula`, `esfera`, `casco_convexo`), os materiais com textura e a gravação do arquivo:
+`ferramentas/modelagem/malha.py` tem as formas (`caixa`, `cil`, `tubo`, `torno`, `capsula`, `esfera`, `casco_convexo`), os materiais com textura e a gravação do arquivo:
 
 ```python
 from malha import *
@@ -55,7 +55,7 @@ Cada nome vira uma peça separada, que o filme pode mover: `M.nos.coluna_1.posit
 
 ## Sculta
 
-CAD em texto, instalado por `npm install --prefix ferramentas/sculta`.
+CAD em texto, instalado por `npm install --prefix ferramentas/modelagem/sculta`.
 
 - Forte em corte: furos, dutos ocos, fendas, ranhuras, texto, engrenagem.
 - Z para cima e frente em -Y, que no Three.js vira +Z.

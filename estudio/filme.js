@@ -20,7 +20,7 @@ function legendas(palavras, frases, duracao) {
     ps.forEach((s, i) => { const viva = t >= b.p[i].inicio && t < (b.p[i + 1]?.inicio ?? b.z); g.strokeStyle = 'rgba(4,6,8,.85)'; g.lineWidth = tam * .2; g.strokeText(s, x, y); g.fillStyle = viva ? globalThis.REELUMEN_COR ?? '#ffc23d' : '#f7f5ef'; g.fillText(s, x, y); x += l[i] + esp(); }); g.globalAlpha = 1;
   };
 }
-// Mistura aproximada de ferramentas/som.py: voz na frente, efeitos e trilha sempre abaixo dela.
+// Mistura aproximada de ferramentas/audio/som.py: voz na frente, efeitos e trilha sempre abaixo dela.
 const db = (g) => 10 ** (g / 20);
 export class Som {
   constructor(eventos, pasta) { this.ev = eventos; this.pasta = pasta; this.projeto = pasta.split('/').pop(); this.vivos = []; this.volume = 1; }

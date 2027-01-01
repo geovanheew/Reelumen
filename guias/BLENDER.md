@@ -42,7 +42,7 @@ Para ver o exemplo pronto no Blender sem mexer nele, copie a pasta `projetos/exe
 - **Curvas:** `passo(t, a, b)` vai de 0 a 1 com suavidade; `cai` para queda, `sai` para chegada rápida, `mola` para balanço, `mix`, `mix3`, `lim`.
 - **Formas:** `F.caixa`, `F.cilindro`, `F.esfera`, `F.torno` (perfil girado), `F.extruda` (placa com contorno), `F.tubo`, `F.texto3d`, `F.malha`, `F.corta(alvo, faca)`, `F.grupo`, `F.mostra(alvo, True/False)`. Todas aceitam `pos=`, `rot=` em graus e `chanfro=`.
 - **Modelos:** `F.modelo('peca.glb')` ou `.blend`, da pasta `modelos/` do projeto ou da raiz. Devolve as peças pelo nome. `veste={'material antigo': 'ferro'}` troca os materiais.
-- **Materiais:** `F.mat('pedra', tinta='#cf9a4a', tam=2)`. A lista está em `MATS`, em `motores/blender/motor/reelumen.py`.
+- **Materiais:** `F.mat('pedra', tinta='#cf9a4a', tam=2)`. A lista está em `MATS`, em `motor/blender/motor/reelumen.py`.
 - **Lugar:** `F.ceu(hora, sol=(direção, altura))` com dia, limpo, tarde, entardecer, por_do_sol, nublado ou noite; `F.estudio()` para objeto isolado; `F.terreno(alt, mat, mat2, mistura)`, `F.agua` e `F.neblina`, que é bonita e lenta.
 - **Plantas e pedras:** `F.espalha('grama', F.sorteia(quantos, de, até, tamanho, alt, aceita))`. Tipos em `PLANTAS`.
 - **Efeitos:** `F.fumaca(pos, inicio, fogo=0)` e `F.faiscas(pos, inicio)`. Uma nuvem por lugar: duas que se encostam mostram uma borda reta.
@@ -96,15 +96,15 @@ winget install Python.Python.3.13
 ```
 
 ```powershell
-py -3.13 -m venv motores/blender/venv
+py -3.13 -m venv motor/blender/venv
 ```
 
 ```powershell
-motores/blender/venv/Scripts/python.exe -m pip install bpy==5.3.1
+motor/blender/venv/Scripts/python.exe -m pip install bpy==5.3.1
 ```
 
-Já tem um Python com `bpy` em outra pasta? Escreva o caminho dele em `motores/blender/python.txt`.
+Já tem um Python com `bpy` em outra pasta? Escreva o caminho dele em `motor/blender/python.txt`.
 
 ## De onde vêm as texturas
 
-As texturas, os céus e as plantas são do [Poly Haven](https://polyhaven.com), com licença CC0: uso livre, sem crédito obrigatório. São baixados no primeiro uso, no Colab ou em `motores/blender/acervo/`.
+As texturas, os céus e as plantas são do [Poly Haven](https://polyhaven.com), com licença CC0: uso livre, sem crédito obrigatório. São baixados no primeiro uso, no Colab ou em `motor/blender/acervo/`.

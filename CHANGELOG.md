@@ -1,8 +1,13 @@
 # Mudanças
 
-As novidades de cada versão, da mais nova para a mais antiga.
+O que mudou em cada versão, da mais nova para a mais antiga.
 
-## Próxima versão
+- **Você usa o Reelumen?** Leia a versão nova antes de atualizar. Se ela pedir algum cuidado, ele está em "Ao atualizar".
+- **Você é uma IA?** O número em `package.json` diz em que versão está esta pasta. Leia daqui tudo o que for mais novo do que você conhece. Mudou o motor, um comando ou o site? Anote em "Próxima versão", com palavras simples: **Novo**, **Mais rápido**, **Mudou**, **Corrigido** ou **Ao atualizar**.
+
+## 2.1.0 (01/01/2027)
+
+Pastas em ordem e vídeo do Blender mais rápido no Google Colab.
 
 ### Novo
 - **Pulo automático no Blender, no Google Colab.** Onde o movimento é suave, a placa desenha um quadro sim, um não, e o outro é criado. Antes de pular, o Blender recria um quadro já desenhado e compara pedaço por pedaço; se não bater, desenha todos. Dá para desligar em Configurações, na parte Blender.
@@ -12,6 +17,31 @@ As novidades de cada versão, da mais nova para a mais antiga.
 - **Acabamento do Blender** (tirar o tremido, criar quadros, brilho e textos) gasta cerca de metade do processador, com a mesma imagem. Era ele que segurava o fim do vídeo no Colab.
 - Os Blenders que dividem o filme pegam a próxima cena livre, em vez de uma parte fixa, e a placa atende todos ao mesmo tempo (NVIDIA MPS).
 - Com tudo junto, o mesmo trecho de 22 segundos caiu de 7 min 50 s para 5 min 30 s na T4 High-RAM e de 4 min 29 s para 2 min 50 s na L4.
+
+### Mudou
+- **Pastas organizadas.** A página principal do projeto tem 7 pastas, em vez de 10, e as ferramentas ficam separadas por assunto. Os comandos `node reelumen.mjs ...` e o `ABRIR-ESTUDIO.bat` são os mesmos. Seus canais, vídeos, modelos, mapas e sons não saem do lugar.
+- O `README.md` diz o que tem em cada pasta.
+- O modelo de vídeo novo em Blender citava um exemplo que não existia; agora cita o `projetos/exemplo-10s`.
+
+### Ao atualizar
+1. Feche o site, rode `git pull` e depois `node reelumen.mjs preparar --instalar`.
+2. O Blender deste PC, as texturas baixadas e o Sculta vão sozinhos para o lugar novo no primeiro comando.
+3. Tem um script seu que importa `malha`? `python ferramentas/modelagem/modelo.py compila <nome>` continua achando. Para rodar o script direto, troque `ferramentas` por `ferramentas/modelagem` nele.
+
+### Onde foi parar cada arquivo
+
+| Antes | Agora |
+|---|---|
+| `motores/blender/` | `motor/blender/` |
+| `modelo-de-projeto/` e `motores/blender/modelo/filme.py` | `ferramentas/novo-projeto/` |
+| `mapas/relevo.py` | `ferramentas/modelagem/relevo.py` |
+| `ferramentas/modelo.py`, `malha.py` e `sculta/` | `ferramentas/modelagem/` |
+| `ferramentas/voz.py`, `eleven.py`, `pronuncia.py` e `som.py` | `ferramentas/audio/` |
+| `ferramentas/render.mjs`, `roteiro.mjs`, `mede.mjs`, `folha.py`, `confere.py` e `cenas-de-teste/` | `ferramentas/video/` |
+| `ferramentas/colab.py`, `nuvem.py`, `nuvem/desenha.mjs` e `requirements-colab.txt` | `ferramentas/colab/` |
+| `ferramentas/youtube.mjs`, `publicar.mjs` e `postagem.mjs` | `ferramentas/youtube/` |
+| `ferramentas/canal.mjs`, `config.mjs`, `licenca.mjs`, `memoria.mjs` e `planos.json` | `ferramentas/canal/` |
+| `ferramentas/estudio.mjs`, `pedidos.mjs`, `andamento.mjs`, `cenas.mjs`, `navegador.mjs` e `oculto.mjs` | `ferramentas/site/` |
 
 ## 2.0.0 (31/12/2026)
 

@@ -4,14 +4,14 @@ Como a ferramenta trata a voz e mistura tudo, e o que fazer quando algo soa erra
 
 ## O que acontece sozinho
 
-**Na voz do ElevenLabs, ao rodar `voz`** (`ferramentas/eleven.py`)
+**Na voz do ElevenLabs, ao rodar `voz`** (`ferramentas/audio/eleven.py`)
 
 1. **Eco.** A voz de IA copia o som da sala onde a pessoa gravou. A função `eco` dá uma nota: perto de 7 é voz de estúdio, abaixo de 6,5 há eco. Só nesse caso a função `seca` abaixa a cauda que cada som deixa.
 2. **Limpeza.** Sai o ronco grave, o "s" forte é amaciado e o sopro entre as palavras desce.
 3. **Volume e ritmo.** As frases ficam com o mesmo volume. Frase rápida demais é esticada em no máximo 7%: mais que isso soa artificial.
 4. **Corte.** Uma frase é separada da outra no meio do silêncio, nunca pelo tempo das letras, que pode errar.
 
-**Em toda voz, ao rodar `previa` ou `final`** (`ferramentas/som.py`)
+**Em toda voz, ao rodar `previa` ou `final`** (`ferramentas/audio/som.py`)
 
 1. A voz é nivelada e levemente comprimida.
 2. Os efeitos partem todos da mesma força, têm um teto e descem 6 dB enquanto alguém fala. A trilha fica bem baixa.

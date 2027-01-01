@@ -6,7 +6,7 @@ const envia = (u, b) => fetch(u, { method: 'POST', body: b });
 window.onerror = (m, a, l) => envia('/erro', `${m} (${a}:${l})`); window.onunhandledrejection = (e) => envia('/erro', String(e.reason?.stack || e.reason));
 const ce = console.error; console.error = (...a) => { envia('/aviso', a.join(' ').slice(0, 1500)); ce(...a); };
 const W = num('w', 540), H = num('h', 960), fps = num('fps', 30), AUTO = q.get('n') === 'auto', N0 = AUTO ? 8 : num('n', 8);
-// configurações do site (ferramentas/config.mjs): só chega aqui o que foge do padrão
+// configurações do site (ferramentas/canal/config.mjs): só chega aqui o que foge do padrão
 const cfg = JSON.parse(q.get('cfg') ?? '{}'), kr = (cfg.resolucao ?? 100) / 100, sem = (k) => cfg[k] === false;
 globalThis.REELUMEN_COR = q.get('cor') || '#ffc23d'; // cor de destaque do canal: legenda e rótulos
 const reelumen = new Reelumen({ largura: Math.round(W * kr), altura: Math.round(H * kr), fps, amostras: N0 });
@@ -51,7 +51,7 @@ function escolhe(s) { let n = 6; const d = (s.i1 - s.i0) / fps, nota = []; for (
 const gl = reelumen.r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '?', base = { gpu, eventos: filme.sons, duracao: filme.duracao, ...(extra && { corte: extra.corte, falas: extra.falas, resumo: extra.resumo }) };
 // planos do filme: cada atualiza(t) devolve fimPlano
 const P = []; for (let t = 0; t < filme.duracao - 1e-6 && P.length < 400;) { const z = Math.min(filme.atualiza(t).fimPlano ?? Infinity, filme.duracao); P.push([t, z]); t = Math.max(z, t) + 2e-4; }
-if (q.get('mede')) { // ferramentas/mede.mjs. O tempo de um quadro é o maior entre a placa e o compressor, então mede os dois em separado: juntos, a medida balança 25%
+if (q.get('mede')) { // ferramentas/video/mede.mjs. O tempo de um quadro é o maior entre a placa e o compressor, então mede os dois em separado: juntos, a medida balança 25%
   const de = num('de', 0), R = {}, plantas = [], px = new Uint8Array(4); reelumen.cena.traverse((o) => { if (o.isInstancedMesh && o.material.vertexColors) plantas.push([o, o.count]); });
   const poe = (c) => { reelumen.ceu.castShadow = c.sombraCeu !== false; for (const [o, n] of plantas) o.count = Math.floor(n * (c.plantas ?? 100) / 100); };
   for (let v = 0; v < 2; v++) for (const [nome, c] of JSON.parse(q.get('mede'))) { // placa: cada quadro cronometrado até ela terminar

@@ -17,9 +17,9 @@ Na versão 1.9.0, as melhorias 1 a 5 e a 7 entraram na ferramenta. Foram testada
 
 | # | Passo | Onde | Gasta? |
 |---|---|---|---|
-| 1 | Lê `narracao.txt`, uma frase por linha | `ferramentas/voz.py` | não |
-| 2 | Troca números, siglas e palavras de fora pelo jeito de falar. Palavra duvidosa para tudo | `ferramentas/pronuncia.py` | não |
-| 3 | Põe a direção entre colchetes antes de cada frase | `dirige`, em `ferramentas/eleven.py` | não |
+| 1 | Lê `narracao.txt`, uma frase por linha | `ferramentas/audio/voz.py` | não |
+| 2 | Troca números, siglas e palavras de fora pelo jeito de falar. Palavra duvidosa para tudo | `ferramentas/audio/pronuncia.py` | não |
+| 3 | Põe a direção entre colchetes antes de cada frase | `dirige`, em `ferramentas/audio/eleven.py` | não |
 | 4 | Junta de 3 a 5 frases por bloco, fechando perto de 230 letras faladas | `blocos`, em `eleven.py` | não |
 | 5 | Procura o bloco em `trabalho/voz/`. Se já existe igual, não grava | `voz.py` | não |
 | 6 | Calcula o custo, consulta o saldo e para se passar do limite | `voz.py` e `saldo` | não |

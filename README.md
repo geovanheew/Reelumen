@@ -283,9 +283,25 @@ Caiu a luz no meio? Rode o mesmo comando: ele continua de onde parou.
 
 **Minhas chaves e meus vídeos vão para o GitHub?** Não. Canais, `.env`, vídeos, modelos e sons estão no `.gitignore`. O login do YouTube e a chave do Pro ficam fora da pasta.
 
-**Como atualizo sem perder nada?** Rode `git pull` na pasta e depois `node reelumen.mjs preparar --instalar`. Seus canais, vídeos, modelos e chaves não são tocados. As novidades de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
+**Como atualizo sem perder nada?** Rode `git pull` na pasta e depois `node reelumen.mjs preparar --instalar`. Seus canais, vídeos, modelos e chaves não são tocados. O site estava aberto? Feche e abra de novo. As novidades de cada versão estão no [CHANGELOG.md](CHANGELOG.md).
 
 ## Onde está cada coisa
+
+Você só precisa de dois arquivos: `ABRIR-ESTUDIO.bat`, que abre o site, e `AGENTE.md`, que a sua IA lê.
+
+| Pasta | O que tem |
+|---|---|
+| `projetos/` | os seus vídeos, um por pasta. Já vem com o `exemplo-10s` |
+| `modelos/` | os seus modelos 3D, usados em vários vídeos |
+| `sons/` | os seus efeitos e músicas |
+| `guias/` | tudo explicado, um assunto por arquivo |
+| `estudio/` | as páginas do site local |
+| `motor/` | quem desenha: Three.js e, em `motor/blender/`, o Blender |
+| `ferramentas/` | as peças que os comandos usam, separadas por assunto |
+
+`canais/` e `mapas/` aparecem no seu PC depois do primeiro uso e não vão para o GitHub.
+
+### Guias
 
 | Arquivo | Para quê |
 |---|---|

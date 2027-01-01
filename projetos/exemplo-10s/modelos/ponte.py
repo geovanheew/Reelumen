@@ -2,7 +2,7 @@
 Cada pedra é uma peça com nome próprio: o filme move uma por uma. A pedra-chave é a pedra_06, no meio do arco."""
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'ferramentas'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'ferramentas/modelagem'))
 import malha
 from malha import *
 malha.refina.__defaults__ = (3.,)   # pedras são planas: não precisam de triângulos extras, e o arquivo fica pequeno

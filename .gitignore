@@ -21,17 +21,16 @@ vozes/
 
 # Google Colab e Blender: máquina ligada, texturas baixadas e o Blender deste PC
 .maquina
-/motores/blender/acervo/
-/motores/blender/venv/
-/motores/blender/python.txt
+/motor/blender/acervo/
+/motor/blender/venv/
+/motor/blender/python.txt
 
 # seus vídeos, modelos, mapas e sons ficam no seu PC
 projetos/*
 !projetos/LEIA-ME.md
 modelos/*
 !modelos/LEIA-ME.md
-mapas/*
-!mapas/relevo.py
+mapas/
 sons/*
 !sons/LEIA-ME.md
 
@@ -45,5 +44,5 @@ projetos/exemplo-10s/config.json
 # extensões locais, que não fazem parte do projeto
 /vendas/
 /motor/final.js
-/ferramentas/final.mjs
+/ferramentas/canal/final.mjs
 projetos/*/final.json

@@ -1,4 +1,4 @@
-// Página Plano: mostra Free ou Pro e recebe a chave. A conferência é feita neste PC (ferramentas/licenca.mjs).
+// Página Plano: mostra Free ou Pro e recebe a chave. A conferência é feita neste PC (ferramentas/canal/licenca.mjs).
 import { el, botao, recado, poePlano, selo } from '/estudio/ui.js'; import { manda } from '/estudio/pedidos.js';
 export async function telaPlano(alvo) {
   const pinta = (P) => {

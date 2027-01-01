@@ -8,7 +8,7 @@ import { carrega, edicaoZero, plano, VER } from '/estudio/modelo.js';
 import { CENARIOS, horas, biomas, cenario, leLuz, aplicaLuz, codigoLuz, guardaPadrao, dir } from '/estudio/luz.js';
 import { abreFilme, resolucao } from '/estudio/filme.js';
 
-// ---------- plano ----------  os limites do Free estão em ferramentas/planos.json
+// ---------- plano ----------  os limites do Free estão em ferramentas/canal/planos.json
 topo('estudio'); const PL = await fetch('/api/plano').then((r) => r.json()), E3 = PL.estudio3d ?? { foto: 720, amostras: 12, luzes: 3, ferramentas: false }; poePlano(PL.pro); document.title = 'Estúdio 3D · ' + nomeApp();
 const doPro = (titulo, txt) => el('div', { className: 'bloco travado' }, el('h2', {}, titulo + ' ', el('span', { className: 'so-pro' }, 'Pro')), dica(txt), el('a', { href: '/estudio/producao.html?ver=plano' }, 'Ver o Pro'));
 
@@ -94,7 +94,7 @@ const VISTAS = { frente: [0, .12, 1], tras: [0, .12, -1], lado: [1, .12, 0], cim
 function livre(on) { if (S.livre === on || !FILME) return; if (on) { const c = Fi.filme.atualiza(S.t); cam.fov = c.fov; cam.position.set(...c.pos); orb.target.set(...c.olha); } S.livre = on; suja(); lembra(); pinta(); }
 function voa(dt) { if (!S.livre || !teclas.size) return; const f = orb.target.clone().sub(cam.position), v = Math.max(.6, f.length()) * dt * (teclas.has('Shift') ? 2 : .7); f.normalize(); const l = V().crossVectors(f, cam.up).normalize(), d = V(); if (teclas.has('w')) d.add(f); if (teclas.has('s')) d.sub(f); if (teclas.has('d')) d.add(l); if (teclas.has('a')) d.sub(l); if (teclas.has('e')) d.y += 1; if (teclas.has('q')) d.y -= 1; if (d.lengthSq()) { d.multiplyScalar(v); cam.position.add(d); orb.target.add(d); } }
 const pontoCam = () => ({ pos: cam.position.clone(), olha: orb.target.clone(), fov: cam.fov });
-function poeTraj(u) { const { a, b } = S.traj, k = mix(u, suave(u), .5); cam.position.lerpVectors(a.pos, b.pos, k); orb.target.lerpVectors(a.olha, b.olha, k); cam.fov = a.fov; } // mesma curva do modelo-de-projeto
+function poeTraj(u) { const { a, b } = S.traj, k = mix(u, suave(u), .5); cam.position.lerpVectors(a.pos, b.pos, k); orb.target.lerpVectors(a.olha, b.olha, k); cam.fov = a.fov; } // mesma curva do ferramentas/novo-projeto
 const rel = (v) => { const b = FILME ? V() : V(0, C.chao, 0); return `[${v.clone().sub(b).toArray().map(r2).join(', ')}]`; };
 const codigoCam = (a, b) => `{ m: 'nome', p: [${rel(a.pos)}, ${rel(b.pos)}], o: [${rel(a.olha)}, ${rel(b.olha)}], f: ${r2(a.fov)}, ab: ${S.abertura} }, // ${FILME ? 'coordenadas do mundo: se o filme soma "base", desconte' : `medido a partir do chão${baseY() - C.chao ? `; o modelo está ${r2(baseY() - C.chao)} m acima dele` : ''}`}`;
 

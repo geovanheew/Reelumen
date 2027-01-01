@@ -1,6 +1,6 @@
 # REELUMEN: guia do agente
 
-**Versão desta pasta: 2.0.0** (31/12/2026). O número oficial é o `version` de `package.json`: se os dois forem diferentes, vale o de lá, e corrija esta linha. As novidades de cada versão estão no `CHANGELOG.md`.
+**Versão desta pasta: 2.1.0** (01/01/2027). O número oficial é o `version` de `package.json`: se os dois forem diferentes, vale o de lá, e corrija esta linha. As novidades de cada versão estão no `CHANGELOG.md`.
 
 Ferramenta para fazer vídeos 3D verticais (9:16) em Three.js, desenhados no computador do usuário ou, se ele quiser, no Google Colab. O Blender, com ray tracing, é um segundo motor opcional. Você escreve o roteiro e as cenas; a ferramenta grava a voz, desenha e monta.
 Leia este arquivo inteiro antes de mexer. Neste texto, "o criador" é a pessoa que está falando com você. Se existir `LOCAL.md` na raiz, leia também: são regras só deste PC e valem mais que as daqui.
@@ -102,7 +102,7 @@ node reelumen.mjs final casa-de-pedra     # vídeo de postar  -> saida/video.mp4
 6. **Prévia**: mostre ao criador e espere o ok.
 7. **Final**: só depois do ok. O comando já põe o som e faz o teste técnico.
 
-`modelo-de-projeto/filme.js` é um exemplo completo e pequeno: leia antes de escrever o primeiro filme. Ele e a `narracao.txt` que vêm no projeto novo são só exemplo; troque tudo.
+`ferramentas/novo-projeto/filme.js` é um exemplo completo e pequeno: leia antes de escrever o primeiro filme. Ele e a `narracao.txt` que vêm no projeto novo são só exemplo; troque tudo.
 
 ## Dublar cenas prontas
 
@@ -155,17 +155,25 @@ projetos/<nome>/      um vídeo por pasta
   voz/  modelos/  trilha.mp3                              opcionais: gravações dele, modelo e música só deste vídeo
   saida/video.mp4                                         O VÍDEO PRONTO
   trabalho/                                               partes, fotos e folhas (dá para gerar de novo)
-modelo-de-projeto/    o que "novo" copia
 modelos/              modelos 3D que servem para vários vídeos (começa vazia)
-mapas/                cenários ao ar livre, gerados por mapas/relevo.py
+mapas/                cenários ao ar livre, gerados no PC por "mapas" (não vão para o GitHub)
 sons/                 efeitos e música do criador (começa vazia); amostras/ guarda os testes de voz
 estudio/              site local
-motor/                renderizador, mapas, plantas, textos
-motores/blender/      o segundo motor, com ray tracing
-ferramentas/          peças que o reelumen.mjs chama e as listas de bibliotecas do Python (requirements)
+motor/                o Three.js: renderizador, mapas, plantas, textos
+  blender/            o segundo motor, com ray tracing
+ferramentas/          peças que o reelumen.mjs chama
+  canal/              canal, configurações, memória, plano Free ou Pro
+  site/               servidor do estúdio, pedidos e andamento
+  audio/              voz, pronúncia e som
+  video/              desenho, conferidor de roteiro, folha de fotos, teste técnico
+  modelagem/          modelos 3D (modelo.py, malha.py, sculta/) e mapas (relevo.py)
+  colab/              conversa com o Google Colab
+  youtube/            login, envio e texto da postagem
+  novo-projeto/       o que "novo" copia
+  preparar.mjs  requirements.txt                          confere e instala o que o PC precisa
 ```
 
-Nada de arquivo solto na raiz: guia novo vai em `guias/`. `node reelumen.mjs limpa <projeto>` esvazia o que dá para gerar de novo. Ao refazer um vídeo, a versão de antes fica em `trabalho/anterior-video.mp4`.
+Nada de arquivo solto na raiz nem em `ferramentas/`: guia novo vai em `guias/`, peça nova vai na pasta do assunto. Um caminho antigo não existe mais? A tabela da 2.1.0, no `CHANGELOG.md`, diz para onde ele foi. `node reelumen.mjs limpa <projeto>` esvazia o que dá para gerar de novo. Ao refazer um vídeo, a versão de antes fica em `trabalho/anterior-video.mp4`.
 
 - `motor/reelumen.js`: renderizador, luzes, fogo e fumaça (`Nuvem`), faíscas (`Faiscas`), curvas de tempo (`suave`, `passo`, `sai`, `mola`)
 - `motor/tempo.js`: instantes tirados da voz
@@ -182,9 +190,9 @@ Biomas: `semiarido`, `deserto`, `verde`, `neve`. Horários: `entardecer`, `dia`,
 - `relevo(F, { bioma, hora, morros, planos, moitas, arvores })`: vista aérea ou objeto a mais de 10 m. A cada quadro, chame `R.luz()` e `R.ceu.position.copy(pos)`. Use `longe: 3400`.
 - `campo(F, planos, { bioma, hora, arvores })`: câmera baixa. A cada quadro, chame `R.usa([0], t)`.
 - `R.alt(x, z)` dá a altura do chão. Câmera e objeto sempre acima dela.
-- Plantas não podem nascer entre a câmera e o objeto: o raio de dentro de `moitas` tem de ser maior que a distância da câmera. Exemplo: `ferramentas/cenas-de-teste/mapa.js`.
+- Plantas não podem nascer entre a câmera e o objeto: o raio de dentro de `moitas` tem de ser maior que a distância da câmera. Exemplo: `ferramentas/video/cenas-de-teste/mapa.js`.
 - Varie o cenário entre vídeos: o canal não pode parecer sempre o mesmo lugar.
-- Bioma novo: uma linha em `mapas/relevo.py`, outra em `motor/climas.js`, e gere.
+- Bioma novo: uma linha em `ferramentas/modelagem/relevo.py`, outra em `motor/climas.js`, e gere.
 
 ## Como a imagem é feita
 
@@ -230,7 +238,7 @@ Nesta ordem:
 
 ## Pronúncia: a voz nunca fala errado
 
-A legenda mostra o texto escrito; a voz recebe outro, com siglas, números, unidades e palavras de fora já escritos **como se fala** (`ferramentas/pronuncia.py`). `CNPJ` vira "cê êni pê jóta", `7,5 cm` vira "sete vírgula cinco centímetros". Escreva a narração do jeito normal, sem fonética.
+A legenda mostra o texto escrito; a voz recebe outro, com siglas, números, unidades e palavras de fora já escritos **como se fala** (`ferramentas/audio/pronuncia.py`). `CNPJ` vira "cê êni pê jóta", `7,5 cm` vira "sete vírgula cinco centímetros". Escreva a narração do jeito normal, sem fonética.
 
 1. Antes de `voz`, rode `node reelumen.mjs pronuncia <projeto>` e **leia todas as linhas**: ele mostra o que muda, sem gravar.
 2. `PAREI ANTES DE GRAVAR` lista sigla ambígua, nome próprio e palavra de outra língua. Pesquise como se fala e escreva no dicionário. Nunca chute nem use `--aceita` para fugir do aviso.
@@ -262,17 +270,17 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 
 `ABRIR-ESTUDIO.bat` ou `node reelumen.mjs estudio` abre `http://127.0.0.1:7474`. Tem três páginas, com a mesma barra no topo: **Produção** (`producao.html`), **Estúdio 3D** (`index.html`; `?modelo=/modelos/x.glb` e `?filme=nome` abrem direto) e **Cenas** (`cenas.html?projeto=nome`), onde o criador monta o vídeo. Recarrega sozinho quando muda um arquivo que a página usa.
 
-- Código: `ferramentas/estudio.mjs` (servidor) e `estudio/` (página). **Não** mude arquivos de `motor/` por causa do site, porque isso refaz as cenas prontas de todo vídeo que usa aquele arquivo. `motor/lugar.js` e `motor/cenas.js` só pesam nos vídeos montados na página Cenas.
-- Barra do topo, ícones, busca e campos ficam em `estudio/ui.js`: use os que existem antes de criar outro. `ferramentas/cenas.mjs` confere e grava o `cenas.json`; campo novo precisa entrar em `confere()`, senão some ao salvar.
-- Limites do Free no estúdio 3D: em `ferramentas/planos.json`, dentro de `estudio3d`. O nome do app sempre leva o plano junto: `selo()` nas páginas, `nomeApp()` nos títulos e no terminal.
+- Código: `ferramentas/site/estudio.mjs` (servidor) e `estudio/` (página). **Não** mude arquivos de `motor/` por causa do site, porque isso refaz as cenas prontas de todo vídeo que usa aquele arquivo. `motor/lugar.js` e `motor/cenas.js` só pesam nos vídeos montados na página Cenas.
+- Barra do topo, ícones, busca e campos ficam em `estudio/ui.js`: use os que existem antes de criar outro. `ferramentas/site/cenas.mjs` confere e grava o `cenas.json`; campo novo precisa entrar em `confere()`, senão some ao salvar.
+- Limites do Free no estúdio 3D: em `ferramentas/canal/planos.json`, dentro de `estudio3d`. O nome do app sempre leva o plano junto: `selo()` nas páginas, `nomeApp()` nos títulos e no terminal.
 - Cores: use as variáveis de `estilo.css` (`--painel`, `--texto`, `--ambar`...), nunca um valor fixo, porque o criador troca o tema em Configurações (`estudio/tema.js`). Confira a página em 1366 × 768.
 - `estudio/luzes.json` guarda as luzes que o criador salvou com nome. Se ele citar uma pelo nome, leia dali.
 - A legenda de `estudio/filme.js` é cópia da de `motor/palco.js`: mudou uma, mude a outra.
 - **Produção ao vivo**: `novo`, `voz`, `quadros`, `previa` e `final` abrem sozinhos a página que mostra o andamento. Use sempre o `reelumen.mjs`; chamar `render.mjs` ou os `.py` direto deixa o criador sem ver nada.
-- `ferramentas/colab.py` é a base da conversa com o Colab. `ferramentas/nuvem.py` leva o Three.js e `motores/blender/remoto.py`, o Blender.
+- `ferramentas/colab/colab.py` é a base da conversa com o Colab. `ferramentas/colab/nuvem.py` leva o Three.js e `motor/blender/remoto.py`, o Blender.
 - Etapa nova no `reelumen.mjs`: chame `etapa('Nome')`, ponha o nome em `ETAPAS` e explique em uma frase simples o que ela faz em `estudio/agora.js` (`etapaDe`). `anda.nota('...')` guarda o resultado da etapa; é o que o criador lê no site.
 - **O criador pediu para pausar?** Encerre o comando. As cenas prontas ficam em `trabalho/partes-*`, e rodar o mesmo comando continua dali. Não mexa em `motor/` nem nos ajustes de imagem durante a pausa.
-- **Nada de janela preta na tela.** Todo `spawn` leva `windowsHide: true`; processo com `detached: true` que chama outros programas passa por `ferramentas/oculto.mjs`.
+- **Nada de janela preta na tela.** Todo `spawn` leva `windowsHide: true`; processo com `detached: true` que chama outros programas passa por `ferramentas/site/oculto.mjs`.
 - O servidor não pode manter arquivo aberto: o Windows impediria a troca de `saida/video.mp4`.
 - Para um teste seu sem abrir o navegador, use `REELUMEN_SEM_ESTUDIO=1`.
 - Não deixe um filme tocando no estúdio durante `previa` ou `final`.
@@ -281,12 +289,12 @@ Dicionários (`"escrito": "falado"`; `"="` quer dizer que a voz já fala certo):
 
 O criador ajusta os vídeos em `/estudio/producao.html?ver=config`. **Vale também para o que ele pede no chat**: `reelumen.mjs` lê sozinho e escreve "Configurações em uso: ...". Não desfaça um ajuste dele; se um deles estragar a cena, diga.
 
-- `canais/<id>/config.json`: vale para todos os vídeos do canal. `estudio/config.json`: só o que é do site inteiro. `projetos/<nome>/config.json`: só o que aquele vídeo tem de diferente. A lista, os padrões e os textos moram em `ferramentas/config.mjs`.
+- `canais/<id>/config.json`: vale para todos os vídeos do canal. `estudio/config.json`: só o que é do site inteiro. `projetos/<nome>/config.json`: só o que aquele vídeo tem de diferente. A lista, os padrões e os textos moram em `ferramentas/canal/config.mjs`.
 - Pedidos no chat como "sem voz", "sem legenda" ou "com 4 amostras" viram `config.json` do projeto, por exemplo `{ "voz": false, "amostras": 4 }`.
 - **Sem voz** (`voz: false`): escreva `narracao.txt` do mesmo jeito e rode `voz`. Ele não grava nada, só calcula os tempos. **Sem áudio nenhum**: também `efeitos` e `trilha` em `false`.
 - **PEDIDO.md** na pasta do projeto é o que o criador escreveu no site. É a palavra dele: siga, e não apague. O `STORYBOARD.md` é seu.
 - Quem foi chamado pelo site para na prévia. O final é o criador que aprova, no botão.
-- `node ferramentas/mede.mjs` (alguns minutos, placa livre) mede este PC e faz o site mostrar quanto tempo cada opção economiza. Ofereça uma vez.
+- `node ferramentas/video/mede.mjs` (alguns minutos, placa livre) mede este PC e faz o site mostrar quanto tempo cada opção economiza. Ofereça uma vez.
 - Opção nova: uma linha em `GRUPOS` (`config.mjs`), quem obedece (`palco.js`, `render.mjs`, `reelumen.mjs`) e os textos dizendo o que muda.
 
 ## Publicar no YouTube (opcional)
