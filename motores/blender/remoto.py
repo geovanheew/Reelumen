@@ -4,10 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 M = Path(__file__).resolve().parent; sys.path.insert(0, str(M.parents[1] / 'ferramentas')); import colab as C
 from colab import Caiu, Falha, R, diz, envia, traz, baixa
-BLENDER = '5.2.6'; BLENDERS = 4  # quantos dividem o filme na L4
+BLENDER = '5.2.6'; BLENDERS = 4  # quantos dividem o filme em máquina com 8 processadores ou mais (L4 e T4 High-RAM)
 B = f'/content/blender-{BLENDER}-linux-x64'; RB = '/content/rb'
 ZERA = f"""cd /content; pkill -9 -f {B}/blender; pkill -9 -f motor/fecha.py; mkdir -p rb/saida rb/lado
-rm -rf rb/motor rb/projeto rb/arquivos rb/andamento* rb/n.txt rb/nomes.json rb/firme* rb/lisos rb/ordem rb/fatias rb/blenders.txt rb/fonte.ttf rb/mudo* rb/fim.txt rb/log*.txt; rm -f rb/lado/*"""
+rm -rf rb/motor rb/projeto rb/arquivos rb/andamento* rb/n.txt rb/nomes.json rb/pega rb/firme* rb/lisos rb/ordem rb/fatias rb/blenders.txt rb/fonte.ttf rb/mudo* rb/fim.txt rb/log*.txt; rm -f rb/lado/*"""
 INICIA = f"""cd /content; exec > rb/log-inicio.txt 2>&1; python3 -m zipfile -e rb/pacote.zip rb
 if [ ! -f {B}/ok ]; then
   (apt-get -qq update; apt-get -qq install -y libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libgl1 libegl1) > /dev/null 2>&1 &
@@ -19,6 +19,10 @@ if [ -f rb/projeto/sim/fogo.py ] && ! cat rb/projeto/sim/fogo.py rb/projeto/sim/
   rm -rf sim; mkdir -p sim; cp rb/projeto/sim/*.npz sim/; {B}/blender -b --factory-startup --python rb/projeto/sim/fogo.py -- /content/sim 100 && cat rb/projeto/sim/fogo.py rb/projeto/sim/*.npz > sim/feito
 fi
 N=1; [ $(nproc) -ge 8 ] && grep -q '"modo": "filme"' rb/pedido.json && N={BLENDERS}
+if [ $N -gt 1 ] && command -v nvidia-cuda-mps-control > /dev/null; then  # MPS: a placa atende vários Blenders ao mesmo tempo, em vez de um de cada vez
+  export CUDA_MPS_PIPE_DIRECTORY=/tmp/mps CUDA_MPS_LOG_DIRECTORY=/tmp/mps-log; mkdir -p /tmp/mps /tmp/mps-log; echo quit | timeout 10 nvidia-cuda-mps-control > /dev/null 2>&1; nvidia-cuda-mps-control -d; sleep .5
+  echo get_server_list | timeout 10 nvidia-cuda-mps-control > /dev/null 2>&1 || unset CUDA_MPS_PIPE_DIRECTORY CUDA_MPS_LOG_DIRECTORY
+fi
 echo $N > rb/n.txt; nice -n 10 python3 rb/motor/fecha.py > rb/log-fecha.txt 2>&1 & Z=$!
 P=""; for k in $(seq 1 $((N-1))); do RB_PARTE=$k/$N {B}/blender -b --factory-startup --python rb/motor/roda.py > rb/log-$k.txt 2>&1 & P="$P $!"; done
 RB_PARTE=0/$N {B}/blender -b --factory-startup --python rb/motor/roda.py > rb/log.txt 2>&1; wait $P
@@ -28,7 +32,7 @@ def pacote(projeto, pedido):
     """filme, tempos da voz, fonte e só os arquivos que o filme cita"""
     import monta; P = R / 'projetos' / projeto; b = io.BytesIO(); txt = (P / 'filme.py').read_text('utf8'); fora = [P, P / 'modelos', R / 'modelos', R]
     with zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED, compresslevel=3) as z:
-        for f in ('reelumen.py', 'roda.py', 'firme.py', 'meio.py', 'fecha.py'): z.write(M / 'motor' / f, f'motor/{f}')
+        for f in ('reelumen.py', 'roda.py', 'firme.py', 'meio.py', 'fecha.py', 'pulo.py'): z.write(M / 'motor' / f, f'motor/{f}')
         z.write(M / 'monta.py', 'motor/monta.py'); z.writestr('pedido.json', json.dumps(pedido)); z.write(monta.FONTE, 'fonte.ttf') if pedido.get('montagem') else None
         for f in ('filme.py', 'palavras.json', 'frases.json'): z.write(P / f, f'projeto/{f}')
         for f in [*(P / 'sim').glob('*.npz'), *(P / 'sim').glob('fogo.py')]: z.write(f, f'projeto/sim/{f.name}')
@@ -41,7 +45,7 @@ def olha(filme=True):
     """soma o andamento de todos os Blenders e do acabamento, que roda junto"""
     fim, n = traz(f'{RB}/fim.txt'), int(traz(f'{RB}/n.txt') or 0); L = [traz(f'{RB}/andamento.json' if n == 1 else f'{RB}/andamento-{k}.json') for k in range(n)]; L = [json.loads(x) for x in L if x]
     if not L: return dict(a={}, vivo=fim is None)
-    a = dict(L[0], feitos=sum(x['feitos'] for x in L), falta=sum(x['falta'] for x in L) if len(L) == n and all(x['falta'] or x['estado'] == 'pronto' for x in L) else 0, prontos=[p for x in L for p in x['prontos']], tempo=max(x.get('tempo', 0) for x in L)); f = json.loads(traz(f'{RB}/firme.json') or '{}') if filme else {}; ruim = [x for x in [*L, f] if x.get('estado') == 'erro']
+    a = dict(L[0], feitos=sum(x['feitos'] for x in L), falta=sum(x['falta'] for x in L) if len(L) == n and all(x['estado'] != 'montando' for x in L) else 0, prontos=[p for x in L for p in x['prontos']], tempo=max(x.get('tempo', 0) for x in L)); f = json.loads(traz(f'{RB}/firme.json') or '{}') if filme else {}; ruim = [x for x in [*L, f] if x.get('estado') == 'erro']
     if ruim: a = dict(a, **{k: ruim[0][k] for k in ('estado', 'erro')})
     elif len(L) < n or any(x['estado'] != 'pronto' for x in L): a['estado'] = next((x['estado'] for x in L if x['estado'] != 'pronto'), 'montando')
     elif filme: a['estado'] = f.get('estado', 'acabamento')

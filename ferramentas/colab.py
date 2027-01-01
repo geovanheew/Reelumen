@@ -20,6 +20,9 @@ def colab(*a, entrada=None, limite=300, falha=True):
     if r.returncode and falha: raise Falha(re.sub(r'(token=|Bearer )\S+', r'\1***', s.strip())[-900:])
     return r.returncode, s
 def sessoes(): return re.findall(r'^\[([^\]]+)\].*?Hardware: (\S+)', colab('sessions')[1], re.M)
+def comum():
+    """a máquina ligada é a T4 de 2 processadores? Nela o preparo de cada quadro segura a placa"""
+    return bool(re.search(rf'^\[{SESSAO}\].*Hardware: T4\b.*Shape: Standard', colab('sessions')[1], re.M))
 def unidades():
     """(saldo, gasto por hora) em unidades do Colab, ou None"""
     try: s = colab('usage', limite=60)[1]; return float(re.search(r'balance: ([\d.]+)', s)[1]), float(re.search(r'rate: ([\d.]+)', s)[1])
@@ -44,14 +47,17 @@ def encerra_todas():
 def liga(placa='L4', minutos=15, projeto='', sozinha=False):
     """o Google responde "sem vaga" com frequência: pede de novo, avisando, até conseguir ou passar do prazo. sozinha: antes, encerra tudo o que estiver ligado na conta"""
     p = ligada(); dela = DONO.read_text('utf8') if DONO.exists() else None
-    if p and p == placa and (dela == projeto or not sozinha): DONO.write_text(projeto, 'utf8'); diz(f'Usando a {p} que já estava ligada.'); return p
+    if p and p == placa and (dela == projeto or not sozinha): DONO.write_text(projeto, 'utf8'); diz(f'Usando a {p} que já estava ligada.' + (' É a T4 comum, com 2 processadores. Para trocar pela High-RAM, mais rápida: node reelumen.mjs desligar' if p == 'T4' and comum() else '')); return p
     if sozinha: encerra_todas()
     elif p: desliga()
-    fim, n = time.time() + minutos * 60, 0
+    fim, n, mais = time.time() + minutos * 60, 0, True
     while True:
-        n += 1; t = time.time(); diz(f'Pedindo uma {placa} ao Google (tentativa {n})...'); c, s = colab('new', '-s', SESSAO, '--gpu', placa, limite=900, falha=False)
+        n += 1; t = time.time(); alta = placa == 'T4' and mais  # T4 High-RAM: 8 processadores em vez de 2, e vários Blenders juntos
+        diz(f"Pedindo uma {placa}{' High-RAM' if alta else ''} ao Google (tentativa {n})..."); c, s = colab('new', '-s', SESSAO, '--gpu', placa, *(['--high-mem'] if alta else []), limite=900, falha=False)
         if not c: DONO.write_text(projeto, 'utf8'); _maq.clear(); diz(f'Ligou em {time.time() - t:.0f} s.'); return placa
-        if not re.search(r'50[234]|Unavailable|timed? ?out', s, re.I): raise Falha(re.sub(r'(token=|Bearer )\S+', r'\1***', s.strip())[-700:])
+        vaga = re.search(r'50[234]|Unavailable|timed? ?out', s, re.I)
+        if alta and (not vaga or n >= 3): mais = False; diz('  a T4 High-RAM não veio (pede Colab Pro ou Pro+, e às vezes falta vaga). Pedindo a comum, mais lenta.'); continue
+        if not vaga: raise Falha(re.sub(r'(token=|Bearer )\S+', r'\1***', s.strip())[-700:])
         if time.time() > fim: raise Falha(f'O Google está sem {placa} há {minutos} minutos. Tente mais tarde ou peça outra placa: --placa T4')
         diz('  sem vaga agora; tentando de novo'); time.sleep(5)
 # ---------- fala direto com a máquina, sem abrir a CLI a cada pergunta ----------

@@ -18,7 +18,8 @@ QUALIDADES = {
 a = argparse.ArgumentParser(allow_abbrev=False); a.add_argument('projeto'); a.add_argument('modo', choices=['filme', 'quadros', 'ensaio', 'textos', 'blend']); a.add_argument('--larg', type=int, default=1080); a.add_argument('--ts', default=''); a.add_argument('--cfg', default='{}'); a.add_argument('--amostras', type=int, default=16); a.add_argument('--motor', choices=['cycles', 'eevee'], default='cycles'); a.add_argument('--onde', choices=['colab', 'pc'], default='colab'); a.add_argument('--placa', default='L4'); a.add_argument('--espera', type=float, default=15)
 for k in ('rapido', 'tudo', 'desligar', 'sozinha'): a.add_argument('--' + k, action='store_true')
 o = a.parse_args(); o.placa = o.placa.upper(); P = R / 'projetos' / o.projeto; T = P / 'trabalho'; T.mkdir(parents=True, exist_ok=True); t0 = time.time()
-C = dict(borrao=True, foco=True, brilho=True, vinheta=True, granulado=True, legenda=True, rotulos=True, qualidadeBlender='boa', desenhoBlender=720, fpsBlender=60, cor='#ffc23d', marca=False, segundos=0) | json.loads(o.cfg)
+C = dict(borrao=True, foco=True, brilho=True, vinheta=True, granulado=True, legenda=True, rotulos=True, qualidadeBlender='boa', desenhoBlender=720, fpsBlender=60, puloBlender=True, cor='#ffc23d', marca=False, segundos=0) | json.loads(o.cfg)
+LIMITE = 12  # pior erro aceito num pedaço do quadro criado, de 0 a 255 (motor/pulo.py)
 def para(m): anota(erro=m); sys.exit(f'PAROU: {m}')
 def le(f):
     try: return json.loads(Path(f).read_text('utf-8-sig'))
@@ -59,7 +60,7 @@ def filme(so_textos=False):
     if C['segundos'] and not o.rapido and fim > C['segundos'] + .5: para(f'Este vídeo tem mais de {fim:.0f} s. O plano Free vai até {C["segundos"]} s: encurte a narração ou ative o Pro.')
     if so_textos: m = le(d / 'meta.json') or para('ainda não há desenho pronto deste tamanho')
     else:
-        m = pinta(pedido('filme', G, o.amostras, limiar=QL['limiar'], montagem=dict(W=W, H=H, cor=C['cor'], palavras=PAL, frases=FRA, rapido=o.rapido, lado=None, cfg=cfg), prontos=[] if o.tudo else [f.stem for f in d.glob('*.mp4') if f.stem != 'mudo']), d)
+        m = pinta(pedido('filme', G, o.amostras, limiar=QL['limiar'], pulo=LIMITE if C['puloBlender'] and o.onde == 'colab' and QL.get('salta', True) else None, montagem=dict(W=W, H=H, cor=C['cor'], palavras=PAL, frases=FRA, rapido=o.rapido, lado=None, cfg=cfg), prontos=[] if o.tudo else [f.stem for f in d.glob('*.mp4') if f.stem != 'mudo']), d)
     if C['segundos'] and not o.rapido and m['duracao'] > C['segundos'] + .5: para(f'Este vídeo tem {m["duracao"]:.0f} s. O plano Free vai até {C["segundos"]} s.')
     partes = [d / f"{x['digital']}.mp4" for x in m['planos']]
     if falta := [p.name for p in partes if not p.exists()]: para(f'faltam {len(falta)} pedaços; rode de novo que ele continua')

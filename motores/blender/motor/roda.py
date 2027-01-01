@@ -1,5 +1,5 @@
 """Entrada do Blender no Colab: lê /content/rb/pedido.json, monta o filme e desenha. Quem chama é motores/blender/remoto.py; no PC, local.py, com outra pasta em REELUMEN_RB."""
-import importlib.util, json, os, struct, sys, time, traceback, zlib
+import importlib.util, json, os, struct, subprocess, sys, time, traceback, zlib
 from pathlib import Path
 RB = Path(os.environ.get('REELUMEN_RB', '/content/rb')); PROJ = Path(os.environ.get('REELUMEN_PROJETO', RB / 'projeto')); NO_PC = 'REELUMEN_RB' in os.environ; sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
@@ -37,6 +37,38 @@ def eevee(S, R):
     R.engine = next(e for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT') if e in {i.identifier for i in R.bl_rna.properties['engine'].enum_items} or e == 'BLENDER_EEVEE_NEXT'); E = S.eevee; E.taa_render_samples = P['amostras']
     for k, v in (('use_raytracing', True), ('use_shadows', True), ('use_volumetric_shadows', True)):
         if hasattr(E, k): setattr(E, k, v)
+def compara(a, c, d):
+    """pergunta ao pulo.py, que tem o OpenCV, se o quadro c dá para recriar a partir de a e d"""
+    global _ajuda
+    if _ajuda is None: _ajuda = subprocess.Popen(['python3', str(Path(__file__).resolve().parent / 'pulo.py')], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env={k: v for k, v in os.environ.items() if not k.startswith(('PYTHON', 'LD_'))})
+    _ajuda.stdin.write(f'{a}|{c}|{d}\n'); _ajuda.stdin.flush(); return float(_ajuda.stdout.readline())
+_ajuda = None
+def pega(f):
+    """os Blenders tiram os blocos da mesma fila: quem acaba antes pega o próximo"""
+    try: (RB / 'pega').mkdir(exist_ok=True); open(RB / 'pega' / f['digital'], 'x').close(); return True
+    except FileExistsError: return False
+def bloco(F, f, pula, dobra, auto):
+    """desenha um bloco. Com auto, primeiro um quadro sim, um não; do resto, só o que não dá para criar seguindo o movimento"""
+    d = RB / 'quadros' / f['digital']; d.mkdir(parents=True, exist_ok=True); i0, i1 = f['i0'], f['i1']; q = lambda i, m='': d / f'{m}{i - i0:05d}.png'
+    def um(i, m=''):
+        if not q(i, m).exists(): desenha(F, i + .5 if m else i, d / 'agora.png'); (d / 'agora.png').rename(q(i, m))
+        anota(feitos=E['feitos'] + 1)
+    fica = [i for i in range(i0, i1) if i not in pula]; auto = auto and i1 - i0 >= 5
+    ja = {i for i in fica if not auto or (i - i0) % 2 == 0 or i == i1 - 1 or {i - 1, i, i + 1} & dobra}
+    for i in fica:
+        if i in ja: um(i)
+        if i in dobra: um(i, 'm')
+    if not auto: return
+    err = {}; fora = []
+    def dif(c):
+        if c not in err: err[c] = compara(q(c - 2), q(c), q(c + 2)) if {c - 2, c, c + 2} <= ja else None
+        return err[c]
+    for i in fica:
+        if i in ja: continue
+        v = [x for x in (dif(i - 1), dif(i + 1)) if x is not None]
+        if v and max(v) <= P['pulo']: fora.append(i); anota(falta=E['falta'] - 1)
+        else: um(i)
+    (d / 'pula.tmp').write_text(json.dumps(fora)); troca(d / 'pula.tmp', d / 'pula.json')
 def filme():
     if NO_PC: bpy.ops.wm.read_factory_settings(use_empty=True)
     s = importlib.util.spec_from_file_location('filme', PROJ / 'filme.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); F = reelumen.Filme(PROJ, P); m.criar(F); return F
@@ -61,18 +93,17 @@ try:
         # F.salta: movimento lento, desenha um quadro sim, um não. F.dobra: ação rápida, desenha também o quadro do meio. O que falta é criado em fecha.py
         em = lambda i, nome: any(a * P['fps'] <= i < b * P['fps'] for a, b in getattr(F, nome, [])); M['salta'] = [i for f in M['planos'] for i in range(f['i0'] + 1, f['i1'] - 1, 2) if em(i, 'salta') and QL.get('salta', True)]; M['dobra'] = [i for i in range(M['total']) if em(i, 'dobra')] if P.get('dobro') else []
         # blocos curtos: cada um desce assim que fica pronto, e uma queda da máquina perde no máximo um deles
-        M['planos'] = [dict(i0=i, i1=min(i + 40, f['i1']), digital=f'{d}-{(i - f["i0"]) // 40:02d}') for f, d in zip(M['planos'], dg) for i in range(f['i0'], f['i1'], 40)]
+        auto = P.get('pulo'); nome = lambda d, n: f'{d}-{n:02d}' if not auto or f'{d}-{n:02d}' in tem else f'{d}p-{n:02d}'  # bloco desenhado inteiro antes serve; o contrário, não
+        M['planos'] = [dict(i0=i, i1=min(i + 40, f['i1']), digital=nome(d, (i - f['i0']) // 40)) for f, d in zip(M['planos'], dg) for i in range(f['i0'], f['i1'], 40)]
         s = RB / 'saida' / 'meta.json'; v = RB / 'nomes.json'  # em paralelo, os nomes dos blocos vêm sempre do primeiro Blender
         if KT == 0: s.write_text(json.dumps(M)); v.with_suffix('.tmp').write_text(json.dumps(M['planos'])); troca(v.with_suffix('.tmp'), v)
         else:
             while not v.exists(): time.sleep(.5)
             M['planos'] = json.loads(v.read_text())
-        fila = [f for f in M['planos'][KT::NT] if f['digital'] not in tem]; pula, dobra = set(M['salta']), set(M['dobra']); L = [(f, i, m) for f in fila for i in range(f['i0'], f['i1']) for m in ('', 'm') if (i not in pula if m == '' else i in dobra)]
-        anota(estado='desenhando', falta=len(L), placa=tipo, planos=len(M['planos']), iguais=len(M['planos']) - len(fila))
-        for f, i, m in L:
-            d = RB / 'quadros' / f['digital']; d.mkdir(parents=True, exist_ok=True); q = d / f'{m}{i - f["i0"]:05d}.png'
-            if not q.exists(): desenha(F, i + .5 if m else i, d / 'agora.png'); (d / 'agora.png').rename(q)
-            anota(feitos=E['feitos'] + 1)
+        fila = [f for f in M['planos'] if f['digital'] not in tem]; pula, dobra = set(M['salta']), set(M['dobra']); total = sum((i not in pula) + (i in dobra) for f in fila for i in range(f['i0'], f['i1']))
+        anota(estado='desenhando', falta=total if KT == 0 else 0, placa=tipo, planos=len(M['planos']), iguais=len(M['planos']) - len(fila))  # o primeiro Blender conta o total; os outros só descontam o que pulam
+        for f in fila:
+            if NT == 1 or pega(f): bloco(F, f, pula, dobra, auto)
     anota(estado='pronto')
 except BaseException as e:
     traceback.print_exc(); anota(estado='erro', erro=(str(e) if isinstance(e, SystemExit) else '\n'.join(traceback.format_exc().splitlines()[-7:]))[:1500])

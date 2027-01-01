@@ -61,6 +61,7 @@ As opções ficam no site, em **Configurações**, na parte **Blender**, ou no `
 | `qualidadeBlender` | `rapida`, `boa` (padrão), `alta`, `maxima` | limpeza da imagem |
 | `desenhoBlender` | `720` (padrão), `1080` | largura desenhada; 720 é ampliado depois |
 | `fpsBlender` | `60` (padrão), `30` | quadros por segundo, só no Colab |
+| `puloBlender` | ligado (padrão), desligado | não desenha o quadro que dá para criar sem perda, só no Colab |
 
 Para melhorar a imagem, mude primeiro o `desenhoBlender`: `boa` em 1080 fica melhor que `maxima` em 720, e em menos tempo. As opções de suavização, sombra e plantas do Three.js não valem aqui. O limite do plano Free (720p, 30 segundos e marca d'água) vale igual.
 
@@ -68,7 +69,8 @@ Para melhorar a imagem, mude primeiro o `desenhoBlender`: `boa` em 1080 fica mel
 
 A placa desenha 30 quadros por segundo de vídeo. O acabamento tira o tremido e cria os quadros do meio, para chegar a 60. No `filme.py`, em segundos:
 
-- `F.salta = [(a, b)]`: câmera lenta e nada rápido na cena. Desenha metade.
+- **Pulo automático:** onde o movimento é suave, o Blender desenha um quadro sim, um não. Antes de pular, recria um quadro já desenhado e compara pedaço por pedaço; se não bater, desenha todos. Não precisa marcar nada.
+- `F.salta = [(a, b)]`: força esse pulo, sem conferir. Só em câmera lenta e com nada rápido na cena.
 - `F.dobra = [(a, b)]`: impacto ou estilhaço. Desenha os 60 de verdade; use em 1 segundo, não na cena toda.
 - `F.pula = [(a, b)]`: outra imagem cobre a tela inteira.
 - `F.amostras_em = [(a, b, n)]`: 8 a 10 em fumaça, 14 a 16 no resto. Menos que isso serrilha o vidro. Escreva sempre o valor da qualidade `boa`; as outras se ajustam sozinhas.

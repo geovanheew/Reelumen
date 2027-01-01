@@ -2,6 +2,17 @@
 
 As novidades de cada versão, da mais nova para a mais antiga.
 
+## Próxima versão
+
+### Novo
+- **Pulo automático no Blender, no Google Colab.** Onde o movimento é suave, a placa desenha um quadro sim, um não, e o outro é criado. Antes de pular, o Blender recria um quadro já desenhado e compara pedaço por pedaço; se não bater, desenha todos. Dá para desligar em Configurações, na parte Blender.
+- **T4 High-RAM.** Ao escolher a T4, o Reelumen pede a versão com 8 processadores e, se ela não vier, usa a comum.
+
+### Mais rápido
+- **Acabamento do Blender** (tirar o tremido, criar quadros, brilho e textos) gasta cerca de metade do processador, com a mesma imagem. Era ele que segurava o fim do vídeo no Colab.
+- Os Blenders que dividem o filme pegam a próxima cena livre, em vez de uma parte fixa, e a placa atende todos ao mesmo tempo (NVIDIA MPS).
+- Com tudo junto, o mesmo trecho de 22 segundos caiu de 7 min 50 s para 5 min 30 s na T4 High-RAM e de 4 min 29 s para 2 min 50 s na L4.
+
 ## 2.0.0 (31/12/2026)
 
 ### Novo

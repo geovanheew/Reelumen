@@ -81,7 +81,7 @@ Vale para os dois motores: [guias/COLAB.md](guias/COLAB.md). No Three.js só a p
 - Ligar a máquina gasta unidades: só use o Colab se ele escolheu isso. Junte as correções e mande de uma vez.
 - Depois da prévia a máquina continua ligada, à espera do final. **Ao pedir a aprovação, avise que ela está ligada e gastando.** Se ele desistir ou for demorar, rode `node reelumen.mjs desligar`.
 - Depois do final, confirme com `node reelumen.mjs situacao`.
-- "Sem vaga" é o Google sem placa livre: a ferramenta insiste. Só troque para `--placa T4` se ele aceitar.
+- "Sem vaga" é o Google sem placa livre: a ferramenta insiste. Só troque para `--placa T4` se ele aceitar. Ela vem na versão High-RAM quando o plano deixa.
 
 ## Como fazer um vídeo (sempre nesta ordem)
 

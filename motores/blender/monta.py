@@ -91,7 +91,7 @@ class Textos:
 def acabamento(cfg, H):
     """filtro do ffmpeg: luz espalhada em volta do que brilha e cantos mais escuros"""
     f = 'null'
-    if cfg.get('brilho', True): f = f'format=gbrp,split[a][b];[b]curves=all=0/0 0.72/0 1/1,gblur=sigma={H / 70:.1f}:steps=2[g];[a][g]blend=all_mode=screen:all_opacity=0.35'
+    if cfg.get('brilho', True): f = f'format=gbrp,split[a][b];[b]curves=all=0/0 0.72/0 1/1,scale={H * 9 // 64}:{H // 4}:flags=area,gblur=sigma={H / 280:.2f}:steps=2,scale={H * 9 // 16}:{H}:flags=bicubic,format=gbrp[g];[a][g]blend=all_mode=screen:all_opacity=0.35'
     return f + (',vignette=angle=PI/7' if cfg.get('vinheta', True) else '')
 # NVENC: a placa do Colab comprime o vídeo e sobra processador para o acabamento. Quem liga é fecha.py, depois de testar
 CODEC = lambda rapido: [*(['-c:v', 'h264_nvenc', '-preset', 'p5', '-tune', 'hq', '-rc', 'vbr', '-cq', '27' if rapido else '24', '-b:v', '0'] if os.environ.get('REELUMEN_NVENC') else ['-c:v', 'libx264', '-preset', 'veryfast' if rapido else 'medium', '-crf', '20' if rapido else '17']), '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart']

@@ -56,7 +56,21 @@ As fotos das cenas (`quadros`) do Three.js continuam no PC: são poucas e saem r
 | `node reelumen.mjs desligar` | desliga a máquina do Reelumen |
 | `node reelumen.mjs desligar --todas` | desliga todas as da sua conta, até as abertas no navegador |
 
-Opções: `--placa T4` usa outra placa; `--espera 30` insiste por 30 minutos se não houver vaga (o normal é 15).
+Opções: `--placa T4` usa outra placa. O Reelumen pede a T4 High-RAM, que tem 8 processadores em vez de 2, e fica com a comum se ela não vier (a High-RAM pede Colab Pro ou Pro+).
+
+Com o Blender, a diferença é grande: na T4 comum o processador segura a placa. Se já havia uma T4 comum ligada, rode `node reelumen.mjs desligar` antes, para trocar.
+
+Medido com Blender nos mesmos 672 quadros (22 s de vídeo), do começo do desenho até o último pedaço pronto:
+
+| Máquina | Antes | Agora |
+|---|---|---|
+| T4 comum (2 processadores) | 26 min 48 s | 16 min 44 s |
+| T4 High-RAM (8 processadores) | 7 min 50 s | 5 min 30 s |
+| L4 | 4 min 29 s | 2 min 50 s |
+
+Envio e preparo ficam de fora e somam cerca de 1 minuto. Foi uma medida por caso, e o ganho depende da cena.
+
+Outra opção: `--espera 30` insiste por 30 minutos se não houver vaga (o normal é 15).
 
 ## Quando a máquina desliga
 
