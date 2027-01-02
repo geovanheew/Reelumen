@@ -15,9 +15,11 @@ O que mudou em cada versão, da mais nova para a mais antiga.
 
 ### Mudou
 - A página "Canal e YouTube" agora se chama **Canal e contas**.
+- Antes de desenhar, a IA mostra as configurações de vídeo que estão definidas e os padrões, e pergunta quais usar.
 
 ### Corrigido
 - O login do TikTok parava na última etapa com "The request parameters are malformed". Baixou a versão anterior? Atualize e feche e abra o site.
+- No Google Colab, refazer poucas cenas podia parar com "A máquina não conseguiu se preparar", mesmo com tudo desenhado.
 
 ## 2.1.0 (01/01/2027)
 

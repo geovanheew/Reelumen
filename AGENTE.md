@@ -73,6 +73,17 @@ Leia `video.json`. Se `motor` já estiver lá, ou se o criador já disse, siga. 
 
 "Tanto faz" é Three.js. O canal pode ter um motor padrão, no campo `motor` de `canal.json`: aí não pergunte mais. Roteiro, storyboard, voz, som e teste são os mesmos em todos. Trocou de motor no meio? A voz fica; reescreva só a cena, seguindo o mesmo `STORYBOARD.md`. Com Blender, leia também [guias/BLENDER.md](guias/BLENDER.md).
 
+## Perguntar as configurações de vídeo (sempre, antes de desenhar)
+
+**Em todo vídeo, antes da prévia, pergunte ao criador se ele quer usar as configurações que já estão definidas ou os padrões.** Não escolha por ele.
+
+1. Junte o que vale para aquele vídeo: `estudio/config.json`, depois `canais/<id>/config.json`, depois `projetos/<nome>/config.json` (o último vence). O que não está em nenhum usa o padrão de `ferramentas/canal/config.mjs`.
+2. Mostre uma tabela curta com três colunas: opção, **definido agora** e **padrão**. Sempre com estas linhas: tamanho do vídeo, suavização (o que muita gente chama de FXAA ou antialiasing) do final e da prévia, tamanho do desenho 3D, detalhe das sombras, sombra da luz do céu, borrão, desfoque e onde desenhar. Com Blender, mostre também as opções dele. Diga o que pesa no tempo.
+3. Pergunte: usar o que está definido, usar os padrões ou trocar alguma?
+4. Grave a resposta em `projetos/<nome>/config.json`. Só mude o canal inteiro se ele pedir.
+
+Ele já disse no pedido o que quer, como "sombra alta e 16x"? Use, mostre a tabela com o resultado e não pergunte de novo. A suavização de 16x na prévia é `previa <nome> --n 16`.
+
 ## Desenhar no Google Colab (opcional)
 
 Vale para os dois motores: [guias/COLAB.md](guias/COLAB.md). No Three.js só a prévia e o final vão para lá, com `--onde colab` ou pela opção "Onde desenhar o vídeo", do site.

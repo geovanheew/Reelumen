@@ -67,7 +67,9 @@ def desenha(O):
     try:
         while True:
             time.sleep(1.5); C.pulsa(B)
-            try: x = C.traz(f'{B}/estado.json'); acabou = x is None and C.traz(f'{B}/fim.txt'); erros = 0
+            try:
+                x = C.traz(f'{B}/estado.json'); acabou = x is None and C.traz(f'{B}/fim.txt'); erros = 0
+                if acabou: x = C.traz(f'{B}/estado.json')  # trabalho curto começa e termina entre as duas perguntas
             except (Falha, subprocess.TimeoutExpired) as e:
                 erros += 1
                 if not C.ligada(): raise Caiu('O Google desligou a máquina.')
